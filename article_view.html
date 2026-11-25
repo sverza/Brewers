@@ -229,6 +229,8 @@
   </style>
   <script src="ServerCode/vendor/purify-3.4.17.min.js"></script>
   <script src="ServerCode/content-safety.js"></script>
+  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+  <script defer src="./ServerCode/privacy-analytics.js"></script>
 </head>
 <body>
 
@@ -346,6 +348,7 @@
           return response.json();
         })
         .then(data => {
+          document.body.dataset.analyticsArticle = articolo;
           document.getElementById("article-title").textContent = BrewersSafe.text(data.title);
           document.getElementById("article-subtitle").textContent = BrewersSafe.text(data.short_description);
           const cover = document.getElementById("article-image");

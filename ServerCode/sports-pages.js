@@ -99,7 +99,7 @@
   });}
   function calendarDetail(iso,list,id){
     const ev=list.find(e=>e.raw._bh.gameId===id)||list[0];if(!ev)return;const g=ev.raw._bh;
-    byId('detail-empty').style.display='none';byId('detail-content').style.display='block';byId('det-title').textContent=gameLabel(g);
+    document.dispatchEvent(new Event('brewers:calendar-detail'));byId('detail-empty').style.display='none';byId('detail-content').style.display='block';byId('det-title').textContent=gameLabel(g);
     byId('det-meta').innerHTML=`<p><strong>Data:</strong> ${date(g.date)}</p><p><strong>Ora:</strong> ${h(g.time||'Non disponibile')}</p><p><strong>Luogo:</strong> ${h(g.venue?.name||'Non disponibile')}</p>${g.homeAway?`<p>${g.homeAway==='home'?'Casa':'Trasferta'}</p>`:''}${g.roundLabel?`<p>${h(g.roundLabel)}</p>`:''}${g.competitionGroup?`<p>${h(g.competitionGroup)}</p>`:''}<p>${g.result?`Brewers ${g.result.brewers} – ${g.result.opponent} ${h(g.opponent)}`:'In programma · risultato non disponibile'}</p>`;
     if(list.length>1){const menu=document.createElement('select');menu.setAttribute('aria-label','Partita della giornata');for(const item of list){const option=document.createElement('option');option.value=item.raw._bh.gameId;option.textContent=item.titolo;option.selected=option.value===g.gameId;menu.append(option);}menu.addEventListener('change',()=>calendarDetail(iso,list,menu.value));byId('det-meta').prepend(menu);}
     byId('det-actions').innerHTML=`<a class="icon-btn" href="${h(A.gameHref(g))}">${g.boxScoreAvailable?'Statistiche':'Dettagli partita'}</a>${g.venue?.mapsUrl?`<a class="icon-btn" href="${S.linkAttr(g.venue.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps</a>`:''}`;
@@ -122,6 +122,7 @@
   async function match(slug){return run(['players-stats','right-panel'],async data=>{
     const g=data.match(slug);
     if(!g){await historicalMatch(slug);return;}
+    document.body.dataset.analyticsMatch = 'detail';
     byId('team1').innerHTML='<div class="team-name">BREWERS</div>';byId('team2').innerHTML=`<div class="team-name">${h(g.opponent)}</div>`;byId('score').textContent=g.result?g.result.brewers+' – '+g.result.opponent:'—';byId('final').textContent=g.status==='finished'?'Finale':'In programma';
     const meta=document.createElement('p');meta.className='bh-note';meta.textContent=`${A.label(g.seasonId)} · ${date(g.date)} · ${g.time||'Orario non disponibile'} · ${g.venue?.name||'Luogo non disponibile'}${g.roundLabel?' · '+g.roundLabel:''}${g.competitionGroup?' · '+g.competitionGroup:''}`;document.querySelector('.teams').after(meta);
     byId('stats-header').hidden=true;

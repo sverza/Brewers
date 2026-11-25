@@ -1,0 +1,20 @@
+.brewers-privacy {
+  position: fixed; inset: auto 1rem 1rem auto; margin: 0; z-index: 2147483000;
+  width: min(27rem, calc(100% - 2rem)); max-width: none; max-height: calc(100dvh - 2rem);
+  box-sizing: border-box; overflow: auto; padding: 1.2rem;
+  background: #171511; color: #f6f1e7; border: 1px solid #926d38; border-radius: 14px;
+  box-shadow: 0 12px 36px #0008; font: 1rem/1.45 system-ui, sans-serif;
+}
+.brewers-privacy h2 { color: #f4d29c; font-size: 1.25rem; margin: 0 2.8rem 0.5rem 0; }
+.brewers-privacy p { margin: 0.35rem 0 0.75rem; }
+.brewers-privacy [data-current]:empty { display: none; }
+.brewers-privacy a { color: #f4d29c; text-decoration: underline; }
+.brewers-privacy button, [data-privacy-preferences] {
+  font: inherit; cursor: pointer; color: inherit;
+}
+.brewers-privacy button { color: #f6f1e7; background: #31281d; border: 1px solid #b39059; border-radius: 8px; min-height: 44px; padding: 0.4rem 0.7rem; }
+.brewers-privacy .privacy-close { position: absolute; top: 0.65rem; right: 0.65rem; width: 44px; }
+.privacy-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.9rem; }
+.brewers-privacy :focus-visible, [data-privacy-preferences]:focus-visible { outline: 3px solid #ecc17c; outline-offset: 3px; }
+[data-privacy-preferences] { background: transparent; border: 0; padding: 0; text-decoration: underline; }
+.privacy-footer { text-align: center; padding: 1rem; }
