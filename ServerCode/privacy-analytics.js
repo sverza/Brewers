@@ -4,7 +4,8 @@
   const allowed = location.protocol === 'https:' && hosts.includes(location.hostname)
     && window.top === window && !/^\/(?:test_homepage|testpage)\.html$/.test(location.pathname);
   const key = 'brewers-analytics-consent';
-  const version = '2026-11-26-v1';
+  const instagramKey = 'brewers-instagram-consent';
+  const version = '2026-11-28-v2';
   const base = new URL('../', document.currentScript.src);
   const privacy = new URL('privacy-sito.html', base).href;
   const now = Date.now;
@@ -31,9 +32,9 @@
     return date.setUTCDate(Math.min(day, lastDay));
   }
 
-  function preference() {
+  function preference(storageKey = key) {
     try {
-      const value = JSON.parse(localStorage.getItem(key));
+      const value = JSON.parse(localStorage.getItem(storageKey));
       if (value?.version === version && ['yes', 'no'].includes(value.choice)
         && Number.isSafeInteger(value.at) && value.at > 0 && value.at <= now() && expiry(value.at) > now()) return value.choice;
     } catch { /* Storage unavailable, keep tracking off. */ }
@@ -186,6 +187,25 @@
     } else { activate(); if (window.umami) { pageview(); watchSponsors(); } }
   }
 
+  function updateInstagram() {
+    const active = preference(instagramKey) === 'yes';
+    const panel = document.querySelector('[data-instagram-control]');
+    const revoke = dialog.querySelector('[data-instagram-revoke]');
+    revoke.hidden = !active;
+    dialog.querySelector('[data-instagram-state]').textContent =
+      active ? 'Instagram: caricamento autorizzato.' : 'Instagram: caricamento disattivato.';
+    if (!panel) return;
+    const posts = document.getElementById('instagram-posts');
+    panel.hidden = active;
+    posts.hidden = !active;
+    if (active && !posts.firstElementChild) {
+      posts.append(document.getElementById('instagram-posts-template').content.cloneNode(true));
+      for (const frame of posts.querySelectorAll('iframe[data-src]')) frame.src = frame.dataset.src;
+    } else if (!active) {
+      posts.replaceChildren();
+    }
+  }
+
   function show(settings = false) {
     if (dialog.open) dialog.close();
     returnFocus = settings ? document.activeElement : null;
@@ -194,6 +214,8 @@
     dialog.querySelector('[data-current]').textContent = settings
       ? (current === 'yes' ? 'Scelta salvata: analisi accettata.' : current === 'no' ? 'Scelta salvata: analisi rifiutata.' : 'Nessuna scelta salvata.')
       : '';
+    dialog.querySelector('[data-instagram-settings]').hidden = !settings;
+    updateInstagram();
     dialog.show();
     clearTimers(); observer?.disconnect();
     if (settings) dialog.querySelector('h2').focus();
@@ -209,8 +231,27 @@
       <p id="brewers-privacy-copy">L’analisi facoltativa ci aiuta a capire come viene usato il sito. Puoi accettarla o rifiutarla e continuare a navigare.</p>
       <p data-current role="status"></p>
       <a href="${privacy}">Informativa privacy del sito</a>
-      <div class="privacy-actions"><button type="button" data-choice="no">Rifiuta</button><button type="button" data-choice="yes">Accetta</button></div>`;
+      <div class="privacy-actions"><button type="button" data-choice="no">Rifiuta</button><button type="button" data-choice="yes">Accetta</button></div>
+      <div data-instagram-settings hidden>
+        <p data-instagram-state role="status"></p>
+        <button type="button" data-instagram-revoke hidden>Revoca Instagram</button>
+      </div>`;
     document.body.append(dialog);
+    const revokeInstagram = dialog.querySelector('[data-instagram-revoke]');
+    revokeInstagram.addEventListener('click', () => {
+      try { localStorage.removeItem(instagramKey); } catch { /* Storage unavailable. */ }
+      updateInstagram();
+      dialog.querySelector('h2').focus();
+    });
+    const loadInstagram = document.querySelector('[data-instagram-load]');
+    loadInstagram?.addEventListener('click', () => {
+      try { localStorage.setItem(instagramKey, JSON.stringify({choice:'yes', at:now(), version})); }
+      catch { /* Keep the embeds off if the preference cannot be saved. */ }
+      updateInstagram();
+      if (preference(instagramKey) === 'yes') document.getElementById('instagram-title').focus();
+      else document.getElementById('instagram-status').textContent = 'Non è stato possibile salvare la scelta. Puoi aprire il profilo su Instagram.';
+    });
+    updateInstagram();
     dialog.addEventListener('click', event => {
       const choice = event.target.closest('[data-choice]')?.dataset.choice;
       if (!choice) return;
@@ -234,10 +275,11 @@
       for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) observeLogos(node);
     });
     changes.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-analytics-article', 'data-analytics-match']});
-    document.addEventListener('visibilitychange', watchSponsors);
+    document.addEventListener('visibilitychange', () => { watchSponsors(); updateInstagram(); });
     window.addEventListener('blur', () => { clearTimers(); observer?.disconnect(); });
     window.addEventListener('focus', watchSponsors);
     window.addEventListener('storage', e => {
+      if (e.key === instagramKey || e.key === null) updateInstagram();
       if (e.key === key || e.key === null) {
         refusedInPage = preference() !== 'yes';
         activate();
