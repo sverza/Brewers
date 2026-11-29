@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Brewers - Dettaglio Articolo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="./Font/web/google/article.css" rel="stylesheet">
   <style>
     body {
       margin: 0;
@@ -229,6 +229,8 @@
   </style>
   <script src="ServerCode/vendor/purify-3.4.17.min.js"></script>
   <script src="ServerCode/content-safety.js"></script>
+  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+  <script defer src="./ServerCode/privacy-analytics.js"></script>
 </head>
 <body>
 
@@ -346,6 +348,7 @@
           return response.json();
         })
         .then(data => {
+          document.body.dataset.analyticsArticle = articolo;
           document.getElementById("article-title").textContent = BrewersSafe.text(data.title);
           document.getElementById("article-subtitle").textContent = BrewersSafe.text(data.short_description);
           const cover = document.getElementById("article-image");

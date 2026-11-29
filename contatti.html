@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contatti - Brewers</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./ServerCode/vendor/fontawesome-6.5.0/css/all.min.css" />
   <style>
     @font-face {
       font-family: 'Strike Fighter Laser';
@@ -49,7 +49,11 @@
     .instagram-card-inner{ background:#0b0b0b; border-radius:19px; overflow:hidden; padding:12px 12px 4px; height:640px; display:flex; flex-direction:column; }
     .instagram-card-header{ display:flex; align-items:center; gap:.5rem; justify-content:center; color:#fff; font-weight:bold; letter-spacing:1.5px; text-transform:uppercase; font-size:.78rem; padding:.3rem 0 .8rem; }
     .instagram-card-header i{ font-size:1.15rem; background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); -webkit-background-clip:text; background-clip:text; color:transparent; }
-    .instagram-card .instagram-media{ margin:0 auto !important; flex:1 1 auto !important; width:100% !important; overflow-y:auto !important; }
+    .instagram-card .instagram-media{ margin:0 auto; flex:1 1 auto; width:100%; border:0; border-radius:3px; }
+    .instagram-feed [hidden]{display:none;}
+    .instagram-control{max-width:36rem;margin:0 auto 2rem;}
+    .instagram-control button{font:inherit;font-weight:700;color:#0b0c10;background:#66fcf1;border:0;border-radius:10px;padding:.65rem 1rem;cursor:pointer;}
+    .instagram-profile{color:#66fcf1;}
     @media (max-width:900px){ .instagram-feed-grid{ grid-template-columns:1fr; justify-items:center; } .instagram-card{ max-width:420px; } }
 
     /* Keep Instagram's minimum embed width reachable inside narrow cards. */
@@ -62,6 +66,8 @@
     }
 
     </style>
+  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+  <script defer src="./ServerCode/privacy-analytics.js"></script>
 </head>
 <body>
   <div id="header-container"></div>
@@ -92,30 +98,36 @@
 
   <!-- INSTAGRAM FEED -->
   <section class="instagram-feed">
-    <h2>I nostri ultimi post Instagram</h2>
+    <h2 id="instagram-title" tabindex="-1">I nostri ultimi post Instagram</h2>
     <p class="ig-subtitle">Seguici su Instagram per non perderti nulla</p>
-    <div class="instagram-feed-grid">
-      <div class="instagram-card">
-        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
-          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
-          <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbLFaPrIpFw/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin:1px; max-width:540px; min-width:326px; padding:0; width:99%;"></blockquote>
-        </div>
-      </div>
-      <div class="instagram-card">
-        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
-          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
-          <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZUv1wYiMym/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin:1px; max-width:540px; min-width:326px; padding:0; width:99%;"></blockquote>
-        </div>
-      </div>
-      <div class="instagram-card">
-        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
-          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
-          <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DYwruftI5dY/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin:1px; max-width:540px; min-width:326px; padding:0; width:99%;"></blockquote>
-        </div>
-      </div>
+    <div class="instagram-control" data-instagram-control>
+      <p>Se carichi i post, Instagram riceverà dati della connessione, come l’indirizzo IP, e saprà quali post hai richiesto. Puoi revocare la scelta da Preferenze privacy.</p>
+      <button type="button" data-instagram-load aria-controls="instagram-posts">Carica i post Instagram</button>
+      <p id="instagram-status" role="status"></p>
     </div>
+    <p><a class="instagram-profile" href="https://www.instagram.com/brewersbasketballmilano/" target="_blank" rel="noopener noreferrer">Apri il profilo su Instagram</a></p>
+    <div class="instagram-feed-grid" id="instagram-posts" hidden></div>
+    <template id="instagram-posts-template">
+      <div class="instagram-card">
+        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
+          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
+          <iframe class="instagram-media" data-src="https://www.instagram.com/p/DbLFaPrIpFw/embed/" title="Post Instagram Brewers 1 di 3" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+      <div class="instagram-card">
+        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
+          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
+          <iframe class="instagram-media" data-src="https://www.instagram.com/p/DZUv1wYiMym/embed/" title="Post Instagram Brewers 2 di 3" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+      <div class="instagram-card">
+        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
+          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
+          <iframe class="instagram-media" data-src="https://www.instagram.com/p/DYwruftI5dY/embed/" title="Post Instagram Brewers 3 di 3" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </template>
   </section>
-  <script async src="https://www.instagram.com/embed.js"></script>
 
   <div id="footer-container"></div>
 

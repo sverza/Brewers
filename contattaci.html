@@ -92,7 +92,15 @@ button {
 }
 
 button:hover { background: #178468; }
+.contact-note,.contact-status { color:#123b32; font-size:.875rem; line-height:1.5; overflow-wrap:anywhere; }
+.contact-note a { color:#145848; }
+.contact-status:empty { margin:0; }
+#messaggio-ricevuto:not(:target) { display:none; }
+button:disabled { cursor:wait; opacity:.75; }
 </style>
+  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+  <script defer src="./ServerCode/privacy-analytics.js"></script>
+  <script defer src="./ServerCode/contact-form.js"></script>
 </head>
 <body>
 <div id="header-container"></div>
@@ -106,10 +114,9 @@ button:hover { background: #178468; }
       <span class="card-title">Contattaci</span>
     </div>
     <div class="card-body">
-      <form action="https://formsubmit.co/BREWERSBASKET@GMAIL.COM" method="POST">
-        <input type="hidden" name="_subject" value="Nuovo messaggio dal sito">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="./">
+      <p class="contact-status" id="messaggio-ricevuto">Messaggio ricevuto. Grazie per averci scritto.</p>
+      <form id="contact-form" action="https://forms.formward.eu/f/c59168fd-17d8-401f-abe2-04d1fe765a07" method="POST">
+        <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off">
 
         <label for="from_name">Nome</label>
         <input type="text" id="from_name" name="name" required>
@@ -120,8 +127,11 @@ button:hover { background: #178468; }
         <label for="message">Messaggio</label>
         <textarea id="message" name="message" rows="5" required></textarea>
 
+        <p class="contact-note">Usiamo nome, email e messaggio per risponderti. L’invio passa tramite Formward. <a href="./privacy-sito.html">Informativa privacy</a>.</p>
         <button type="submit">Invia</button>
+        <p class="contact-status" role="status"></p>
       </form>
+      <p class="contact-note">Puoi anche scriverci a <a href="mailto:brewersbasket@gmail.com">brewersbasket@gmail.com</a>.</p>
     </div>
   </div>
 </div>

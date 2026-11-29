@@ -83,3 +83,10 @@ Se ci sono differenze, il workflow fa commit automatico dei manifest aggiornati.
 - `ServerCode/queryFiles.js` — piccolo server Express (non usato in produzione su GitHub Pages) che espone un endpoint per elencare i file di una cartella per estensione; utile solo per sviluppo/debug locale.
 - `Font/` — font custom usato dal sito, con relativa licenza in `Font/readme.txt`.
 - `images/`, `roster/images/`, `articoli_per_news/images/` — asset grafici (loghi, foto giocatori, foto articoli, sponsor). Aggiungere immagini qui e referenziarle dal JSON/HTML pertinente.
+
+## Fase 8 — Analytics del sito
+
+- CP 8.1 configurato. CP 8.2–8.4 nel ramo QA. CP 8.5 riservato al rilascio dopo approvazione. CP 8.6 consultazione ed esportazione manuali dalla dashboard Umami.
+- Le nuove pagine HTML includono `ServerCode/privacy-analytics.css` e lo script locale differito `ServerCode/privacy-analytics.js` nel `head`, oltre al footer condiviso. Le nuove cronache ereditano gli asset da `article_view.html`. Il tracker remoto si attiva solo dopo consenso sugli host ufficiali.
+- Applicare `data-sponsor-id` al contenitore del logo e ai link dello sponsor. Usare uno slug stabile e `data-sponsor-placement` con `home`, `footer`, `sponsor` o `carousel` per il posizionamento. Un logo è contato al massimo una volta per sponsor e documento.
+- `privacy-sito.html`, blocco `testo-informativa`, è la sorgente delle copie PDF e DOCX. Aggiornare la versione del consenso solo per modifiche sostanziali, dopo l’approvazione del nuovo testo. Archiviare le copie e gli aggregati separatamente dal repository pubblico.

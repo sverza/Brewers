@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sponsor - Brewers</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./ServerCode/vendor/fontawesome-6.5.0/css/all.min.css" />
   <style>
     @font-face {
       font-family: 'Strike Fighter Laser';
@@ -99,6 +99,8 @@
     .fade-in{ animation:fade .25s ease; }
     @keyframes fade{ from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
   </style>
+  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+  <script defer src="./ServerCode/privacy-analytics.js"></script>
 </head>
 <body>
   <div id="header-container"></div>
@@ -326,11 +328,11 @@
     }
 
     // Info panel
-    function renderInfo(p){
+    function renderInfo(p, id){
       const tags=(p.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
       const links=(p.links||[]).map(l=>{
         const styleClass = isBrandIcon(l.icon) ? 'fa-brands' : 'fa-solid';
-        return `<a class="link-btn" href="${l.href}" target="_blank" rel="noopener">
+        return `<a class="link-btn" data-sponsor-id="${id}" href="${l.href}" target="_blank" rel="noopener">
                   <i class="${styleClass} ${l.icon}"></i><span>${l.label}</span>
                 </a>`;
       }).join('');
@@ -345,7 +347,7 @@
     function openPartner(id){
       const p=PARTNERS_DATA[id]; if(!p) return;
       currentPartner=p; titleEl.textContent=p.name;
-      renderCarousel(p.images||[]); renderInfo(p);
+      renderCarousel(p.images||[]); renderInfo(p, id);
       detailsEl.classList.remove('hidden'); detailsEl.classList.add('fade-in'); detailsEl.setAttribute('aria-expanded','true');
       const y=detailsEl.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({top:y, behavior:'smooth'});
     }
