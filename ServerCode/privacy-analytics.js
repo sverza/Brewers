@@ -5,7 +5,7 @@
     && window.top === window && !/^\/(?:test_homepage|testpage)\.html$/.test(location.pathname);
   const key = 'brewers-analytics-consent';
   const instagramKey = 'brewers-instagram-consent';
-  const version = '2026-11-28-v2';
+  const version = '2026-11-29-v3';
   const base = new URL('../', document.currentScript.src);
   const privacy = new URL('privacy-sito.html', base).href;
   const now = Date.now;
