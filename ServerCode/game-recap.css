@@ -1,0 +1,55 @@
+.game-recap[hidden], .game-recap [hidden] { display: none; }
+
+.game-recap {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 2.75rem);
+  box-sizing: border-box;
+  width: min(94%, 850px);
+  margin: clamp(1.5rem, 5vw, 3rem) auto;
+  padding: clamp(1.2rem, 4vw, 2.4rem);
+  border: 1px solid #2e3746;
+  border-left: 4px solid #facc15;
+  border-radius: 12px;
+  background: #141b25;
+  color: #f7f8fb;
+}
+
+.game-recap-cover {
+  flex: none;
+  width: clamp(100px, 20vw, 155px);
+  height: auto;
+  border-radius: 8px;
+}
+
+.game-recap-copy { min-width: 0; overflow-wrap: anywhere; }
+.game-recap h2 { margin: 0 0 .45rem; color: #facc15; font-size: .86rem; letter-spacing: .12em; text-transform: uppercase; }
+.game-recap h3 { margin: 0; font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.14; }
+.game-recap p { color: #ced7e5; line-height: 1.5; margin: .65rem 0 1rem; }
+.game-recap-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+
+.game-recap-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: .5rem .75rem;
+  border: 1px solid #576578;
+  border-radius: 7px;
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.game-recap-links a:hover { background: #263345; }
+.game-recap-links a:focus-visible { outline: 2px solid #facc15; outline-offset: 3px; }
+.game-recap-links svg { flex: none; }
+.game-recap-links a[data-recap-platform="youtube"] svg { color: #ff5157; }
+
+@media (max-width: 480px) {
+  .game-recap { flex-direction: column; align-items: flex-start; }
+  .game-recap-cover { align-self: center; width: min(42%, 140px); }
+  .game-recap-links a { flex-basis: 100%; }
+}

@@ -1,0 +1,47 @@
+{
+  "recaps": {
+    "g_1e408494a0302e96b55d9bec": {
+      "cover": {
+        "file": "recaps/covers/g_1e408494a0302e96b55d9bec-76a441b8d1eb65b8.webp",
+        "urls": [
+          "https://www.youtube.com/shorts/jx6Ap4tCxwM"
+        ]
+      },
+      "description": "Il recap della gara contro Astra Phoenix, prima giornata NBUisp Mid-West.",
+      "title": "La prima, dopo tre anni",
+      "youtube": {
+        "status": "published",
+        "url": "https://www.youtube.com/shorts/jx6Ap4tCxwM"
+      }
+    },
+    "g_249bb8954e6f374f226ab50a": {
+      "cover": {
+        "file": "recaps/covers/g_249bb8954e6f374f226ab50a-de464e14349b3bec.webp",
+        "urls": [
+          "https://www.youtube.com/shorts/dVxkZ1cAtDE"
+        ]
+      },
+      "description": "Il recap della gara contro Dido Sport, seconda giornata NBUisp Mid-West.",
+      "title": "Il terzo capitolo",
+      "youtube": {
+        "status": "published",
+        "url": "https://www.youtube.com/shorts/dVxkZ1cAtDE"
+      }
+    },
+    "g_4395f8fc2cbfa35c49606fdb": {
+      "cover": {
+        "file": "recaps/covers/g_4395f8fc2cbfa35c49606fdb-3f445bf8baf5fbfd.webp",
+        "urls": [
+          "https://www.youtube.com/shorts/BBFTz7W6kUE"
+        ]
+      },
+      "description": "Il recap della gara contro Pallacanestro Concorezzo, quarta giornata NBUisp Mid-West.",
+      "title": "Venti minuti alla pari, poi il buio",
+      "youtube": {
+        "status": "published",
+        "url": "https://www.youtube.com/shorts/BBFTz7W6kUE"
+      }
+    }
+  },
+  "schemaVersion": 1
+}

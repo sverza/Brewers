@@ -231,6 +231,8 @@
   <script src="ServerCode/content-safety.js"></script>
   <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
   <script defer src="./ServerCode/privacy-analytics.js"></script>
+  <link rel="stylesheet" href="./ServerCode/game-recap.css">
+  <script defer src="./ServerCode/game-recap.js"></script>
 </head>
 <body>
 
@@ -250,6 +252,25 @@
 
   <section class="content" id="article-body">
     <p>Caricamento contenuto...</p>
+  </section>
+
+  <section class="game-recap" id="game-recap" aria-labelledby="recap-heading" hidden>
+    <img class="game-recap-cover" alt="" width="360" height="640" loading="lazy" hidden>
+    <div class="game-recap-copy">
+      <h2 id="recap-heading">Brewers Game Recap</h2>
+      <h3 id="recap-title" hidden></h3>
+      <p id="recap-description">Il racconto breve della partita.</p>
+      <div class="game-recap-links">
+        <a data-recap-platform="youtube" target="_blank" rel="noopener noreferrer" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="4" fill="currentColor"/><path d="m10 8 6 4-6 4z" fill="#141b25"/></svg>
+          Guarda su YouTube Shorts
+        </a>
+        <a data-recap-platform="tiktok" target="_blank" rel="noopener noreferrer" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2h3c.4 2.4 1.8 3.9 4 4.2v3.1a8 8 0 0 1-4-1.3v7.4a6.3 6.3 0 1 1-6.3-6.3h1.1v3.2h-1.1a3.1 3.1 0 1 0 3.3 3.1z"/></svg>
+          Guarda su TikTok
+        </a>
+      </div>
+    </div>
   </section>
 
   <section class="highlight-section">
@@ -360,6 +381,8 @@
           if (typeof data.gameId === 'string' && /^g_[a-f0-9]{24}$/.test(data.gameId)
               && articolo.endsWith('-chronaca-' + data.gameId)) {
             coverSection.classList.add('editorial-chronicle');
+            document.getElementById('game-recap').dataset.gameId = data.gameId;
+            document.dispatchEvent(new Event('brewers:article-ready'));
           }
           cover.onload = () => {
             cover.hidden = false;

@@ -70,6 +70,9 @@
     if (['match_details_open', 'match_video_click'].includes(name) && ['detail', 'calendar', 'article'].includes(data?.surface)) return { surface: data.surface };
     if (name === 'season_select' && /^(?:20\d{2}-\d{2}|all)$/.test(data?.season || '')) return { season: data.season };
     if (name === 'stats_interaction' && ['sort', 'mode', 'top'].includes(data?.action)) return { action: data.action };
+    if (name === 'match_recap_click' && data?.surface === 'article' && ['youtube', 'tiktok'].includes(data?.platform)) {
+      return { platform: data.platform, surface: 'article' };
+    }
     if (name === 'social_click' && [...networks.values()].includes(data?.network)) return { network: data.network };
     if (name === 'document_download' && ['regolamento','riprese','safeguarding'].includes(data?.document)) return { document: data.document };
     if (name === 'contact_click' && ['email','telefono','pec'].includes(data?.channel)) return { channel: data.channel };
@@ -306,6 +309,12 @@
     if (sponsorData) { track('sponsor_click', sponsorData); return; }
     const url = new URL(target.href);
     const network = networks.get(url.hostname.replace(/^www\.|^m\./, ''));
+    if (articlePage && target.matches('#game-recap a[data-recap-platform]')) {
+      if (network && network === target.dataset.recapPlatform) {
+        track('match_recap_click', {platform: network, surface: 'article'});
+      }
+      return;
+    }
     if (network === 'youtube' && target.closest('#video-card, #right-panel, #video-section')) {
       return track('match_video_click', {surface: articlePage ? 'article' : 'detail'});
     }
