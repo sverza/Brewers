@@ -68,7 +68,7 @@
   let attesa = false; addEventListener('scroll', () => { if (!attesa) { attesa = true; requestAnimationFrame(() => { attesa = false; doveSono(); }); } }, {passive: true});
 
   K.sport(['leaders-grid', 'record-performances'], async d => {
-    dati = d; stagione = A.seasonFrom(d); roster = await K.roster().catch(() => null);
+    dati = d; stagione = A.seasonFrom(d); roster = await K.rosterSubito();
     K.sceltaStagione(id('season-filter'), d, stagione, s => { stagione = s; disegna(); }); disegna();
     if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   });

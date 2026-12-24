@@ -63,14 +63,16 @@
   }
 
   id('insegne').innerHTML = Object.values(window.BrewersPartner || {}).map(p => `<a href="./sponsor.html#${h(p.id)}" data-sponsor-id="${h(p.id)}"><img src="${h(K.foto(p.logo, 512))}" alt="${h(p.name)}" loading="lazy"></a>`).join('');
-  const rosterPronto = schieramento().catch(e => { console.error('Roster:', e); id('fila').innerHTML = '<p class="vuoto-stato">Roster temporaneamente non disponibile.</p>'; return null; });
+  schieramento().catch(e => { console.error('Roster:', e); id('fila').innerHTML = '<p class="vuoto-stato">Roster temporaneamente non disponibile.</p>'; });
   id('orlo').innerHTML = '<div class="carica" data-testo="Sto caricando la stagione"></div>';
   const inCorso = d => d.schedule(d.current.currentSeasonId).slice().sort(K.ordine);
   const prossima = d => { const t = inCorso(d); K.fasciaProssima(id('prossima'), t.find(x => K.stato(x) === 'programma'), t.filter(x => x.result).pop()); };
+  // I video non dipendono dai numeri: si chiedono subito e, se i dati sportivi non arrivano, si mostrano con la loro descrizione.
+  K.recap().catch(() => {}); K.carica().catch(() => bobine({games: new Map()}).catch(() => {}));
   K.sport(['orlo', 'banco', 'prossima'], async dati => {
     gare = dati.games; punteggiNews(); prossima(dati);
     const tutte = inCorso(dati), giocate = tutte.filter(x => x.result); stagione(dati, tutte, giocate);
-    leader(dati, dati.summary(dati.current.currentSeasonId), await rosterPronto);
     bobine(dati).catch(e => console.error('Recap:', e));
+    leader(dati, dati.summary(dati.current.currentSeasonId), await K.rosterSubito());
   });
 })();

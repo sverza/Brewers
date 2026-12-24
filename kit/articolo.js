@@ -45,7 +45,7 @@
       scheda.href = A.gameHref(x); scheda.classList.add(e);
       scheda.innerHTML = `${lato('Brewers', x.result.brewers, 'noi')}${lato(x.opponent, x.result.opponent, 'loro')}<span class="gs-orlo" aria-hidden="true">${K.colonnePartita(x, d.box, max)}</span><span class="gs-vai">Statistiche della partita</span>`;
       const corpo = id('article-body'), righe = [...corpo.children]; if (!d.box || righe.length < 6) return;
-      const roster = await K.roster().catch(() => null), pausa = document.createElement('section'); pausa.className = 'pausa'; pausa.setAttribute('aria-label', 'Migliori in campo');
+      const roster = await K.rosterSubito(), pausa = document.createElement('section'); pausa.className = 'pausa'; pausa.setAttribute('aria-label', 'Migliori in campo');
       pausa.innerHTML = `<h2 class="titolo-3">Migliori in campo</h2>${Dati.migliori(d, d.box, x.seasonId, roster)}`; righe[Math.ceil(righe.length / 2)].before(pausa);
     } catch (_) { if (!scheda.innerHTML) scheda.hidden = true; /* l'articolo resta leggibile senza i numeri */ }
   }

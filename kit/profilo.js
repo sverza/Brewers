@@ -5,7 +5,7 @@
   const K = Kit, S = BrewersSafe, A = window.BrewersSportsSite, D = window.Dati, {h} = K, id = x => document.getElementById(x);
   const staff = document.body.hasAttribute('data-staff'), q = new URLSearchParams(location.search), chiesto = q.get('giocatore');
   const collegati = new Map([['alessandro_camaiti', 'p_a9151c40413f4be656eff864'], ['giovanni_grasso', 'p_c0b63ad808bb3ecf151e1986'], ['matteo_kushoro', 'p_61313ed169d65b5d5e247051'], ['edoardo_vanetti', 'p_b404347cbaa2aa607c5cf5a5']]);
-  const registro = () => K.roster().catch(() => null);
+  const registro = () => staff ? K.roster().catch(() => null) : K.rosterSubito();
 
   async function leggiBio(slug) {
     if (!slug || /^[ph]_[a-f0-9]{24}$/.test(slug) || A?.isDemoProfile(slug)) return null;
@@ -13,7 +13,7 @@
       const r = await fetch('roster/stats/' + S.file(slug) + '.json');
       if (r.ok) return await r.json();
       if (r.status !== 404) return null;
-      const p = [...((await registro())?.people.values() || [])].find(x => x.profileSlug === slug);
+      const p = (await registro())?.daSlug(slug);
       return p ? {nome: p.name, immagine: p.imagePath} : null;
     } catch (_) { return null; }
   }
@@ -31,7 +31,7 @@
   }
   async function vicini(slug, stagione) {
     const R = await registro(); if (!R) return;
-    const io = [...R.people.values()].find(p => p.profileSlug === slug), s = R.memberships.some(m => m.personId === io?.personId && m.seasonId === stagione) ? stagione : [...R.memberships].reverse().find(m => m.personId === io?.personId)?.seasonId;
+    const io = R.daSlug(slug), s = R.memberships.some(m => m.personId === io?.personId && m.seasonId === stagione) ? stagione : [...R.memberships].reverse().find(m => m.personId === io?.personId)?.seasonId;
     const righe = R.memberships.filter(m => m.seasonId === s && m.categoryId === (staff ? 'staff' : 'player')).sort((a, b) => (a.jerseyNumber ?? 999) - (b.jerseyNumber ?? 999)), i = righe.findIndex(m => m.personId === io?.personId);
     const voce = (m, t, c) => { const p = m && R.people.get(m.personId); return p && p !== io ? `<a class="${c}" href="${h(K.pagina(p.profilePage === 'staff_details.html' ? 'staff_details.html' : 'roster_details.html', {giocatore: p.profileSlug, stagione: s}))}"><span>${t}${Number.isInteger(m.jerseyNumber) ? ', #' + m.jerseyNumber : ''}</span><strong>${h(p.name)}</strong></a>` : '<span></span>'; };
     id('vicini').innerHTML = `<div class="campo">${i < 0 ? '<span></span>' : voce(righe[(i - 1 + righe.length) % righe.length], 'Precedente', 'prima')}<a class="tutte" href="${h(K.pagina('roster.html', s ? {stagione: s} : {}))}">Tutto il roster</a>${i < 0 ? '<span></span>' : voce(righe[(i + 1) % righe.length], 'Successivo', 'dopo')}</div>`; id('vicini').hidden = false;
@@ -47,7 +47,7 @@
 
   if (staff) {
     (async () => {
-      const R = await registro(), io = R && [...R.people.values()].find(p => p.profileSlug === chiesto), bio = await leggiBio(chiesto);
+      const R = await registro(), io = R?.daSlug(chiesto), bio = await leggiBio(chiesto);
       if (!bio) { assente(); return; }
       mostra(null, bio, null, io ? R.ruolo(io) : ''); await vicini(chiesto, q.get('stagione') || R?.currentSeasonId);
     })();
@@ -56,12 +56,12 @@
 
   (async () => {
     let bio = await leggiBio(chiesto); if (bio) mostra(null, bio, null, '');
-    const R = await registro(), trova = slug => R && [...R.people.values()].find(p => p.profileSlug === slug);
+    const R = await registro(), trova = slug => R?.daSlug(slug);
     let canonico = chiesto;
     await K.sport(['stats-grid'], async dati => {
       const diretto = dati.player(chiesto), esplicito = collegati.get(chiesto);
-      const arch = !diretto?.profileSlug && !esplicito && !A.isDemoProfile(chiesto) && R ? [...R.people.values()].find(p => p.profileSlug === chiesto || (diretto && p.sportsPlayerId === diretto.playerId)) : null;
-      const legato = dati.players.get(esplicito || arch?.sportsPlayerId), g = diretto || (!legato?.profileSlug ? legato : null);
+      const arch = !diretto?.profileSlug && !esplicito && !A.isDemoProfile(chiesto) && R ? R.daSlug(chiesto) || (diretto && R.perGiocatore.get(diretto.playerId)) : null;
+      const legato = dati.players.get(esplicito || (arch && R.perGiocatore.get(arch.sportsPlayerId) === arch ? arch.sportsPlayerId : null)), g = diretto || (!legato?.profileSlug ? legato : null);
       const editoriale = g && ([...collegati].find(([, pid]) => pid === g.playerId)?.[0] || arch?.profileSlug);
       canonico = g?.profileSlug || (editoriale && !dati.player(editoriale) ? editoriale : chiesto);
       if (canonico !== chiesto) { const u = new URL(location.href); u.searchParams.set('giocatore', canonico); history.replaceState(null, '', u); bio = await leggiBio(canonico); }

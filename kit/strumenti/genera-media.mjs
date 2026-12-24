@@ -1,9 +1,14 @@
 // Genera le versioni leggere (WebP) delle foto originali usate dal kit. Gli originali non vengono mai toccati.
 // Uso:  node kit/strumenti/genera-media.mjs             aggiorna solo ciò che è cambiato (ffmpeg serve solo se c'è una foto da convertire)
 //       node kit/strumenti/genera-media.mjs --verifica  non scrive nulla: esce con 1 se qualcosa non è aggiornato
-// Il nome di ogni versione leggera contiene l'impronta dell'originale e della ricetta (taglia, ritaglio, qualità). Se la foto
-// cambia, anche a parità di nome, la vecchia versione non corrisponde più a nulla: se ne crea una nuova, e se la conversione
-// non riesce la pagina usa l'originale. Le date dei file non contano. Senza cambiamenti nessun file viene riscritto.
+// Esce con 3 se ha fatto tutto, ma una pagina HTML cita una foto che non c'è più: va corretta la pagina.
+// Nome di una versione leggera:  <nome leggibile>-<larghezza>-<identità>-<impronta>.webp
+//   identità  = percorso esatto dell'originale. Due foto con nomi simili ("foto à.jpg", "foto-a.jpg", "Foto-A.png") restano distinte.
+//   impronta  = contenuto dell'originale e ricetta (taglia, ritaglio, qualità). Se la foto cambia, anche a parità di nome, la vecchia
+//               versione non corrisponde più a nulla: se ne crea una nuova, e se la conversione non riesce la pagina usa l'originale.
+// Le date dei file non contano. Senza cambiamenti nessun file viene riscritto.
+// kit/media/fonti.json ricorda l'impronta di ogni versione creata: una versione rovinata o messa a mano non passa per buona.
+// Ricorda anche le foto che ffmpeg non sa leggere: finché il file non cambia non ci riprova e non fa installare nulla.
 // Nel sito pubblicato lo esegue da solo .github/workflows/build-manifests.yml: "da convertire" e "da misurare", nelle risposte di
 // --verifica, gli dicono se serve installare ffmpeg.
 // Le copertine della stagione in corso restano fuori: le utility le pubblicano già leggere e con l'impronta nel nome. Unica
@@ -23,7 +28,22 @@ const sha = b => createHash('sha256').update(b).digest('hex'), memo = {}, unix =
 const impronta = src => memo[src] ||= sha(/\.svg$/i.test(src) ? unix(readFileSync(path.join(root, src), 'utf8')) : readFileSync(path.join(root, src)));
 // Ciò che si sa già di ogni originale: impronta h, misure d, ritaglio c. Vale solo finché l'impronta è la stessa.
 const prima = existsSync(FONTI) ? JSON.parse(readFileSync(FONTI, 'utf8')) : {}, noto = src => prima[src]?.h === impronta(src) ? prima[src] : null;
-const misura = f => { const v = (spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', path.join(root, f)], {encoding: 'utf8'}).stdout || '').trim().split(',').slice(0, 2).map(Number); return v.length === 2 && v.every(x => x > 0) ? v : null; };
+// Larghezza e altezza scritte nel file (JPEG, PNG, WebP), senza bisogno di ffmpeg; null se non è un'immagine leggibile.
+function dimensioni(b) {
+  let v = null;
+  try {
+    if (b[0] === 0xff && b[1] === 0xd8) { for (let i = 2; i + 9 < b.length;) { if (b[i] !== 0xff) break; const m = b[i + 1]; if (m === 0xff) { i++; continue; } if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) { v = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; break; } i += 2 + b.readUInt16BE(i + 2); } }
+    else if (b.toString('latin1', 1, 4) === 'PNG') v = [b.readUInt32BE(16), b.readUInt32BE(20)];
+    else if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' && b.readUInt32LE(4) + 8 <= b.length) {
+      const k = b.toString('latin1', 12, 16); v = k === 'VP8X' ? [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1] : k === 'VP8 ' ? [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff] : k === 'VP8L' ? [(b.readUInt32LE(21) & 0x3fff) + 1, (b.readUInt32LE(21) >>> 14 & 0x3fff) + 1] : null; }
+  } catch { return null; }
+  return v?.every(x => x > 0) ? v : null;
+}
+const misura = f => existsSync(path.join(root, f)) ? dimensioni(readFileSync(path.join(root, f))) : null;
+// Una cartella rimasta senza foto non esiste più, per Git.
+const elenca = (d, o) => existsSync(path.join(root, d)) ? readdirSync(path.join(root, d), o).map(f => f.replace(/\\/g, '/')) : [];
+// Foto che non si possono convertire: sorgente -> motivo. Valgono finché il file resta lo stesso.
+const illeggibili = new Map(), daAnalizzare = new Set();
 
 // Profilo colore dell'originale, se non è sRGB (le foto degli iPhone, per esempio, sono in Display P3). ffmpeg non lo riporta nel
 // WebP e i colori risulterebbero più spenti: lo si copia così com'è. Un originale CMYK non si converte: resta la foto originale.
@@ -48,12 +68,16 @@ function conProfilo(webp, icc) {
   const corpo = Buffer.concat([['VP8X', x], ['ICCP', icc], ...pezzi.filter(p => p[0] !== 'VP8X')].flatMap(([n, d]) => [testo(n), num(d.length), d, Buffer.alloc(d.length % 2)])); return Buffer.concat([testo('RIFF'), num(corpo.length + 4), testo('WEBP'), corpo]);
 }
 
+// Se una conversione non riesce, la colpa è della foto solo se il convertitore funziona: altrimenti si riproverà la prossima volta.
+let sano; const convertitoreSano = () => sano ??= spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=red:s=16x16', '-frames:v', '1', '-c:v', 'libwebp', '-f', 'webp', '-'], {maxBuffer: 1 << 22}).status === 0;
+const motivo = s => s.replaceAll(root, '').replace(/\s+/g, ' ').trim().slice(0, 160) || 'conversione non riuscita', discoPieno = s => /no space left/i.test(s);
+
 // Riquadro interno di una copertina con cornice a tinta unita, o null.
 function cornice(src) {
   const gia = noto(src); if (gia?.d) return gia.c || null;
-  const file = path.join(root, src), dim = misura(src); if (!dim) return null; const [w, h] = dim;
-  const d = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], {maxBuffer: 1 << 28}).stdout;
-  if (!d || d.length < w * h * 3) return null;
+  const file = path.join(root, src), dim = misura(src); if (!dim || prima[src]?.x && noto(src)) return null; const [w, h] = dim;
+  const esito = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], {maxBuffer: 1 << 28}), d = esito.stdout;
+  if (!d || d.length < w * h * 3) { if (esito.status > 0 && convertitoreSano()) illeggibili.set(src, motivo(String(esito.stderr))); else daAnalizzare.add(src); return null; }
   const diverso = (x, y) => { const o = (y * w + x) * 3; return Math.abs(d[o] - d[0]) + Math.abs(d[o + 1] - d[1]) + Math.abs(d[o + 2] - d[2]) > 40; };
   const conta = (n, f) => { let c = 0; for (let k = 0; k < n; k += 6) c += f(k); return c; };
   const xs = [], ys = []; for (let x = 0; x < w; x++) if (conta(h, y => diverso(x, y)) > 10) xs.push(x); for (let y = 0; y < h; y++) if (conta(w, x => diverso(x, y)) > 12) ys.push(y);
@@ -67,38 +91,39 @@ const FUOCO = {'202412109_VSVimodroneSport.jpg': 82, '20250110_@NewSCMonza2015.j
 const jobs = new Map();               // sorgente -> [{taglia, larghezza, q}]
 const soloMisura = [], nonRgb = [];
 const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
-const nomeLeggero = (src, group, w, ricetta) => `kit/media/${group}/${clean(path.basename(src).replace(/\.[^.]+$/, ''))}-${w}-${sha(impronta(src) + '|' + ricetta).slice(0, 10)}.webp`;
+const identita = src => sha(src).slice(0, 8), nomeLeggero = (src, group, w, ricetta) => `kit/media/${group}/${clean(path.basename(src).replace(/\.[^.]+$/, ''))}-${w}-${identita(src)}-${sha(impronta(src) + '|' + ricetta).slice(0, 10)}.webp`;
 const qualita = w => w <= 640 ? '74' : '78';
 const add = (src, group, sizes, extra = {}) => {
   if (!existsSync(path.join(root, src)) || jobs.has(src)) return;
-  const icc = profilo(src); if (icc === 'non RGB') { nonRgb.push(src); return; }
+  let icc = null; try { icc = profilo(src); } catch { /* intestazione rovinata: lo dirà la conversione */ }
+  if (icc === 'non RGB') { nonRgb.push(src); illeggibili.set(src, 'quadricromia'); icc = null; }   // resta la foto originale
   jobs.set(src, sizes.map(w => ({w, icc, out: nomeLeggero(src, group, w, [w, qualita(w), !!extra.alpha, Object.values(extra.ritaglio || {}), ...(icc ? ['profilo'] : [])].join('|')), ...extra})));
 };
 
-for (const f of readdirSync(path.join(root, 'roster/images')))
+for (const f of elenca('roster/images'))
   if (/^new_.*\.jpe?g$/i.test(f)) add('roster/images/' + f, 'roster', [360, 760]);
 // una foto nuova può chiamarsi in qualsiasi modo: vale ciò che scrivono i file del roster
 for (const f of ['roster/multiseason/identities.json', 'roster/brewers_roster.json'].filter(f => existsSync(path.join(root, f))))
   for (const [, src] of readFileSync(path.join(root, f), 'utf8').matchAll(/"[./]*(roster\/images\/[^"\\]+\.(?:jpe?g|png))"/gi)) add(src, 'roster', [360, 760], {alpha: /png$/i.test(src)});
 // foto delle biografie: gli originali arrivano a 12 MB l'uno
-for (const f of readdirSync(path.join(root, 'roster/stats'))) {
+for (const f of elenca('roster/stats')) {
   if (!f.endsWith('.json')) continue;
   const j = JSON.parse(readFileSync(path.join(root, 'roster/stats', f), 'utf8').replace(/^\uFEFF/, ''));
   if (typeof j.immagine === 'string') add(j.immagine.replace(/^(\.{0,2}\/)+/, ''), 'bio', [800, 1600]);
 }
 add('images/new_bg_sfondo_26.png', 'foto', [900, 1500], {alpha: true});
 add('images/new_bg_sfondo.png', 'foto', [900, 1800], {alpha: true});
-for (const f of readdirSync(path.join(root, 'images/storia'))) if (/\.(jpe?g|png|webp)$/i.test(f)) add('images/storia/' + f, 'storia', [800, 1600]);
+for (const f of elenca('images/storia')) if (/\.(jpe?g|png|webp)$/i.test(f)) add('images/storia/' + f, 'storia', [800, 1600]);
 for (const f of ['DSC08187', 'DSC08298', 'DSC08708', 'DSC08720', 'DSC08875', 'DSC08944', 'DSC08947'])
   add(`images/list_picture/${f}.jpg`, 'foto', [800, 1800]);
 add('images/logo_brewers_trimmed.png', 'foto', [160, 520], {alpha: true});
 add('images/sporting_pub.jpg', 'foto', [800, 1600]);
 add('images/sponsor/omnisport_photo/vale_logo-modified.png', 'sponsor', [486], {alpha: true});
-for (const f of existsSync(path.join(root, 'images/sponsor')) ? readdirSync(path.join(root, 'images/sponsor'), {recursive: true}).map(x => x.replace(/\\/g, '/')) : [])
+for (const f of elenca('images/sponsor', {recursive: true}))
   if (/\.(jpe?g|png)$/i.test(f) && statSync(path.join(root, 'images/sponsor', f)).size > 100000) add('images/sponsor/' + f, 'sponsor', [900, 1600], {alpha: /png$/i.test(f)});
   else if (/\.(jpe?g|png|webp)$/i.test(f)) soloMisura.push('images/sponsor/' + f);   // già leggere: basta conoscerne la forma
 const news = path.join(root, 'articoli_per_news');
-for (const f of readdirSync(news)) {
+for (const f of elenca('articoli_per_news')) {
   if (!f.endsWith('.json') || f === 'manifest.json') continue;
   const j = JSON.parse(readFileSync(path.join(news, f), 'utf8').replace(/^\uFEFF/, ''));
   if (f.replace(/_/g, '').slice(0, 8) >= FROZEN_BEFORE) {
@@ -115,29 +140,41 @@ for (const f of Object.keys(FUOCO)) { const src = 'articoli_per_news/images/' + 
 
 const run = args => new Promise((ok, no) => {
   const p = spawn('ffmpeg', ['-v', 'error', '-y', ...args], {stdio: ['ignore', 'ignore', 'pipe']});
-  let err = ''; p.stderr.on('data', d => err += d); p.on('error', no); p.on('close', c => c ? no(new Error(err.slice(0, 300))) : ok());
+  let err = ''; p.stderr.on('data', d => err += d); p.on('error', no); p.on('close', c => c === 0 ? ok() : no(Object.assign(new Error(err.slice(0, 300) || 'conversione interrotta'), {uscita: c})));
 });
-const esiste = f => existsSync(path.join(root, f)), tutte = [...jobs].flatMap(([src, list]) => list.map(x => ({src, ...x}))), daFare = tutte.filter(x => !esiste(x.out) && !x.aMano), saltate = [];
+// Ogni versione leggera appartiene a un solo originale. Se due identità coincidessero ci si ferma: mai una foto al posto di un'altra.
+const padrone = new Map(); for (const src of [...jobs.keys(), ...soloMisura]) { const k = identita(src), altro = padrone.get(k); if (altro && altro !== src) { console.log(`::error::Due foto con la stessa identità, rinominarne una: ${altro} e ${src}`); process.exit(2); } padrone.set(k, src); }
+for (const src of [...jobs.keys(), ...soloMisura]) if (!/\.svg$/i.test(src) && !illeggibili.has(src)) { if (!misura(src)) illeggibili.set(src, 'il file non è un’immagine JPEG, PNG o WebP leggibile'); else if (noto(src)?.x) illeggibili.set(src, prima[src].x); }
+const esiste = f => existsSync(path.join(root, f)), improntaFile = f => sha(readFileSync(path.join(root, f)));
+const tutte = [...jobs].flatMap(([src, list]) => list.map(x => ({src, ...x}))), saltate = [];
+// Una versione è buona solo se è quella che questo programma ha creato, byte per byte.
+const registrate = {}; for (const [src, f] of Object.entries(prima)) for (const [nome, v] of Object.entries(f.v || {})) registrate[nome] = {src, v};
+const buona = x => !illeggibili.has(x.src) && esiste(x.out) && registrate[path.basename(x.out)]?.v === improntaFile(x.out), buone = new Set(tutte.filter(buona).map(x => x.out));
+const rovinate = tutte.filter(x => esiste(x.out) && !buone.has(x.out) && !illeggibili.has(x.src)).map(x => x.out), daFare = tutte.filter(x => !buone.has(x.out) && !x.aMano && !illeggibili.has(x.src));
 let i = 0;
 if (!verifica) await Promise.all(Array.from({length: Math.max(2, cpus().length - 2)}, async () => {
   while (i < daFare.length) {
     const {src, w, out, alpha, icc, ritaglio: c} = daFare[i++], abs = path.join(root, out), bozza = abs + '.tmp';
     mkdirSync(path.dirname(abs), {recursive: true});   // si scrive a parte e si rinomina: un file a metà non passa mai per buono
     await run(['-i', path.join(root, src), '-frames:v', '1', '-vf', `${c ? `crop=${c.w}:${c.h}:${c.x}:${c.y},` : ''}scale='min(${w},iw)':-2:flags=lanczos,format=${alpha ? 'yuva420p' : 'yuv420p'}`,
-      '-c:v', 'libwebp', '-quality', qualita(w), '-compression_level', '6', '-f', 'webp', bozza]).then(() => { if (icc) writeFileSync(bozza, conProfilo(readFileSync(bozza), icc)); renameSync(bozza, abs); }).catch( e => { rmSync(bozza, {force: true}); saltate.push(`${src} (${w}): ${e.message.trim()}`); });
+      '-c:v', 'libwebp', '-quality', qualita(w), '-compression_level', '6', '-f', 'webp', bozza]).then(() => { if (icc) writeFileSync(bozza, conProfilo(readFileSync(bozza), icc)); if (!dimensioni(readFileSync(bozza))) throw Error('il convertitore ha prodotto un file non valido'); renameSync(bozza, abs); buone.add(out); registrate[path.basename(out)] = {src, v: improntaFile(out)}; })
+      .catch(e => { rmSync(bozza, {force: true}); if (e.uscita > 0 && !discoPieno(e.message) && convertitoreSano()) illeggibili.set(src, motivo(e.message)); else saltate.push(`${src} (${w}): ${motivo(e.message)}`); });
   }
 }));
 
-// L'elenco per le pagine: solo versioni che esistono e che corrispondono all'originale di adesso.
+// L'elenco per le pagine: solo versioni integre e che corrispondono all'originale di adesso. Una foto rimasta senza versioni tiene
+// la sua identità (i): serve alle pagine che la citano direttamente per tornare all'originale giusto.
 const map = {}, fonti = {};
-for (const src of soloMisura.sort()) { const d = noto(src)?.d || misura(src); if (d) map[src] = {d}; fonti[src] = {h: impronta(src), ...(d ? {d} : {})}; }
+for (const src of soloMisura.sort()) { const x = illeggibili.get(src), d = x || daAnalizzare.has(src) ? null : noto(src)?.d || misura(src); if (d) map[src] = {d}; fonti[src] = {h: impronta(src), ...(d ? {d} : {}), ...(x ? {x} : {})}; }
 for (const [src, list] of [...jobs].sort(([a], [b]) => a < b ? -1 : 1)) {
-  const v = list.filter(x => esiste(x.out)).map(x => [x.w, x.out]), d = v.length === list.length ? noto(src)?.d || misura(v.at(-1)[1]) : null, c = list[0].ritaglio;
-  if (v.length) map[src] = {...(d ? {d} : {}), v};
-  fonti[src] = {h: impronta(src), ...(d ? {d} : {}), ...(c ? {c} : {})};
+  const x = illeggibili.get(src), v = x ? [] : list.filter(o => buone.has(o.out)).map(o => [o.w, o.out]), d = v.length === list.length ? noto(src)?.d || misura(v.at(-1)[1]) : null, c = list[0].ritaglio;
+  map[src] = v.length ? {...(d ? {d} : {}), v} : {i: identita(src)};
+  const nomi = list.map(o => path.basename(o.out)).filter(n => registrate[n]?.src === src);   // anche se il file manca: tornando quello di prima, torna buono
+  fonti[src] = {h: impronta(src), ...(d ? {d} : {}), ...(c ? {c} : {}), ...(x ? {x} : nomi.length ? {v: Object.fromEntries(nomi.map(n => [n, registrate[n].v]))} : {})};
 }
 for (const [f, y] of Object.entries(FUOCO)) { const src = 'articoli_per_news/images/' + f; if (map[src]) map[src].f = y; }
 
+if (!verifica) mkdirSync(path.join(root, 'kit/media'), {recursive: true});
 const cambiati = [], scrivi = (f, testo) => { const abs = path.join(root, f); if (existsSync(abs) && unix(readFileSync(abs, 'utf8')) === unix(testo)) return; cambiati.push(f); if (!verifica) writeFileSync(abs, testo); };
 scrivi('kit/media.js', `/* Generato da kit/strumenti/genera-media.mjs — non modificare a mano. */
 (function (g) {
@@ -152,9 +189,9 @@ scrivi('kit/media.js', `/* Generato da kit/strumenti/genera-media.mjs — non mo
     return (v.find(x => x[0] >= t * .8) || v[v.length - 1])[1];
   }
   // Larghezza e altezza note prima di scaricare la foto: servono a riservarle lo spazio.
-  // Si arriva alla stessa voce anche da una versione leggera, pure se il nome è quello di prima di un aggiornamento.
-  let indice = null; const senza = c => c.replace(/-\\d+(-[0-9a-f]{10})?\\.webp$/, '');
-  const daLeggera = c => { indice ||= Object.fromEntries(Object.entries(mappa).flatMap(([src, m]) => (m.v || []).map(x => [senza(x[1]), src]))); return c.startsWith('kit/media/') ? indice[senza(c)] : undefined; };
+  // Si arriva alla stessa voce anche da una versione leggera, pure se è quella di prima di un aggiornamento: conta l'identità scritta nel nome.
+  let indice = null; const identita = c => /^kit\\/media\\/.*-([0-9a-f]{8})-[0-9a-f]{10}\\.webp$/.exec(c)?.[1];
+  const daLeggera = c => { indice ||= Object.fromEntries(Object.entries(mappa).map(([src, m]) => [m.i || (m.v ? identita(m.v[0][1]) : ''), src])); return indice[identita(c) || '-']; };
   const voce = p => { const c = chiave(p); return mappa[c] || mappa[daLeggera(c)]; };
   const misura = p => voce(p)?.d || null;
   const fuoco = p => voce(p)?.f ?? null;   // copertine verticali: altezza del punto da tenere, in %
@@ -170,22 +207,29 @@ scrivi('kit/media.js', `/* Generato da kit/strumenti/genera-media.mjs — non mo
 })(window);
 `);
 scrivi('kit/media/fonti.json', JSON.stringify(fonti, null, 1) + '\n');
-// Le foto scritte direttamente nelle pagine seguono l'originale come le altre.
-const attuale = new Map(tutte.map(x => [x.out.replace(/-[0-9a-f]{10}\.webp$/, ''), x])), orfani = [];
-for (const f of [...readdirSync(root), ...readdirSync(path.join(root, 'widget')).map(x => 'widget/' + x)].filter(f => f.endsWith('.html'))) {
+// Le foto scritte direttamente nelle pagine seguono l'originale come le altre. L'originale si riconosce dall'identità; se nel
+// frattempo è stato solo rinominato, dal suo contenuto. Un nome scritto a mano senza identità ("foto-800.webp") vale se è di una sola foto.
+const attuali = new Map(tutte.map(x => [identita(x.src) + '|' + x.w, x])), perNome = new Map(); for (const x of tutte) { const n = x.out.replace(/-[0-9a-f]{8}-[0-9a-f]{10}\.webp$/, ''); perNome.set(n, [...perNome.get(n) || [], x]); }
+const rinominate = new Map(); for (const [vecchio, f] of Object.entries(prima)) if (!esiste(vecchio)) { const ora = [...jobs.keys()].filter(s => !prima[s] && impronta(s) === f.h); if (ora.length === 1) rinominate.set(identita(vecchio), identita(ora[0])); }
+const trova = r => { const m = /-(\d+)-([0-9a-f]{8})-[0-9a-f]{10}\.webp$/.exec(r); if (m) return attuali.get((rinominate.get(m[2]) || m[2]) + '|' + m[1]); const v = perNome.get(r.replace(/(-[0-9a-f]{10})?\.webp$/, '')) || []; return v.length === 1 ? v[0] : null; };
+const orfani = [], citate = new Set();
+for (const f of [...elenca('.'), ...elenca('widget').map(x => 'widget/' + x)].filter(f => f.endsWith('.html'))) {
   const t = readFileSync(path.join(root, f), 'utf8');
-  scrivi(f, t.replace(/kit\/media\/[a-z]+\/[a-z0-9-]+?-\d+(?:-[0-9a-f]{10})?\.webp/g, r => { const x = attuale.get(r.replace(/(-[0-9a-f]{10})?\.webp$/, '')); if (!x) { orfani.push(`${f}: ${r}`); return r; } return x.out; }));
+  scrivi(f, t.replace(/kit\/media\/[a-z]+\/[a-z0-9-]+\.webp/g, r => { const x = trova(r); if (!x) { orfani.push(`${f}: ${r}`); citate.add(r); return r; } return x.out; }));
 }
-const mancanti = [...new Set(tutte.filter(x => !esiste(x.out)).map(x => x.src))];
-// Versioni di originali che non ci sono più, o che sono cambiati.
-const usate = new Set(tutte.map(x => x.out)), vecchie = readdirSync(path.join(root, 'kit/media'), {recursive: true}).map(f => 'kit/media/' + f.replace(/\\/g, '/')).filter(f => f.endsWith('.webp') && !usate.has(f));
+const mancanti = [...new Set(daFare.filter(x => !buone.has(x.out)).map(x => x.src))];
+// Versioni di originali che non ci sono più, o che sono cambiati. Quelle ancora scritte in una pagina restano, finché non si corregge la pagina.
+const usate = new Set(tutte.filter(x => buone.has(x.out)).map(x => x.out)), vecchie = elenca('kit/media', {recursive: true}).map(f => 'kit/media/' + f).filter(f => f.endsWith('.webp') && !usate.has(f) && !citate.has(f) && !(verifica && rovinate.includes(f)));
 if (!verifica) for (const f of vecchie) rmSync(path.join(root, f));
 
 for (const s of saltate) console.log('::warning::Conversione non riuscita, la pagina usa l’originale: ' + s);
+for (const [s, x] of illeggibili) if (!nonRgb.includes(s)) console.log(`::warning::Foto da sostituire, non si riesce a leggere: ${s} (${x})`);
 for (const s of nonRgb) console.log('::warning::Foto in quadricromia (CMYK), la pagina usa l’originale: ' + s);
-for (const s of orfani) console.log('::warning::Foto scritta in una pagina ma senza originale: ' + s);
+for (const x of jobs.values()) if (x[0].aMano && !buone.has(x[0].out)) console.log('::warning::Versione leggera fatta a mano assente o rovinata, la pagina usa l’originale: ' + x[0].out);
+for (const s of orfani) console.log(`::error::Foto senza più originale, ancora scritta in una pagina: ${s}. Togliere o cambiare la foto nella pagina`);
 if (verifica) {
-  const guai = [...cambiati.map(f => 'da riscrivere: ' + f), ...mancanti.map(f => 'da convertire: ' + f), ...soloMisura.filter(f => !fonti[f].d).map(f => 'da misurare: ' + f), ...vecchie.map(f => 'da togliere: ' + f), ...orfani];
+  const guai = [...cambiati.map(f => 'da riscrivere: ' + f), ...mancanti.map(f => 'da convertire: ' + f), ...[...daAnalizzare].map(f => 'da misurare: ' + f), ...rovinate.map(f => 'rovinata: ' + f), ...vecchie.map(f => 'da togliere: ' + f), ...orfani.map(f => 'senza originale: ' + f)];
   console.log(guai.length ? guai.join('\n') : `${Object.keys(fonti).length} originali, ${usate.size} versioni: tutto aggiornato.`); process.exit(guai.length ? 1 : 0);
 }
-console.log(`${jobs.size} originali, ${usate.size} versioni: ${daFare.length - saltate.length} create, ${vecchie.length} tolte, ${cambiati.length} file riscritti${saltate.length ? `, ${saltate.length} conversioni non riuscite` : ''}.`);
+console.log(`${jobs.size} originali, ${usate.size} versioni: ${daFare.filter(x => buone.has(x.out)).length} create, ${vecchie.length} tolte, ${cambiati.length} file riscritti${saltate.length ? `, ${saltate.length} conversioni non riuscite` : ''}.`);
+if (orfani.length) process.exitCode = 3;

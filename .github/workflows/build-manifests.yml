@@ -12,6 +12,11 @@ name: Rigenera manifest partite/articoli
 # o sostituite con lo stesso nome. Gli originali vengono solo letti. Se le
 # foto danno problemi i manifest si pubblicano lo stesso e il workflow, alla
 # fine, risulta fallito per farsi notare.
+#
+# A ogni esecuzione, anche senza cambiamenti, controlla che GitHub Pages abbia
+# pubblicato l'ultimo commit di main e, se serve, chiede la build mancante. Un
+# push riuscito seguito da una richiesta fallita si recupera quindi da solo
+# alla prima esecuzione utile, o rilanciando questa.
 
 on:
   push:
@@ -80,7 +85,7 @@ jobs:
           # Se manca o una foto è illeggibile, la pagina usa l'originale.
           aggiorna_foto() {
             local stato
-            stato=$(node kit/strumenti/genera-media.mjs --verifica) && return 0
+            stato=$(node kit/strumenti/genera-media.mjs --verifica) && { grep '^::' <<< "$stato" || true; return 0; }
             if grep -qE '^da (convertire|misurare)' <<< "$stato" && ! command -v ffmpeg > /dev/null; then
               { sudo timeout 120 apt-get update -qq && sudo timeout 300 apt-get install -y -qq --no-install-recommends ffmpeg; } > /dev/null ||
                 echo "::warning::ffmpeg non installato: per ora le foto nuove restano quelle originali"
@@ -88,13 +93,55 @@ jobs:
             timeout 480 node kit/strumenti/genera-media.mjs
           }
 
+          # Stato e commit dell'ultima build di Pages, per esempio "built 1a2b…".
+          ultima_build() {
+            gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '(.status // "") + " " + (.commit // "")'
+          }
+          # Vero se l'ultimo commit di main è già pubblicato, o sta per esserlo.
+          gia_pubblicato() {
+            local stato commit
+            read -r stato commit <<< "$(ultima_build)" || return 1
+            [ "$commit" = "$1" ] && [[ "$stato" =~ ^(built|building|queued)$ ]]
+          }
+          riconcilia_pages() {
+            local testa prova
+            testa=$(git ls-remote --exit-code origin refs/heads/main | cut -f1) || return 1
+            if [ "$testa" != "$(git rev-parse HEAD)" ]; then
+              echo "Nel frattempo main è andato avanti: la build la fa partire quel push."
+              return 0
+            fi
+            # Il push di una persona fa partire la build da solo: le si dà il tempo di comparire.
+            # Quello di un workflow, fatto con GITHUB_TOKEN, no.
+            if [ "$(git log -1 --format=%ce)" != "github-actions[bot]@users.noreply.github.com" ]; then
+              for prova in 1 2 3; do
+                gia_pubblicato "$testa" && break
+                sleep 20
+              done
+            fi
+            if gia_pubblicato "$testa"; then
+              echo "Pages è già aggiornato, o lo sta facendo, al commit $testa."
+              return 0
+            fi
+            for prova in 1 2 3 4; do
+              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" && return 0
+              [ "$prova" -lt 4 ] || return 1
+              sleep $((prova * 15))
+              gia_pubblicato "$testa" && return 0   # la richiesta può essere arrivata anche se la risposta no
+            done
+          }
+
           errore_foto=no
+          pagine_da_correggere=no
           for tentativo in 1 2 3; do
             python3 scripts/build_manifests.py
             git add -- "${manifest[@]}"
             if [ -f kit/strumenti/genera-media.mjs ]; then
-              if aggiorna_foto; then
+              esito=0
+              aggiorna_foto || esito=$?
+              if [ "$esito" -eq 0 ] || [ "$esito" -eq 3 ]; then
                 errore_foto=no
+                # 3: tutto fatto, ma una pagina cita una foto che non c'è più
+                [ "$esito" -eq 0 ] && pagine_da_correggere=no || pagine_da_correggere=si
                 git add -A -- "${foto[@]}"
               else
                 errore_foto=si   # niente lavori a metà: le foto restano com'erano
@@ -109,22 +156,24 @@ jobs:
             messaggio="chore: aggiorna manifest partite/articoli [skip ci]"
             git diff --cached --quiet -- "${foto[@]}" || messaggio="chore: aggiorna manifest e foto leggere [skip ci]"
             git commit -q -m "$messaggio"
-            if git push origin HEAD:main; then
-              # GITHUB_TOKEN pushes do not trigger a Pages build automatically.
-              for prova in 1 2 3; do
-                gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" && break
-                [ "$prova" -lt 3 ] || exit 1
-                sleep 10
-              done
-              break
-            fi
+            if git push origin HEAD:main; then break; fi
             # Qualcuno ha pubblicato nel frattempo: mai forzare, si riparte dal nuovo main.
             [ "$tentativo" -lt 3 ] || { echo "::error::main continua a cambiare: rilanciare il workflow"; exit 1; }
             sleep $((tentativo * 5))
             git fetch -q --no-tags --depth=1 origin main
             git reset -q --hard FETCH_HEAD
           done
+          fallito=no
+          if ! riconcilia_pages; then
+            echo "::error::Il commit è su main ma la build di Pages non è partita: rilanciare il workflow"
+            fallito=si
+          fi
           if [ "$errore_foto" = si ]; then
             echo "::error::Foto leggere non aggiornate (i manifest sì): vedere il messaggio qui sopra"
-            exit 1
+            fallito=si
           fi
+          if [ "$pagine_da_correggere" = si ]; then
+            echo "::error::Una pagina mostra una foto eliminata: correggere la pagina indicata qui sopra"
+            fallito=si
+          fi
+          [ "$fallito" = no ]

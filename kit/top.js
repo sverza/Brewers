@@ -7,7 +7,7 @@
   document.title = `Top 10 ${etichetta} · Brewers`; id('pageTitle').textContent = 'Top 10 ' + etichetta;
   id('pageTitle').style.cssText = `--em-riga:${righe[0]};--em-parola:${righe[1]}`;
   K.sport(['top25Body'], async dati => {
-    let stagione = A.seasonFrom(dati); const roster = await K.roster().catch(() => null);
+    let stagione = A.seasonFrom(dati); const roster = await K.rosterSubito();
     function disegna() {
       const rec = stagione ? dati.records(stagione)?.[chiave] : null, max = rec?.top10[0]?.value || 1;
       K.$('.back-link').href = A.href('stats.html', {stagione});

@@ -77,6 +77,8 @@ In sintesi: per aggiungere una partita o una news è sufficiente aggiungere il f
 
 Se ci sono differenze, il workflow fa commit automatico dei manifest e delle foto leggere (`kit/media/`, da non modificare a mano). Una foto si aggiunge o si sostituisce caricando solo l'originale, anche con lo stesso nome. Questo significa che, dopo aver aggiunto una partita o un articolo, i manifest si aggiornano da soli entro pochi minuti senza bisogno di intervento manuale.
 
+A ogni esecuzione il workflow controlla anche che GitHub Pages abbia pubblicato l'ultimo commit di `main` e, se serve, chiede la build mancante: basta rilanciarlo, senza un commit nuovo. Risulta fallito, con il motivo nel registro, se la build non parte, se le foto non si aggiornano, se una pagina mostra una foto il cui originale è stato eliminato o se due foto non si distinguono; un originale illeggibile dà solo un avviso. In tutti i casi manifest e articoli si pubblicano comunque.
+
 ## Altro
 
 - `ServerCode/queryFiles.js` — piccolo server Express (non usato in produzione su GitHub Pages) che espone un endpoint per elencare i file di una cartella per estensione; utile solo per sviluppo/debug locale.

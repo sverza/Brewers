@@ -55,12 +55,19 @@
     const leggi = async (p, obbligatorio = true) => { const r = await fetch(pagina(p)).catch(() => null); if (!r || !r.ok) { if (obbligatorio) throw new Error('Roster non disponibile'); return null; } return r.json(); };
     const [ids, rs, cat, pub] = await Promise.all([leggi('roster/multiseason/identities.json'), leggi('roster/multiseason/roster.json'), leggi('roster/multiseason/categories.json'), leggi('roster/brewers_roster.json', false).catch(() => null)]);
     if ([ids, rs, cat].some(d => d.schemaVersion !== 1)) throw new Error('Versione Roster non supportata');
-    const people = new Map(ids.people.map(p => [p.personId, p]));
+    // Un identificativo o uno slug scritto per due persone non dice di chi è: non si associa a nessuna delle due. Chi mostra le statistiche
+    // tiene allora il nome dei dati sportivi, senza foto. Una persona registrata due volte resta fuori dagli elenchi finché non si corregge.
+    const chiavi = new Map(), quante = new Map(); for (const p of ids.people) { quante.set(p.personId, (quante.get(p.personId) || 0) + 1); for (const k of new Set([p.sportsPlayerId, p.profileSlug])) if (k) chiavi.set(k, chiavi.has(k) ? null : p); }
+    const certa = p => p && quante.get(p.personId) === 1, people = new Map(ids.people.filter(certa).map(p => [p.personId, p])), nota = r => !(quante.get(r.personId) > 1);
+    const ambigue = [...chiavi].filter(([, p]) => !certa(p)).map(([k]) => k); if (ambigue.length) console.warn('Roster, identità ambigue ignorate:', ambigue.join(', '));
+    const perGiocatore = new Map([...chiavi].filter(([, p]) => certa(p)));
     const ruoli = new Map([...(pub?.players || []), ...(pub?.honorary_members || []), ...(pub?.staff || [])].map(p => [p.idpl, p.role]).filter(x => x[0]));
-    return {people, seasons: rs.seasons, memberships: rs.memberships, recognitions: rs.recognitions || [], categories: cat.categories, currentSeasonId: cat.currentSeasonId,
+    return {people, seasons: rs.seasons, memberships: rs.memberships.filter(nota), recognitions: (rs.recognitions || []).filter(nota), categories: cat.categories, currentSeasonId: cat.currentSeasonId,
       ruolo: p => ruoli.get(p.profileSlug) || ruoli.get(p.personId) || '',
-      perGiocatore: new Map(ids.people.flatMap(p => [[p.sportsPlayerId, p], [p.profileSlug, p]]).filter(([k]) => k))};
+      perGiocatore, daSlug: s => { const p = perGiocatore.get(s); return p?.profileSlug === s ? p : undefined; }};
   });
+  // Per le pagine con le statistiche: il roster dà nomi e foto, ma i numeri non lo aspettano più di due secondi e mezzo dopo essere arrivati.
+  const rosterSubito = () => once('rosterSubito', async () => { const r = roster().catch(() => null); if (!A().enabled) return r; await A().load().catch(() => null); return Promise.race([r, new Promise(ok => setTimeout(ok, 2500, null))]); });
   // Le due (o più) grandezze già pronte di una foto: sceglie il browser.
   const taglie = (p, sizes) => { const v = g.BrewersMedia?.versioni(p) || []; return v.length > 1 ? ` srcset="${v.map(([w, f]) => `${h(f)} ${w}w`).join(', ')}" sizes="${sizes}"` : ''; };
   // I titoli della redazione aprono spesso con un'emoji: resta, ma non più grande delle lettere.
@@ -77,8 +84,9 @@
   const recap = () => once('recap', async () => {
     const valid = {youtube: /^https:\/\/www\.youtube\.com\/shorts\/[A-Za-z0-9_-]{11}$/, tiktok: /^https:\/\/www\.tiktok\.com\/@brewersbasketballmilano\/video\/[1-9][0-9]{14,21}$/};
     const testo = (v, max) => typeof v === 'string' && v.length <= max ? v.trim() : '';
-    const r = await fetch(pagina('recaps/manifest.json'), {redirect: 'error'}); if (!r.ok) return [];
-    const {schemaVersion, recaps} = await r.json(); if (schemaVersion !== 1 || !recaps || typeof recaps !== 'object') return [];
+    // Una risposta mancata si richiede una volta, dopo una pausa. Se non arriva nemmeno la seconda non si ricorda "nessun recap": è un errore.
+    const leggi = async () => { const r = await fetch(pagina('recaps/manifest.json'), {redirect: 'error', signal: AbortSignal.timeout?.(12000)}); if (r.status === 404) return {}; if (!r.ok) throw Error('Recap non disponibili'); return r.json(); };
+    const {schemaVersion, recaps} = await leggi().catch(async () => { await new Promise(ok => setTimeout(ok, 1500)); return leggi(); }); if (schemaVersion !== 1 || !recaps || typeof recaps !== 'object') return [];
     const doppio = (gameId, k, url) => Object.entries(recaps).some(([altra, x]) => altra !== gameId && x?.[k]?.url === url);
     return Object.entries(recaps).filter(([id, x]) => /^g_[a-f0-9]{24}$/.test(id) && x).map(([gameId, x]) => {
       const link = Object.entries(valid).filter(([k, re]) => x[k]?.status === 'published' && re.test(x[k].url || '') && !doppio(gameId, k, x[k].url)).map(([k]) => [k, x[k].url]);
@@ -172,13 +180,14 @@
   const avversario = nome => { const n = nome.replace(/^\s*(@|vs\b\.?)\s*/i, '') || nome, m = /^(?:u\.?\s?s\.?\s+)?(?:pio\s+xi\s+)?speranza(?:\s+(junior|senior))?$/i.exec(n.trim()); return m ? 'Speranza ' + (/junior/i.test(m[1]) ? 'Junior' : 'Senior') : n; };
   const pulito = x => { if (typeof x.opponent === 'string') { x.nomeNeiDati = x.opponent; x.opponent = avversario(x.opponent); } return x; };
   // Alcuni giocatori hanno nelle statistiche il nome anagrafico completo: si mostra quello del roster. Il legame è l'identificativo scritto
-  // in identities.json, mai la somiglianza. Se il roster non si carica resta il nome delle statistiche: i numeri non dipendono da questo.
-  const conNomi = (d, r) => { for (const [id, p] of d.players) { p.nomeNeiDati = p.displayName; p.displayName = r?.perGiocatore.get(id)?.name || p.displayName; } return d; };
+  // in identities.json, mai la somiglianza, e vale solo se è di una persona sola e non contraddice i dati sportivi. In ogni altro caso, o se
+  // il roster non si carica, resta il nome delle statistiche: i numeri non dipendono da questo.
+  const conNomi = (d, r) => { for (const [id, p] of d.players) { p.nomeNeiDati = p.displayName; const q = r?.perGiocatore.get(id); if (!q) continue; if (p.profileSlug && p.profileSlug !== q.profileSlug) r.perGiocatore.delete(id); else p.displayName = q.name || p.displayName; } return d; };
   // enabled:false in sports-source.js è una riduzione temporanea: si leggono i soli file storici di partite/ e roster/, quindi
   // le gare che esistono soltanto nell'export ufficiale non ci sono. Per tornare alla grafica precedente si annulla il commit, non si usa questo.
   // Con enabled:true c'è un solo lettore, sports-data.js: scarica l'intera pubblicazione e la convalida con contract.js
   // (impronte, riferimenti, totali, primati). O è tutta valida, o non si mostra nessun numero.
-  const carica = () => A().enabled ? once('sport', async () => { const [d, r] = await Promise.all([A().load(), roster().catch(() => null)]); d.games.forEach(pulito); return conNomi(d, r); }) : once('ripiego', async () => {
+  const carica = () => A().enabled ? once('sport', async () => { const [d, r] = await Promise.all([A().load(), rosterSubito()]); d.games.forEach(pulito); return conNomi(d, r); }) : once('ripiego', async () => {
     if (!g.BrewersRipiego) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = pagina('kit/ripiego.js'); s.onload = ok; s.onerror = no; document.head.append(s); });
     return g.BrewersRipiego.load();
   });
@@ -228,7 +237,7 @@
   const sagoma = root => $$('.foto > img', root).forEach(i => { const d = misuraDi(i.getAttribute('src')); if (d) { i.width = d[0]; i.height = d[1]; i.classList.toggle('alta', alta(d)); const f = g.BrewersMedia?.fuoco(i.getAttribute('src')); if (f != null) i.style.setProperty('--fuoco', f + '%'); } });
   document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.parentElement?.classList.contains('foto')) i.classList.toggle('alta', alta([i.naturalWidth, i.naturalHeight])); }, true);
 
-  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
+  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, rosterSubito, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
   // Le pagine fatte di dati (<script src="kit/kit.js" data-dati>) li chiedono subito, mentre il resto si carica.
   if (sorgente.dataset.dati !== undefined) carica().catch(() => {});
 })(window);

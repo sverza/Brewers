@@ -34,17 +34,19 @@
 
   async function racconto(x, dati) {
     const host = id('racconto'); if (!host) return;
-    const pezzi = [];
+    // Cronaca e recap arrivano da file diversi: ognuno si mostra appena c'è, senza aspettare l'altro. L'ordine resta quello: prima la cronaca.
+    const campo = document.createElement('div'); campo.className = 'campo';
+    const mostra = (dove, html) => { campo.insertAdjacentHTML(dove, html); if (host.hidden) { host.replaceChildren(campo); host.hidden = false; } K.sagoma(host); };
+    const conRecap = K.recap().catch(() => []).then(tutti => { const rec = tutti.find(q => q.gameId === x.gameId); if (rec) { mostra('beforeend', `<div class="recap-riga" id="game-recap">${rec.cover ? `<img src="${h(K.pagina(rec.cover))}" alt="" width="360" height="640" loading="lazy">` : ''}<div><h3 class="titolo-3">${h(rec.title || 'Brewers Game Recap')}</h3><p class="nota">${h(rec.description)}</p>${rec.link.map(([k, u]) => `<a class="bottone" data-recap-platform="${k}" href="${h(u)}" target="_blank" rel="noopener noreferrer">${K.icona(k)}Guarda su ${k === 'youtube' ? 'YouTube Shorts' : 'TikTok'}</a>`).join(' ')}</div></div>`); K.copertineRecap(campo); } });
     // Associazione esplicita: la cronaca porta il gameId nel nome del file. Solo l'archivio di ripiego, che non ha gameId, la cerca per data come faceva il sito prima.
     const file = (await K.elencoArticoli().catch(() => [])).find(f => dati.ripiego ? f.name.startsWith(x.date.replaceAll('-', '')) : f.slug.endsWith('-chronaca-' + x.gameId));
     if (file) try {
       const j = await K.leggiArticolo(file), s = K.scheda(j, file);
-      pezzi.push(`<a class="cronaca-scheda" href="${h(K.pagina('article_view.html', {articolo: file.slug}))}"><span class="foto"><img src="${h(K.foto(s.image, 900))}" alt="${h(s.photoAlt || '')}" loading="lazy"></span><span><strong class="titolo-2">${K.titolo(s.title)}</strong><span class="sommario">${h(s.excerpt)}</span><span class="rimando">Leggi la cronaca</span></span></a>`);
-      const v = BrewersSafe.link(j.video_url ?? j.video); if (v) pezzi.push(`<p id="video-section"><a class="bottone vuoto" href="${h(v)}" target="_blank" rel="noopener noreferrer">${K.icona('youtube')}Guarda il video della partita</a></p>`);
+      const cronaca = `<a class="cronaca-scheda" href="${h(K.pagina('article_view.html', {articolo: file.slug}))}"><span class="foto"><img src="${h(K.foto(s.image, 900))}" alt="${h(s.photoAlt || '')}" loading="lazy"></span><span><strong class="titolo-2">${K.titolo(s.title)}</strong><span class="sommario">${h(s.excerpt)}</span><span class="rimando">Leggi la cronaca</span></span></a>`;
+      const v = BrewersSafe.link(j.video_url ?? j.video);
+      mostra('afterbegin', cronaca + (v ? `<p id="video-section"><a class="bottone vuoto" href="${h(v)}" target="_blank" rel="noopener noreferrer">${K.icona('youtube')}Guarda il video della partita</a></p>` : ''));
     } catch (_) { /* la partita resta leggibile anche senza cronaca */ }
-    const rec = (await K.recap().catch(() => [])).find(q => q.gameId === x.gameId);
-    if (rec) pezzi.push(`<div class="recap-riga" id="game-recap">${rec.cover ? `<img src="${h(K.pagina(rec.cover))}" alt="" width="360" height="640" loading="lazy">` : ''}<div><h3 class="titolo-3">${h(rec.title || 'Brewers Game Recap')}</h3><p class="nota">${h(rec.description)}</p>${rec.link.map(([k, u]) => `<a class="bottone" data-recap-platform="${k}" href="${h(u)}" target="_blank" rel="noopener noreferrer">${K.icona(k)}Guarda su ${k === 'youtube' ? 'YouTube Shorts' : 'TikTok'}</a>`).join(' ')}</div></div>`);
-    if (pezzi.length) { host.innerHTML = `<div class="campo">${pezzi.join('')}</div>`; host.hidden = false; K.sagoma(host); K.copertineRecap(host); }
+    await conRecap;
   }
 
   // Stessa squadra anche quando la sigla davanti al nome c'è una volta sì e una no ("U.S. Kennedy", "Kennedy").
@@ -68,7 +70,7 @@
       [K.campo(x), K.dove(x).toLowerCase()].filter(Boolean).join(', '), [K.turno(x), x.competitionGroup].filter(Boolean).join(' · ')]});
     const mappa = x.venue?.mapsUrl ? `<a class="bottone vuoto" href="${BrewersSafe.linkAttr(x.venue.mapsUrl)}" target="_blank" rel="noopener noreferrer">${K.icona('luogo')}Mappa</a>` : '';
     if (box) {
-      const roster = await K.roster().catch(() => null);
+      const roster = await K.rosterSubito();
       corpo.innerHTML = `<section class="sezione nera banco-partita"><div class="campo"><div>${conto(x, box)}</div><div><h2 class="titolo">Migliori in campo</h2>${D.migliori(dati, box, x.seasonId, roster)}</div></div></section>
         <section class="racconto sezione" id="racconto" hidden></section>
         <section class="sezione trasferta"><div class="campo"><div class="testata-sezione"><h2 class="titolo">Statistiche della partita</h2></div><div id="players-stats"></div><p class="nota" style="margin-top:1rem">R/T: realizzati e tentati. RO e RD: rimbalzi offensivi e difensivi. REC: recuperi. PER: palle perse. STO: stoppate. FAL: falli. Il trattino indica un dato non rilevato.</p></div></section>${precedenti(x, dati)}${vicine(x, dati)}`;
@@ -110,5 +112,5 @@
   if (!slug) {
     tabellone({noi: 'Nessuna partita', loro: 'selezionata', righe: ['Scegli una gara dal calendario.'], fianco: fotoSquadra()});
     corpo.innerHTML = '<section class="sezione"><div class="campo"><a class="bottone" href="./calendario.html">Vai al calendario</a></div></section>';
-  } else K.sport(['tabellone'], async dati => { const x = dati.match(slug); if (x) await ufficiale(x, dati); else await archivio(); });
+  } else K.recap().catch(() => {}), K.sport(['tabellone'], async dati => { const x = dati.match(slug); if (x) await ufficiale(x, dati); else await archivio(); });
 })();
