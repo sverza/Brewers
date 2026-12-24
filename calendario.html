@@ -1,527 +1,83 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <link rel="shortcut icon" type="image/x-icon" href="../images/logo_brewers_trimmed.png">
-  <meta charset="UTF-8" />
-  <title>Calendario Eventi - Brewers</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <style>
-    /* (mantieni tutto il CSS originale che avevi) */
-    @font-face{font-family:'Strike Fighter Laser';src:url('Font/strikefighterlaser.ttf') format('truetype');font-weight:normal;font-style:normal;}
-    :root{--bg:#0d0d0d; --card:#121212; --muted:#9aa4ad; --accent:#00aaff; --border:#262626; --win:#2ecc71; --lose:#e74c3c; --sched:#3498db; --other:#7f8c8d; --home:#66fcf1; --away:#b388ff; --radius:12px; --shadow:0 6px 18px rgba(0,0,0,.35); --gap:14px; --cal-width:900px;}
-    *{box-sizing:border-box}
-    html,body{width:100%;height:100%;overflow-x:hidden;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif;margin:0}
-    h1,h2{font-family:'Strike Fighter Laser',sans-serif;color:#e8eef2;margin:8px 0 14px;text-align:center;letter-spacing:.3px}
-    .container{max-width:1400px;margin:0 auto;padding:20px 10px}
-    .legenda{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-    .badge{display:inline-block;margin:0 4px;padding:6px 10px;border-radius:8px;font-size:.85rem;color:#fff}
-    .vittoria{background:var(--win)} .sconfitta{background:var(--lose)} .in_programma{background:var(--sched)} .generico{background:var(--other)}
-    .layout{display:grid;grid-template-columns:1fr;gap:var(--gap);align-items:start}
-    @media (min-width: 992px){ .layout{ grid-template-columns:minmax(520px,1.6fr) minmax(360px,1fr); } .calendar-col{ justify-self:stretch; } }
-    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-    .calendar-wrap{ width:100%; max-width:100%; margin:0 auto; }
-    #calendar-header{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 6px}
-    .month-nav{font-size:1.2rem;background:none;border:1px solid var(--border);color:var(--accent);cursor:pointer;padding:4px 10px;border-radius:8px}
-    #month-label{color:var(--accent);font-size:1.05rem;margin:0}
-    .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 6px;color:#b3b3b3;font-weight:600;text-align:center}
-    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-    .day{background:#1a1a1a;border:1px solid #333;min-height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s,border-color .15s}
-    .day:hover{transform:translateY(-1px);border-color:var(--accent)}
-    .day.empty{background:transparent;border:none;cursor:default}
-    .has-event{font-weight:700}
-    .day.vittoria{background:var(--win);color:#000}
-    .day.sconfitta{background:var(--lose)}
-    .day.in_programma{background:var(--sched)}
-    .day.generico{background:var(--other)}
-    .day.today{outline:2px solid var(--accent);box-shadow:0 0 0 2px rgba(0,170,255,.15) inset}
-    .detail-panel{padding:16px;position:sticky;top:20px;margin-top:14px}
-    .detail-empty{color:var(--muted);padding:18px}
-    .detail-title{color:#e8eef2;margin:0 0 8px;display:flex;align-items:center;gap:10px}
-    .chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:#0f1a20;color:#cfefff;font-size:.8rem}
-    .chip-home{background:rgba(102,252,241,.15);border-color:rgba(102,252,241,.35);color:var(--home)}
-    .chip-away{background:rgba(179,136,255,.18);border-color:rgba(179,136,255,.35);color:#e7dcff}
-    .detail-meta p{margin:6px 0;font-size:.95rem}
-    .detail-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-    .icon-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;background:#0f1a20;border:1px solid var(--border);border-radius:8px;color:#cfefff;text-decoration:none;font-weight:600}
-    .icon-btn svg{width:18px;height:18px}
-    #header-container { position: sticky; top: 0; z-index: 9999; background: var(--bg); box-shadow: 0 2px 8px rgba(0,0,0,0.6); }
-    .widgets{ grid-column:1 / -1; display:grid; grid-template-columns:1fr; gap:var(--gap); max-width:1400px; width:100%; margin:0 auto; }
-    .widget{padding:12px;position:relative;max-width:100%;overflow:hidden}
-    .widget h2{margin-top:0}
-    .h-scroll{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:0 32px 10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-    .h-scroll::-webkit-scrollbar{display:none}
-    .event-card{min-width:300px;max-width:300px;background:#111;border-left:4px solid var(--accent);padding:10px 12px;border-radius:10px}
-    .event-card h3{margin:0 0 6px;color:#fff}
-    .event-card p{margin:4px 0;font-size:.95rem}
-    .scroll-btn{ position:absolute; top:50%; transform:translateY(-50%); width:28px;height:44px;border:none;background:#0f1a20;color:#cfefff; border:1px solid var(--border);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2 }
-    .scroll-left{left:6px}.scroll-right{right:6px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario e risultati · Brewers Basket</title>
+<meta name="description" content="Tutte le partite dei Brewers Basket: risultati, prossimi appuntamenti, orari, campi e archivio delle stagioni.">
+<meta property="og:title" content="Calendario e risultati · Brewers Basket">
+<meta property="og:description" content="Tutte le partite dei Brewers Basket: risultati, prossimi appuntamenti, orari, campi e archivio delle stagioni.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://www.brewersbasketball.it/calendario.html">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/dati.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
 <script src="ServerCode/site-data.js"></script>
-  <script src="ServerCode/content-safety.js"></script>
+<script src="ServerCode/content-safety.js"></script>
 <script src="ServerCode/sports-source.js"></script>
 <script src="ServerCode/sports/contract.js"></script>
 <script src="ServerCode/sports-data.js"></script>
-<script src="ServerCode/sports-pages.js"></script>
-<link rel="stylesheet" href="ServerCode/sports.css">
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js" data-dati></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/dati.js"></script>
+<script defer src="kit/calendario.js"></script>
+<script defer src="./ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
+<body class="kit pagina-calendario">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
 <div id="header-container"></div>
+<main id="contenuto">
+  <header class="fascia cappello cappello-calendario"><div class="campo">
+    <div>
+      <h1 class="titolo-pagina" style="--em:7.4">Calendario</h1>
+      <p class="sommario">Rimani aggiornato su partite, eventi e grigliate dei nostri eroi.</p>
+      <p class="bilancio" id="bilancio" aria-live="polite"></p>
+    </div>
+    <div>
+      <div class="vassoio" id="vassoio" aria-hidden="true"></div>
+      <p class="mese-legenda" id="legenda"></p>
+    </div>
+  </div></header>
+  <section class="prossima" id="prossima" aria-labelledby="prossima-titolo"><h2 id="prossima-titolo">Prossima partita</h2></section>
 
-<div class="container">
-  <h1>CALENDARIO EVENTI</h1>
-  <div class="legenda">
-    <span class="badge vittoria">Vittoria</span>
-    <span class="badge sconfitta">Sconfitta</span>
-    <span class="badge in_programma">In programma</span>
-    <span class="badge generico">Altro</span>
-  </div>
+  <div class="fascia striscia"><div class="campo comandi">
+    <div id="season-host"></div>
+    <div class="scelta" id="filtro" role="group" aria-label="Filtra le partite">
+      <button type="button" data-filtro="tutte" aria-pressed="true">Tutte</button>
+      <button type="button" data-filtro="future" aria-pressed="false">Da giocare</button>
+      <button type="button" data-filtro="giocate" aria-pressed="false">Giocate</button>
+    </div>
+    <button type="button" class="rimando comando-ics attesa" id="scarica-ics" hidden>Aggiungi tutte all’agenda</button>
+  </div></div>
 
-  <div class="layout">
-    <div class="calendar-col">
-      <div class="calendar-wrap">
-        <div id="calendar-header">
-          <button class="month-nav" id="prev-month" aria-label="Mese precedente">←</button>
-          <h2 id="month-label" aria-live="polite"></h2>
-          <button class="month-nav" id="next-month" aria-label="Mese successivo">→</button>
+  <div class="fascia"><div class="campo calendario-corpo">
+    <section class="distinta" id="distinta" aria-label="Elenco partite"><div class="carica" data-testo="Sto caricando le partite" style="min-height:60vh"></div></section>
+    <aside class="lavagna" aria-label="Calendario mensile">
+      <div class="mese">
+        <div class="mese-testa">
+          <button type="button" id="prev-month" aria-label="Mese precedente"></button>
+          <h2 class="titolo-3" id="month-label" aria-live="polite"></h2>
+          <button type="button" id="next-month" aria-label="Mese successivo"></button>
         </div>
-        <div class="dow"><div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div></div>
-        <div id="calendar" class="calendar"></div>
+        <div class="mese-griglia" id="calendar"></div>
       </div>
-    </div>
-
-    <div class="right-col" id="right-col">
-      <aside class="card detail-panel" id="detail-panel">
-        <div class="detail-empty" id="detail-empty">Seleziona un evento sul calendario per vedere i dettagli.</div>
-        <div id="detail-content" style="display:none;">
-          <h3 class="detail-title" id="det-title"></h3>
-          <div class="detail-meta" id="det-meta"></div>
-          <div class="detail-actions" id="det-actions"></div>
-        </div>
-      </aside>
-    </div>
-
-    <div class="widgets" id="widgets-block">
-      <section class="card widget" id="widget-future">
-        <button class="scroll-btn scroll-left"  data-target="future-events">‹</button>
-        <button class="scroll-btn scroll-right" data-target="future-events">›</button>
-        <h2>📅 Prossimi Eventi</h2>
-        <div id="future-events" class="h-scroll"></div>
-      </section>
-      <section class="card widget" id="widget-past">
-        <button class="scroll-btn scroll-left"  data-target="past-events">‹</button>
-        <button class="scroll-btn scroll-right" data-target="past-events">›</button>
-        <h2>🕒 Eventi Passati</h2>
-        <div id="past-events" class="h-scroll"></div>
-      </section>
-    </div>
-  </div>
-</div>
-
+      <div class="scontrino-gara" id="detail-panel" aria-live="polite"><p class="nota" id="detail-empty">Seleziona un evento sul calendario per vedere i dettagli.</p><div id="detail-content" hidden></div></div>
+    </aside>
+  </div></div>
+</main>
 <div id="footer-container"></div>
-
-<script>
-/* ---------------------- tutto il tuo JS originale (parsing, render ecc.) ---------------------- */
-/* per brevità qui sotto riporto tutto il JS originale che avevi, senza cambi funzionali tranne bootstrap */
-const MAX_FUTURE = 12, MAX_PAST = 14;
-let currentMonth = new Date().getMonth(), currentYear = new Date().getFullYear();
-let eventi = [], eventiPerData = {};
-const mesi = {"gennaio":1,"febbraio":2,"marzo":3,"aprile":4,"maggio":5,"giugno":6,"luglio":7,"agosto":8,"settembre":9,"ottobre":10,"novembre":11,"dicembre":12};
-
-function parseDataItToISO(s){
-  if(!s) return null;
-  // 1️⃣ ISO date (2025-10-09T00:00:00)
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-    return s.slice(0,10);
-  }
-  let str = String(s).toLowerCase();
-  str = str.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  str = str.replace(/^(lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)[^0-9a-z]+/i,'');
-  str = str.trim().replace(/,+/g,'').replace(/\s+/g,' ');
-
-  const mesi = {
-    gennaio:1,febbraio:2,marzo:3,aprile:4,maggio:5,giugno:6,
-    luglio:7,agosto:8,settembre:9,ottobre:10,novembre:11,dicembre:12
-  };
-
-  const m = str.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/i);
-  if(!m) return null;
-
-  const gg = parseInt(m[1],10);
-  const mm = mesi[m[2]];
-  const yy = parseInt(m[3],10);
-
-  if(!gg || !mm || !yy) return null;
-
-  return `${yy}-${String(mm).padStart(2,'0')}-${String(gg).padStart(2,'0')}`;
-}
-  
-function sanitizeOra(ora){ return ora ? String(ora).replace(/!/g,'1') : null; }
-function todayISO(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function ordinaPerData(a,b){ const ai=a.dataISO||'9999-12-31', bi=b.dataISO||'9999-12-31'; return ai<bi?-1:ai>bi?1:0; }
-function buildTitolo(m){ return `${BrewersSafe.text(m["Squadra Casa"]).toUpperCase()} vs ${BrewersSafe.text(m["Squadra Trasferta"]).toUpperCase()}`; }
-function isCasa(m){ return BrewersSafe.text(m["Squadra Casa"]).toUpperCase()==="BREWERS"; }
-function determinareTipo(m, iso){
-  const t = todayISO();
-  const pC=m["Punteggio Casa"], pT=m["Punteggio Trasferta"];
-  if(iso && t<=iso && (pC==null||pT==null)) return "in_programma";
-  if(pC!=null && pT!=null){
-    const my = isCasa(m)?pC:pT, opp = isCasa(m)?pT:pC;
-    if(my>opp) return "vittoria"; if(my<opp) return "sconfitta"; return "generico";
-  }
-  const w=BrewersSafe.text(m["Squadra Vincitrice"]).toUpperCase();
-  if(w==="BREWERS") return "vittoria";
-  if(w) return "sconfitta";
-  return "generico";
-}
-
-async function caricaEventi(){
-  if(BrewersSportsSite.enabled)return BrewersSportsPages.calendar((list,focus)=>{
-    eventi=list;eventiPerData={};
-    for(const event of list)(eventiPerData[event.dataISO]??=[]).push(event);
-    if(focus){currentYear=Number(focus.slice(0,4));currentMonth=Number(focus.slice(5,7))-1;}
-    renderWidget(list.filter(e=>e.tipo==='in_programma').slice(0,MAX_FUTURE),document.getElementById('future-events'));
-    renderWidget(list.filter(e=>e.raw._bh.status==='finished').slice(-MAX_PAST),document.getElementById('past-events'));
-    aggiornaCalendario();relocateDetailPanelOnMobile();wireScrollButtons();
-  });
-  try{
-    const res = await fetch(BrewersData.calendarUrl,{cache:'no-store'});
-    if(!res.ok) throw new Error('HTTP ' + res.status);
-    const partite = await res.json();
-    if(!Array.isArray(partite)) throw new Error('Formato calendario non valido');
-
-    eventi=[]; eventiPerData={};
-    const tISO = todayISO();
-
-    partite.filter(m=>{
-      if(!m || typeof m !== 'object') return false;
-      const c=BrewersSafe.text(m["Squadra Casa"]).toUpperCase(), t=BrewersSafe.text(m["Squadra Trasferta"]).toUpperCase();
-      return c==="BREWERS" || t==="BREWERS";
-    }).forEach(m=>{
-      const iso = parseDataItToISO(m["Data"]);
-      const ev = { dataISO:iso, titolo:buildTitolo(m), luogo:m["Luogo"]||"", indirizzo:m["Indirizzo"]||"", tipo:determinareTipo(m, iso), raw:m };
-      eventi.push(ev);
-      if(iso){ (eventiPerData[iso] ??= []).push(ev); }
-    });
-
-    const futuri = eventi.filter(e=>e.tipo==='in_programma' || !e.dataISO).sort(ordinaPerData).slice(0,MAX_FUTURE);
-    const passati= eventi.filter(e=> e.dataISO && (e.dataISO<tISO || (e.raw['Punteggio Casa']!=null && e.raw['Punteggio Trasferta']!=null))).sort(ordinaPerData).slice(-MAX_PAST);
-
-    renderWidget(futuri, document.getElementById('future-events'));
-    renderWidget(passati, document.getElementById('past-events'));
-
-    aggiornaCalendario();
-    relocateDetailPanelOnMobile();
-    wireScrollButtons();
-  }catch(e){
-    console.error('Errore caricamento:', e);
-    document.getElementById('future-events').innerHTML="<div class='event-card'><p>Calendario temporaneamente non disponibile.</p></div>";
-    document.getElementById('past-events').innerHTML  ="<div class='event-card'><p>Calendario temporaneamente non disponibile.</p></div>";
-    aggiornaCalendario();
-  }
-}
-
-const calEl = document.getElementById('calendar');
-calEl.addEventListener('click', e=>{
-  const cell = e.target.closest('.day');
-  if(!cell) return;
-  if(!cell.classList.contains('has-event') || !cell.dataset.date){
-    document.getElementById('detail-content').style.display='none';
-    document.getElementById('detail-empty').style.display='block';
-    return;
-  }
-  mostraDettaglioGiorno(cell.dataset.date);
-  if (isMobile()){
-    document.getElementById('detail-panel').scrollIntoView({behavior:'smooth', block:'start'});
-  }
-});
-
-function aggiornaCalendario(){
-  const cal = calEl; cal.innerHTML="";
-  const label = new Date(currentYear, currentMonth).toLocaleString("it-IT",{month:"long",year:"numeric"});
-  document.getElementById('month-label').textContent = label.charAt(0).toUpperCase()+label.slice(1);
-
-  const first = new Date(currentYear, currentMonth, 1);
-  let fd = first.getDay(); if (fd===0) fd=7;
-  const days = new Date(currentYear, currentMonth+1, 0).getDate();
-  const today = todayISO();
-
-  for(let i=1;i<fd;i++) cal.innerHTML += `<div class="day empty" aria-hidden="true"></div>`;
-  for(let g=1; g<=days; g++){
-    const iso = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(g).padStart(2,'0')}`;
-    const list = eventiPerData[iso];
-    let cls="day";
-    if(list && list.length){
-      const pr={vittoria:3,sconfitta:3,in_programma:2,generico:1};
-      const top = list.map(e=>e.tipo||"generico").sort((a,b)=>(pr[b]||0)-(pr[a]||0))[0] || "generico";
-      cls += ` has-event ${top}`;
-    }
-    if(iso===today) cls+=' today';
-    cal.innerHTML += `<div class="${cls}" ${list?`data-date="${iso}"`:""}>${g}</div>`;
-  }
-}
-
-function renderWidget(lista, container){
-  container.innerHTML="";
-  if(!lista.length){ container.innerHTML = `<div class="event-card"><p>Nessun evento.</p></div>`; return; }
-  lista.forEach(ev=>{
-    const m=ev.raw;
-    //const vis = m["Data"] || ev.dataISO || "Data da definire";
-    const vis = m["Data"]? BrewersSafe.text(m["Data"]).split('T')[0]: ev.dataISO || "Data da definire";
-    const ora = sanitizeOra(m["Ora"]);
-    const ind = ev.indirizzo ? `<br><em>${BrewersSafe.escape(ev.indirizzo)}</em>` : "";
-    const card = document.createElement('div');
-    card.className='event-card';
-    card.innerHTML = `<h3>${BrewersSafe.escape(ev.titolo)}</h3>
-      <p><strong>Data:</strong> ${BrewersSafe.escape(vis)}${ora?` — <strong>Ora:</strong> ${BrewersSafe.escape(ora)}`:""}</p>
-      <p><strong>Luogo:</strong> ${BrewersSafe.escape(ev.luogo)}${ind}</p>`;
-    if (ev.dataISO){
-      card.style.cursor='pointer';
-      card.addEventListener('click', ()=>mostraDettaglioGiorno(ev.dataISO,ev.raw._bh?.gameId));
-    }
-    container.appendChild(card);
-  });
-}
-
-function wireScrollButtons(){
-  document.querySelectorAll('.scroll-btn').forEach(btn=>{
-    const targetId = btn.dataset.target;
-    const dir = btn.classList.contains('scroll-left') ? -1 : 1;
-    btn.onclick = ()=> {
-      const cont = document.getElementById(targetId);
-      const step = Math.min(320, Math.round(cont.clientWidth*0.9));
-      cont.scrollBy({left: dir*step, behavior:'smooth'});
-    };
-  });
-}
-
-// Elenco file letto da un manifest statico (partite/manifest.json,
-// articoli_per_news/manifest.json), generato automaticamente ad ogni push
-// sulle rispettive cartelle, invece di interrogare dal vivo l'API Contents
-// di GitHub (limite di 60 richieste/ora per IP non autenticato, causa dei
-// "Rate limit exceeded"). Il manifest di /partite è inoltre "piatto" su
-// tutte le sottocartelle stagione, quindi qui la ricerca funziona anche
-// per le partite archiviate in "Stagione_20XX_YY" (con la vecchia chiamata
-// diretta a /partite, che non era ricorsiva, non venivano mai trovate).
-const CONTENT_MANIFESTS = {
-  partite: 'partite/manifest.json',
-  articoli_per_news: 'articoli_per_news/manifest.json'
-};
-const _manifestPromises = {};
-function getManifest(folder){
-  if(!_manifestPromises[folder]){
-    _manifestPromises[folder] = fetch(CONTENT_MANIFESTS[folder])
-      .then(res => { if(!res.ok) throw new Error('manifest ' + folder + ' ' + res.status); return res.json(); })
-      .catch(e => { _manifestPromises[folder] = null; throw e; });
-  }
-  return _manifestPromises[folder];
-}
-async function findFirstByPrefixGit(folder, prefix){
-  try{
-    const files = await getManifest(folder);
-    if(!Array.isArray(files)) return null;
-    const item = files.find(f =>
-      f && typeof f.name === 'string' &&
-      f.name.startsWith(prefix) &&
-      f.name.toLowerCase().endsWith('.json')
-    );
-    return item ? item.name.replace(/\.json$/i,'') : null;
-  }catch(e){
-    console.error('Errore lettura manifest per', folder, e);
-    return null;
-  }
-}
-
-async function mostraDettaglioGiorno(iso,gameId){
-  if(BrewersSportsSite.enabled)return BrewersSportsPages.calendarDetail(iso,eventiPerData[iso]||[],gameId);
-  const list = eventiPerData[iso];
-  if(!list || !list.length) return;
-  const ev = list[0], m = ev.raw;
-
-  const badge = `<span class="chip ${isCasa(m)?'chip-home':'chip-away'}">${isCasa(m)?'CASA':'TRASFERTA'}</span>`;
-  document.getElementById('detail-empty').style.display='none';
-  document.getElementById('detail-content').style.display='block';
-  document.getElementById('det-title').innerHTML = `${BrewersSafe.escape(ev.titolo)} ${badge}`;
-
-  const pC=m["Punteggio Casa"], pT=m["Punteggio Trasferta"];
-  const score=(pC!=null && pT!=null)?`<p><strong>Punteggio:</strong> ${BrewersSafe.escape(m["Squadra Casa"])} ${BrewersSafe.escape(pC)} - ${BrewersSafe.escape(pT)} ${BrewersSafe.escape(m["Squadra Trasferta"])}</p>`:"";
-  const ora=sanitizeOra(m["Ora"]);
-  const turno=m["Turno"]?`<p><strong>Turno:</strong> ${BrewersSafe.escape(m["Turno"])}</p>`:"";
-  const mapsBtn = (ev.indirizzo||ev.luogo) ? makeIconBtn(
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.indirizzo || ev.luogo)}`,
-    'Maps', mapsSVG(), true
-  ) : null;
-
-  document.getElementById('det-meta').innerHTML = `
-    <p><strong>Data:</strong> ${BrewersSafe.escape(m["Data"] ? BrewersSafe.text(m["Data"]).split('T')[0] : iso)}</p>
-    ${ora?`<p><strong>Ora:</strong> ${BrewersSafe.escape(ora)}</p>`:""}
-    <p><strong>Luogo:</strong> ${BrewersSafe.escape(ev.luogo)}</p>
-    ${ev.indirizzo?`<p><em>${BrewersSafe.escape(ev.indirizzo)}</em></p>`:""}
-    ${turno}
-    ${score}
-  `;
-
-  const actions = document.getElementById('det-actions'); 
-  actions.innerHTML="";
-  if (mapsBtn) actions.appendChild(mapsBtn);
-
-  const ymd = iso.replaceAll('-','');
-
-  const [statsBase, articleBase] = await Promise.all([
-    findFirstByPrefixGit('partite', ymd),
-    findFirstByPrefixGit('articoli_per_news', ymd)
-  ]);
-
-  if (statsBase){
-    actions.appendChild(
-      makeIconBtn(
-        `./risultati_partite.html?partita=${encodeURIComponent(statsBase)}`,
-        'Stats',
-        statsSVG()
-      )
-    );
-  }
-  if (articleBase){
-    actions.appendChild(
-      makeIconBtn(
-        `./article_view.html?articolo=${encodeURIComponent(articleBase)}`,
-        'Articolo',
-        articleSVG()
-      )
-    );
-  }
-  if(!statsBase && !articleBase){
-    const note=document.createElement('span'); 
-    note.style.color='#9bb';
-    note.textContent="";
-    //note.textContent="Nessun contenuto collegato trovato per questa data.";
-    actions.appendChild(note);
-  }
-}
-
-function makeIconBtn(href,label,svg,blank){
-  const a=document.createElement('a'); 
-  a.className='icon-btn'; 
-  a.href=href; 
-  a.innerHTML=`${svg}<span>${label}</span>`; 
-  a.target=blank?"_blank":"_self";
-  if (blank) a.rel="noopener noreferrer";
-  return a;
-}
-function statsSVG(){ return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h2v18H3V3zm4 8h2v10H7V11zm4-6h2v16h-2V5zm4 4h2v12h-2V9zm4-8h2v20h-2V1z"/></svg>`; }
-function articleSVG(){ return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16l-5-3-5 3V4a2 2 0 0 1 2-2zM9 6h6v2H9V6zm0 4h6v2H9v-2z"/></svg>`; }
-function mapsSVG(){ return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>`; }
-
-document.getElementById('prev-month').addEventListener('click',()=>{ currentMonth--; if(currentMonth<0){currentMonth=11; currentYear--; } aggiornaCalendario(); });
-document.getElementById('next-month').addEventListener('click',()=>{ currentMonth++; if(currentMonth>11){currentMonth=0;  currentYear++; } aggiornaCalendario(); });
-
-function isMobile(){ return window.matchMedia('(max-width: 991px)').matches; }
-function relocateDetailPanelOnMobile(){
-  const panel = document.getElementById('detail-panel');
-  const rightCol = document.getElementById('right-col');
-  const calCol = document.querySelector('.calendar-col');
-  if (isMobile()){
-    if(panel.parentElement!==calCol){ calCol.appendChild(panel); }
-  }else{
-    if(panel.parentElement!==rightCol){ rightCol.appendChild(panel); }
-  }
-}
-window.addEventListener('resize', relocateDetailPanelOnMobile);
-
-/* ---------------------- helper per caricare HTML remoto + fallback menu ---------------------- */
-
-async function loadAndExecuteHTML(url, containerId){
-  try{
-    const res = await fetch(url, {cache:'no-store'});
-    if(!res.ok) throw new Error('HTTP '+res.status);
-    const html = await res.text();
-    const container = document.getElementById(containerId);
-    container.innerHTML = html;
-
-    const tmp = document.createElement('div');
-    tmp.innerHTML = html;
-    const scripts = Array.from(tmp.querySelectorAll('script'));
-
-    for(const s of scripts){
-      const newScript = document.createElement('script');
-      if(s.src){
-        newScript.src = s.src;
-        newScript.async = false;
-        document.head.appendChild(newScript);
-        await new Promise((res, rej) => {
-          newScript.onload = res;
-          newScript.onerror = () => { console.warn('Script load error', s.src); res(); };
-        });
-      }else{
-        newScript.text = s.textContent;
-        document.head.appendChild(newScript);
-      }
-    }
-
-    if(typeof window.initBrewersHeader === 'function'){
-      try{ window.initBrewersHeader(); }catch(e){ console.warn('initBrewersHeader error', e); }
-    }
-    if(typeof window.initBrewersFooter === 'function'){
-      try{ window.initBrewersFooter(); }catch(e){ /* ignore */ }
-    }
-
-    return true;
-  }catch(err){
-    console.error('loadAndExecuteHTML', url, err);
-    return false;
-  }
-}
-
-/* fallback binding: replica il binding che funziona nella tua pagina "Roster" */
-function bindHeaderMenuFallback(){
-  try{
-    const icon = document.getElementById('menu-icon');
-    const iconFixed = document.getElementById('menu-icon-fixed');
-    const menu = document.getElementById('brewers-menu');
-    const overlay = document.getElementById('menu-overlay');
-
-    if(!menu && !overlay && !icon && !iconFixed) return; // niente da fare: gli id non ci sono
-
-    function toggleMenu(){
-      if(!menu||!overlay) return;
-      const opening = !menu.classList.contains('open');
-      menu.classList.toggle('open');
-      overlay.classList.toggle('active');
-      if(icon) icon.classList.add('bounce');
-      if(iconFixed) iconFixed.classList.add('bounce');
-      setTimeout(()=>{ icon&&icon.classList.remove('bounce'); iconFixed&&iconFixed.classList.remove('bounce'); },500);
-      if(iconFixed) iconFixed.style.display = opening ? 'block' : 'none';
-    }
-
-    if(icon) { icon.removeEventListener('click', toggleMenu); icon.addEventListener('click', toggleMenu); }
-    if(iconFixed) { iconFixed.removeEventListener('click', toggleMenu); iconFixed.addEventListener('click', toggleMenu); }
-    if(overlay) {
-      overlay.removeEventListener('click', ()=>{});
-      overlay.addEventListener('click', ()=>{
-        menu && menu.classList.remove('open');
-        overlay && overlay.classList.remove('active');
-        if(iconFixed) iconFixed.style.display='none';
-      });
-    }
-  }catch(e){ console.warn('bindHeaderMenuFallback', e); }
-}
-
-/* bootstrap: carica header/footer, poi dati eventi */
-(async function bootstrap(){
-  await loadAndExecuteHTML('widget/brewers_header.html','header-container');
-  // fallback binding per il menu (utile se lo script remoto non ha inizializzato correttamente)
-  bindHeaderMenuFallback();
-  const headerScript = document.createElement('script');
-  headerScript.src = 'ServerCode/brewers_header.js?v=phase1';
-  document.body.appendChild(headerScript);
-
-  await loadAndExecuteHTML('widget/brewers_footer.html','footer-container');
-
-  // ora carichiamo i dati eventi
-  caricaEventi();
-  relocateDetailPanelOnMobile();
-})();
-</script>
 </body>
 </html>

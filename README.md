@@ -19,7 +19,7 @@ Per modificare il sito basta modificare i file interessati e fare commit/push su
 | --- | --- | --- |
 | `index.html` | Home page: hero, prossima partita/evento (da `partite/calendario.json`), ultime news (da `articoli_per_news/manifest.json`), risultati recenti (da `partite/manifest.json`). | Testi/hero direttamente nell'HTML; i contenuti dinamici si aggiornano automaticamente aggiungendo articoli/partite (vedi sezione dati), non serve toccare questo file. |
 | `article_list.html` | Elenco di tutte le news/articoli del club, letto da `articoli_per_news/manifest.json`. | Non richiede modifiche dirette: basta aggiungere un nuovo file in `articoli_per_news/` (vedi sotto). |
-| `article_view.html` / `article_view_v2.html` | Pagina di dettaglio di un singolo articolo (titolo, corpo, immagini), aperta con un parametro in query string che indica quale file JSON caricare da `articoli_per_news/`. `v2` è una versione più recente/alternativa del template. | Per cambiare il layout dell'articolo si modifica il template HTML; il contenuto testuale si modifica nel JSON dell'articolo, non qui. |
+| `article_view.html` | Pagina di dettaglio di un singolo articolo (titolo, corpo, immagini), aperta con un parametro in query string che indica quale file JSON caricare da `articoli_per_news/`. | Per cambiare il layout dell'articolo si modifica il template HTML; il contenuto testuale si modifica nel JSON dell'articolo, non qui. |
 | `calendario.html` | Calendario partite ed eventi del club, letto da `partite/calendario.json`, `partite/eventi.json` e dai manifest partite/articoli. | Aggiungere/modificare eventi in `partite/eventi.json` o partite in `partite/calendario.json`; l'HTML gestisce solo la visualizzazione. |
 | `risultati_partite.html` | Dettaglio di una partita (tabellino, statistiche giocatori), letto dal file JSON della singola partita dentro `partite/Stagione_*/`. | Il contenuto viene dal JSON della partita; l'HTML va toccato solo per cambiare il layout del tabellino. |
 | `roster.html` | Elenco giocatori e staff della squadra, letto da `roster/brewers_roster.json`. | Aggiungere/rimuovere/modificare giocatori e staff in `roster/brewers_roster.json` (vedi sotto). |
@@ -37,7 +37,6 @@ Per modificare il sito basta modificare i file interessati e fare commit/push su
 | `contattaci.html` | Form/pagina di contatto per il pubblico. | Testo e (se presente) configurazione del form nell'HTML. |
 | `404.html` | Pagina di errore 404 personalizzata. | Testo statico nell'HTML. |
 | `test_homepage.html`, `testpage.html` | Pagine di prova/prototipo (non collegate alla navigazione principale). | Sperimentare liberamente; non sono pagine di produzione. |
-| `widget/basketball_court.html` | Widget grafico del campo da basket (usato per mostrare shot chart o simili). | Modificare l'SVG/HTML del campo direttamente nel file. |
 
 ## Componenti condivisi (header/footer)
 
@@ -70,13 +69,13 @@ In sintesi: per aggiungere una partita o una news è sufficiente aggiungere il f
 
 ## Automazioni (GitHub Actions)
 
-`.github/workflows/build-manifests.yml` esegue `scripts/build_manifests.py` automaticamente:
+`.github/workflows/build-manifests.yml` esegue `scripts/build_manifests.py` e aggiorna le versioni leggere delle foto (`kit/strumenti/genera-media.mjs`) automaticamente:
 
-- ad ogni push su `main` che modifica qualcosa dentro `partite/` o `articoli_per_news/` (escludendo i manifest stessi, per evitare loop);
+- ad ogni push su `main` che modifica qualcosa dentro `partite/`, `articoli_per_news/`, `images/`, `roster/images/` o `roster/stats/` (escludendo ciò che scrive il workflow stesso, per evitare loop);
 - manualmente, tramite `workflow_dispatch`;
 - settimanalmente (`cron: '17 3 * * 1'`) come rete di sicurezza.
 
-Se ci sono differenze, il workflow fa commit automatico dei manifest aggiornati. Questo significa che, dopo aver aggiunto una partita o un articolo, i manifest si aggiornano da soli entro pochi minuti senza bisogno di intervento manuale.
+Se ci sono differenze, il workflow fa commit automatico dei manifest e delle foto leggere (`kit/media/`, da non modificare a mano). Una foto si aggiunge o si sostituisce caricando solo l'originale, anche con lo stesso nome. Questo significa che, dopo aver aggiunto una partita o un articolo, i manifest si aggiornano da soli entro pochi minuti senza bisogno di intervento manuale.
 
 ## Altro
 

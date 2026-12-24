@@ -1,202 +1,44 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <link rel="shortcut icon" type="image/x-icon" href="../images/logo_brewers_trimmed.png">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brewers - Dettaglio Articolo</title>
-  <link href="./Font/web/google/article.css" rel="stylesheet">
-  <style>
-    body {
-      margin: 0;
-      font-family: 'Inter', sans-serif;
-      background-color: #000;
-      color: #fff;
-    }
-
-    #header-container {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background-color: #090909;
-      width: 100%;
-    }
-
-    .cover {
-      position: relative;
-      width: 100%;
-      max-width: 1280px;
-      height: 500px;
-      margin: 20px auto;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .cover-figure {
-      height: 100%;
-      margin: 0;
-    }
-
-    .cover-image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center center;
-      display: block;
-    }
-
-    .cover-image[hidden] { display: none; }
-
-    .cover-caption {
-      padding: 0.45rem 4% 0;
-      color: #b5bac1;
-      font-size: 0.75rem;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .cover-shade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 60%, rgba(0,0,0,0.68) 100%);
-      pointer-events: none;
-    }
-
-    .cover-text {
-      position: absolute;
-      left: 4%;
-      right: 4%;
-      bottom: 6%;
-      z-index: 2;
-      text-align: left;
-    }
-
-    .cover-text h2{
-      margin: 0 0 8px;
-      font-family: 'Strike Fighter Laser', sans-serif;
-      font-size: clamp(26px, 4vw, 40px);
-      line-height: 1.1;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
-    }
-
-    .cover-text p{
-      margin: 0;
-      font-family: 'Strike Fighter Laser', sans-serif;
-      font-size: clamp(16px, 2.2vw, 22px);
-      color: #ddd;
-      max-width: 900px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
-    }
-
-    .cover:is(.editorial-chronicle, .has-photo-caption),
-    .cover:is(.editorial-chronicle, .has-photo-caption) .cover-figure { height: auto; }
-    .cover:is(.editorial-chronicle, .has-photo-caption) .cover-image { height: 500px; }
-    .cover:is(.editorial-chronicle, .has-photo-caption) .cover-shade { display: none; }
-    .cover:is(.editorial-chronicle, .has-photo-caption) .cover-text { position: static; padding: 1rem 4%; }
-    .cover.editorial-chronicle .cover-text p { font-style: italic; }
-
-    @media (max-width: 768px) {
-      .cover { height: 320px; }
-      .cover-text { left: 6%; right: 6%; bottom: 8%; }
-      .cover:is(.editorial-chronicle, .has-photo-caption) .cover-image { height: 320px; }
-      .cover:is(.editorial-chronicle, .has-photo-caption) .cover-text,
-      .cover-caption { padding-inline: 6%; }
-    }
-
-    .content {
-      padding: 20px 10%;
-      font-size: 20px;
-      line-height: 1.7;
-      color: #ddd;
-      text-align: justify;
-    }
-    
-    .content img {
-  max-width: 80%;
-  height: auto;
-  border-radius: 12px;
-  margin: 30px auto;
-  display: block;
-}
-
-    .highlight-section {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 30px;
-      padding: 50px 10%;
-      background: linear-gradient(180deg, #000 0%, #0a0a0a 100%);
-    }
-
-    .card {
-      background: #111;
-      color: #fff;
-      width: 320px;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 0 25px rgba(0, 105, 191, 0.6);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .card:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 40px rgba(0, 105, 191, 0.9);
-    }
-
-    .card img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-      object-position: center center; /* centra l'immagine nella card */
-    }
-
-    .card-content {
-      padding: 24px;
-      text-align: center;
-    }
-
-    .card h3 {
-      font-size: 26px;
-      margin-bottom: 12px;
-      font-family: 'Strike Fighter Laser', sans-serif;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: #00A2FF;
-    }
-
-    .card p {
-      font-size: 18px;
-      color: #ccc;
-      margin-bottom: 16px;
-    }
-
-    .card a {
-      display: inline-block;
-      background: #0069BF;
-      color: #fff;
-      padding: 12px 24px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-      transition: background 0.3s ease;
-    }
-
-    .card a:hover {
-      background: #0094FF;
-    }
-
-    @media (max-width: 768px) {
-      .content {
-        font-size: 18px;
-        padding: 20px;
-      }
-
-      .highlight-section {
-        flex-direction: column;
-        align-items: center;
-      }
-    }
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Articolo · Brewers Basket</title>
+<meta name="description" content="Cronache, mercato e vita di club dei Brewers Basket.">
+<meta property="og:title" content="Articolo · Brewers Basket">
+<meta property="og:description" content="Cronache, mercato e vita di club dei Brewers Basket.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<script src="ServerCode/vendor/purify-3.4.17.min.js"></script>
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./ServerCode/game-recap.css">
+<link rel="stylesheet" href="./kit/dati.css">
+<link rel="stylesheet" href="./kit/articoli.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+<script src="ServerCode/site-data.js"></script>
+<script src="ServerCode/content-safety.js"></script>
+<script src="ServerCode/sports-source.js"></script>
+<script src="ServerCode/sports/contract.js"></script>
+<script src="ServerCode/sports-data.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js"></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/dati.js"></script>
+<script defer src="ServerCode/game-recap.js"></script>
+<script defer src="kit/articolo.js"></script>
+<script defer src="ServerCode/privacy-analytics.js"></script>
+<style>
     /* Copertine degli articoli */
 
     .cover, .cover .cover-figure { height: auto; }
@@ -227,32 +69,35 @@
       }
     }
   </style>
-  <script src="ServerCode/vendor/purify-3.4.17.min.js"></script>
-  <script src="ServerCode/content-safety.js"></script>
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
-  <link rel="stylesheet" href="./ServerCode/game-recap.css">
-  <script defer src="./ServerCode/game-recap.js"></script>
 </head>
-<body>
-
-  <div id="header-container"></div>
-
+<body class="kit pagina-articolo">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div id="header-container"></div>
+<main id="contenuto">
+  <div class="carica attesa-articolo" id="attesa" data-testo="Sto caricando l’articolo"></div>
+  <article id="articolo" hidden>
   <section class="cover">
+    <div class="cover-text">
+      <a class="indietro" href="./article_list.html">Tutti gli articoli</a>
+      <p class="articolo-riga" id="articolo-riga"></p>
+      <h1 class="articolo-titolo" id="article-title"></h1>
+      <p class="sommario" id="article-subtitle"></p>
+    </div>
     <figure class="cover-figure">
-      <img id="article-image" class="cover-image" alt="Immagine articolo" hidden />
+      <img id="article-image" class="cover-image" alt="Immagine articolo" fetchpriority="high" hidden>
       <figcaption id="article-photo-caption" class="cover-caption" hidden></figcaption>
     </figure>
     <div class="cover-shade"></div>
-    <div class="cover-text">
-      <h2 id="article-title">Titolo articolo...</h2>
-      <p id="article-subtitle">Sottotitolo articolo...</p>
-    </div>
   </section>
-
-  <section class="content" id="article-body">
-    <p>Caricamento contenuto...</p>
-  </section>
+  <div class="lettura fascia"><div class="campo">
+    <aside class="a-lato" aria-label="In breve">
+      <a class="gara-scheda" id="striscia-gara" hidden></a>
+      <div class="pinta-lettura" aria-hidden="true"><svg viewBox="0 0 120 150"><defs><clipPath id="vetro"><path d="M14 12h70l-5 122H19z"/></clipPath></defs><g clip-path="url(#vetro)"><g id="livello" style="transform:translateY(126px)"><rect x="8" y="12" width="84" height="150" fill="#f0a51f"/><path d="M8 14q10-12 21-4 9-12 22-3 11-10 21 0 9-8 20 3v8H8z" fill="#fffaf0"/></g></g><path d="M12 10h74l-5 126H17z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M84 38h14q12 0 11 14l-2 36q-1 14-14 14H81" fill="none" stroke="currentColor" stroke-width="8"/></svg></div>
+    </aside>
+    <div class="content" id="article-body"></div>
+    <p class="condividi" id="condividi" hidden><button type="button" class="bottone vuoto" id="condividi-bottone"><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#condividi"></use></svg><span>Condividi</span></button><span class="nota" role="status" id="condividi-stato"></span></p>
+  </div></div>
+  </article>
 
   <section class="game-recap" id="game-recap" aria-labelledby="recap-heading" hidden>
     <img class="game-recap-cover" alt="" width="360" height="640" loading="lazy" hidden>
@@ -261,178 +106,28 @@
       <h3 id="recap-title" hidden></h3>
       <p id="recap-description">Il racconto breve della partita.</p>
       <div class="game-recap-links">
-        <a data-recap-platform="youtube" target="_blank" rel="noopener noreferrer" hidden>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="4" fill="currentColor"/><path d="m10 8 6 4-6 4z" fill="#141b25"/></svg>
-          Guarda su YouTube Shorts
-        </a>
-        <a data-recap-platform="tiktok" target="_blank" rel="noopener noreferrer" hidden>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2h3c.4 2.4 1.8 3.9 4 4.2v3.1a8 8 0 0 1-4-1.3v7.4a6.3 6.3 0 1 1-6.3-6.3h1.1v3.2h-1.1a3.1 3.1 0 1 0 3.3 3.1z"/></svg>
-          Guarda su TikTok
-        </a>
+        <a data-recap-platform="youtube" target="_blank" rel="noopener noreferrer" hidden><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#youtube"></use></svg>Guarda su YouTube Shorts</a>
+        <a data-recap-platform="tiktok" target="_blank" rel="noopener noreferrer" hidden><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#tiktok"></use></svg>Guarda su TikTok</a>
       </div>
     </div>
   </section>
 
-  <section class="highlight-section">
-    <div class="card" id="video-card">
-      <img src="../articoli_per_news/images/20241129_VSFortitudoCeriano.jpg" alt="Highlights">
-      <div class="card-content">
-        <h3>HIGHLIGHTS</h3>
-        <p>Guarda il video della partita</p>
-        <a id="video-link" href="#" target="_blank" rel="noopener noreferrer">VAI</a>
-      </div>
-    </div>
+  <section class="fascia approfondisci" aria-label="Approfondisci"><div class="campo">
+    <div class="card" id="video-card" hidden><h3 class="titolo-2">Highlights</h3><p>Guarda il video della partita</p><a class="bottone" id="video-link" href="#" target="_blank" rel="noopener noreferrer">Guarda il video</a></div>
+    <div class="card" id="stats-card" hidden><h3 class="titolo-2">Tabellini</h3><p>Punteggio, parziali e statistiche individuali</p><a class="bottone" id="stats-link" href="#">Apri la partita</a></div>
+  </div></section>
 
-    <div class="card" id="stats-card">
-      <img src="../articoli_per_news/images/20250404_VSFortitudoCeriano.jpg" alt="Tabellini">
-      <div class="card-content">
-        <h3>TABELLINI</h3>
-        <a id="stats-link" href="#" target="_blank" rel="noopener noreferrer">VAI</a>
-      </div>
-    </div>
-  </section>
-
-  <div id="footer-container"></div>
-
-  <script>
-    // Carica header
-    fetch('widget/brewers_header.html')
-      .then(response => {
-        if (!response.ok) throw new Error('Errore nel caricamento dell header');
-        return response.text();
-      })
-      .then(data => {
-        document.getElementById('header-container').innerHTML = data;
-
-        const script = document.createElement("script");
-        script.src = "ServerCode/brewers_header.js?v=phase1";
-        document.body.appendChild(script);
-        
-        const icon = document.getElementById("menu-icon");
-        const iconFixed = document.getElementById("menu-icon-fixed");
-        const menu = document.getElementById("brewers-menu");
-        const overlay = document.getElementById("menu-overlay");
-
-        function toggleMenu() {
-          const isOpening = !menu.classList.contains("open");
-          menu.classList.toggle("open");
-          overlay.classList.toggle("active");
-
-          icon.classList.add("bounce");
-          iconFixed.classList.add("bounce");
-
-          setTimeout(() => {
-            icon.classList.remove("bounce");
-            iconFixed.classList.remove("bounce");
-          }, 500);
-
-          if (isOpening) {
-            setTimeout(() => {
-              iconFixed.style.display = "block";
-            }, 300);
-          } else {
-            iconFixed.style.display = "none";
-          }
-        }
-
-        icon.addEventListener("click", toggleMenu);
-        iconFixed.addEventListener("click", toggleMenu);
-        overlay.addEventListener("click", () => {
-          menu.classList.remove("open");
-          overlay.classList.remove("active");
-          iconFixed.style.display = "none";
-        });
-      })
-      .catch(error => console.error('Errore:', error));
-
-    // Carica footer
-    fetch('widget/brewers_footer.html')
-      .then(response => {
-        if (!response.ok) throw new Error('Errore nel caricamento del footer');
-        return response.text();
-      })
-      .then(data => {
-        document.getElementById('footer-container').innerHTML = data;
-      })
-      .catch(error => console.error('Errore:', error));
-
-    function getParam(name) {
-      return new URLSearchParams(window.location.search).get(name);
-    }
-
-    const articolo = getParam("articolo");
-
-    if (BrewersSafe.isFile(articolo)) {
-      fetch(`articoli_per_news/${BrewersSafe.file(articolo)}.json`)
-        .then(response => {
-          if (!response.ok) throw new Error("JSON non trovato");
-          return response.json();
-        })
-        .then(data => {
-          document.body.dataset.analyticsArticle = articolo;
-          document.getElementById("article-title").textContent = BrewersSafe.text(data.title);
-          document.getElementById("article-subtitle").textContent = BrewersSafe.text(data.short_description);
-          const cover = document.getElementById("article-image");
-          const coverSection = cover.closest('.cover');
-          const caption = document.getElementById("article-photo-caption");
-          const description = typeof data.photo_caption === 'string' ? data.photo_caption.trim() : '';
-          const credit = typeof data.photo_credit === 'string' ? data.photo_credit.trim() : '';
-          caption.textContent = [description, credit && `Foto: ${credit}`].filter(Boolean).join(' — ');
-          if (typeof data.gameId === 'string' && /^g_[a-f0-9]{24}$/.test(data.gameId)
-              && articolo.endsWith('-chronaca-' + data.gameId)) {
-            coverSection.classList.add('editorial-chronicle');
-            document.getElementById('game-recap').dataset.gameId = data.gameId;
-            document.dispatchEvent(new Event('brewers:article-ready'));
-          }
-          cover.onload = () => {
-            cover.hidden = false;
-            caption.hidden = !caption.textContent;
-            coverSection.classList.toggle('has-photo-caption', !caption.hidden);
-          };
-          cover.onerror = () => {
-            cover.hidden = true;
-            caption.hidden = true;
-            coverSection.classList.remove('has-photo-caption');
-          };
-          cover.alt = typeof data.photo_alt === 'string' && data.photo_alt.trim() ? data.photo_alt.trim() : BrewersSafe.text(data.title);
-          cover.src = BrewersSafe.resource(`../articoli_per_news/images/${BrewersSafe.text(data.img_name)}`);
-          BrewersSafe.article(document.getElementById("article-body"), data.body);
-
-          const videoCard = document.getElementById("video-card");
-          const videoTitleEl = videoCard.querySelector("h3");
-          const videoTextEl = videoCard.querySelector("p");
-
-          if (data.category === "report_partita") {
-            videoTitleEl.textContent = "HIGHLIGHTS";
-            videoTextEl.textContent = "Guarda il video della partita";
-          } else if (data.category === "general") {
-            videoTitleEl.textContent = "Media";
-            videoTextEl.textContent = "Guarda il video su YouTube";
-          }
-
-          const videoUrl = BrewersSafe.link(data.video_url ?? data.video);
-          if (videoUrl) {
-            document.getElementById("video-link").href = videoUrl;
-          } else {
-            document.getElementById("video-card").style.display = "none";
-          }
-
-          const statsUrl = BrewersSafe.link(data.stats_url ?? data.stats);
-          if (statsUrl) {
-            document.getElementById("stats-link").href = statsUrl;
-          } else {
-            document.getElementById("stats-card").style.display = "none";
-          }
-        })
-        .catch(error => {
-          console.error("Errore nel caricamento dell’articolo:", error);
-          document.getElementById("article-title").textContent = "Articolo non trovato";
-          document.getElementById("article-subtitle").textContent = "";
-          document.getElementById("article-body").innerHTML = "<p>Impossibile caricare il contenuto.</p>";
-        });
-    } else {
-      document.getElementById("article-title").textContent = "Nessun articolo selezionato";
-    }
-  </script>
+  <section class="sezione trasferta altri" id="altri" aria-labelledby="titolo-altri" hidden><div class="campo">
+    <div class="testata-sezione"><h2 class="titolo" id="titolo-altri">Altri articoli</h2><a class="rimando" href="./article_list.html">Tutti gli articoli</a></div>
+    <div class="altri-griglia" id="altri-griglia"></div>
+  </div></section>
+</main>
+<script>
+// Copertina: testo alternativo scelto in redazione, altrimenti il titolo. Contratto con la pubblicazione locale.
+function descriviCopertina(cover, data){
+  cover.alt = typeof data.photo_alt === 'string' && data.photo_alt.trim() ? data.photo_alt.trim() : BrewersSafe.text(data.title);
+}
+</script>
+<div id="footer-container"></div>
 </body>
 </html>

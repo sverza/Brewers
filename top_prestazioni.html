@@ -1,531 +1,59 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<link rel="shortcut icon" type="image/x-icon" href="../images/logo_brewers_trimmed.png">
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Top 25 Prestazioni - Brewers</title>
-<style>
-  @font-face {
-    font-family: 'Strike Fighter Laser';
-    src: url('Font/strikefighterlaser.ttf') format('truetype');
-    font-weight: normal; font-style: normal;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; width:100%; max-width:100%; }
-  img, svg { display:block; max-width:100%; height:auto; }
-  a { color: inherit; }
-  body { font-family: 'Inter', sans-serif; background:#090909; color:#fff; }
-
-  #header-container { position: sticky; top: 0; z-index: 1000; background:#090909; width:100%; }
-
-  /* L'overflow-x:hidden va qui (non su html/body) perché su html/body
-     rompe la position:sticky dell'header in diversi browser. */
-  .page-scroll-wrap{ width:100%; max-width:100%; overflow-x:hidden; }
-
-  .page-wrap{ max-width:1130px; margin:0 auto; padding:0 1rem; }
-
-  /* ===== Page header ===== */
-  .page-header{ max-width:1130px; margin:0 auto; padding:44px 1rem 0; text-align:center; }
-  .back-link{
-    display:inline-flex; align-items:center; gap:6px;
-    font-size:.82rem; color:#9aa4ad; text-decoration:none;
-    margin-bottom:22px; transition:color .2s;
-  }
-  .back-link:hover{ color:#9AD7F3; }
-  .back-link svg{ width:14px; height:14px; }
-  .page-badge{
-    display:inline-block;
-    font-family:'Strike Fighter Laser',sans-serif;
-    font-size:.72rem;
-    letter-spacing:2.5px;
-    color:#9AD7F3;
-    background:rgba(154,215,243,.08);
-    border:1px solid rgba(154,215,243,.35);
-    border-radius:999px;
-    padding:.5rem 1.2rem;
-    margin-bottom:18px;
-    text-shadow:0 0 10px rgba(154,215,243,.5);
-  }
-  .page-title{
-    font-family:'Strike Fighter Laser',sans-serif;
-    font-size:clamp(28px,6vw,52px);
-    color:#e8eef2;
-    margin:0 0 8px;
-    text-shadow:0 0 18px rgba(102,252,241,.35);
-  }
-  .page-sub{
-    color:#9aa4ad;
-    font-size:.92rem;
-    margin:0 0 28px;
-  }
-
-  /* ===== Stat switcher ===== */
-  .stat-switch{ display:flex; justify-content:center; gap:.6rem; flex-wrap:wrap; margin:0 auto 36px; }
-  .stat-switch a{
-    font-family:'Strike Fighter Laser',sans-serif;
-    font-size:.85rem; letter-spacing:.4px; color:#fff;
-    background:#141a20; border:1px solid rgba(154,215,243,.28);
-    border-radius:999px; padding:.55rem 1.3rem;
-    text-decoration:none; transition:background .25s,border-color .25s,box-shadow .25s;
-  }
-  .stat-switch a:hover{ border-color:#9AD7F3; }
-  .stat-switch a.active{ background:#9AD7F3; color:#090909; border-color:#9AD7F3; box-shadow:0 0 15px rgba(154,215,243,.5); }
-
-  /* ===== Table ===== */
-  .table-section{ max-width:1130px; margin:0 auto 80px; padding:0 1rem; }
-  .table-wrap{
-    overflow-x:auto;
-    border:1px solid rgba(102,252,241,.18);
-    border-radius:16px;
-    background:linear-gradient(180deg,#141a20,#0d1116);
-    box-shadow:0 10px 28px rgba(0,0,0,.45);
-  }
-  table.top25-table{ width:100%; border-collapse:collapse; min-width:640px; }
-  .top25-table thead th{
-    text-align:left;
-    font-size:.7rem; text-transform:uppercase; letter-spacing:.6px;
-    color:#9AD7F3;
-    padding:14px 16px;
-    border-bottom:1px solid rgba(102,252,241,.16);
-    white-space:nowrap;
-  }
-  .top25-table thead th.col-value{ text-align:right; }
-  .top25-table tbody td{
-    padding:12px 16px;
-    font-size:.9rem;
-    color:#e8eef2;
-    border-bottom:1px solid rgba(255,255,255,.05);
-    white-space:nowrap;
-  }
-  .top25-table tbody tr:last-child td{ border-bottom:none; }
-  .top25-table tbody tr:hover{ background:rgba(102,252,241,.05); }
-  .col-rank{ width:44px; font-family:'Strike Fighter Laser',sans-serif; color:#9aa4ad; font-size:.95rem; }
-  tr.rank-1 .col-rank{ color:#ffd700; }
-  tr.rank-2 .col-rank{ color:#c0c0c0; }
-  tr.rank-3 .col-rank{ color:#cd7f32; }
-  /* Righe a pari merito: bordo di accento a sinistra + leggero tint di sfondo */
-  tr.tied{ box-shadow: inset 3px 0 0 #9AD7F3; background: rgba(154,215,243,.05); }
-  .col-player a{ color:#eaf6ff; font-weight:600; text-decoration:none; }
-  .col-player a:hover{ color:#9AD7F3; }
-  .col-num{ color:#1e90ff; font-family:'Strike Fighter Laser',sans-serif; font-size:.8rem; }
-  .col-opponent{ color:#c5c6c7; max-width:220px; overflow:hidden; text-overflow:ellipsis; }
-  .col-date{ color:#9aa4ad; font-size:.85rem; }
-  .col-value{ text-align:right; font-family:'Strike Fighter Laser',sans-serif; font-size:1.05rem; color:#66fcf1; text-shadow:0 0 10px rgba(102,252,241,.4); }
-  .table-empty{ padding:40px 16px; text-align:center; color:#9aa4ad; }
-
-  @media (prefers-reduced-motion: reduce){ * { animation:none !important; } }
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top 10 · Brewers Basket</title>
+<meta name="description" content="Le dieci migliori prestazioni individuali dei Brewers Basket in una singola partita.">
+<meta property="og:title" content="Top 10 · Brewers Basket">
+<meta property="og:description" content="Le dieci migliori prestazioni individuali dei Brewers Basket in una singola partita.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/dati.css">
+<link rel="stylesheet" href="./kit/statistiche.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
 <script src="ServerCode/site-data.js"></script>
-  <script src="ServerCode/content-safety.js"></script>
+<script src="ServerCode/content-safety.js"></script>
 <script src="ServerCode/sports-source.js"></script>
 <script src="ServerCode/sports/contract.js"></script>
 <script src="ServerCode/sports-data.js"></script>
-<script src="ServerCode/sports-pages.js"></script>
-<link rel="stylesheet" href="ServerCode/sports.css">
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js" data-dati></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/dati.js"></script>
+<script defer src="kit/top.js"></script>
+<script defer src="ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
-
-  <div id="header-container"></div>
-
-  <div class="page-scroll-wrap">
-
-  <!-- ======= PAGE HEADER ======= -->
-  <section class="page-header">
-    <a class="back-link" href="stats.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-      Torna alle statistiche
-    </a>
-    <br/>
-    <span class="page-badge">TOP 25</span>
-    <h1 class="page-title" id="pageTitle">Migliori Prestazioni</h1>
-    <p class="page-sub" id="pageSub">Le 25 migliori prestazioni singole di sempre</p>
-  </section>
-
-  <!-- ======= STAT SWITCHER ======= -->
-  <nav class="stat-switch" id="statSwitch" aria-label="Cambia statistica"></nav>
-
-  <!-- ======= TABLE ======= -->
-  <section class="table-section">
-    <div class="table-wrap">
-      <table class="top25-table">
-        <thead>
-          <tr>
-            <th class="col-rank">#</th>
-            <th>Giocatore</th>
-            <th>Numero</th>
-            <th>Avversario</th>
-            <th>Data</th>
-            <th class="col-value">Valore</th>
-          </tr>
-        </thead>
-        <tbody id="top25Body">
-          <tr><td colspan="6" class="table-empty">Caricamento classifica…</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <div id="footer-container"></div>
-
-  </div><!-- /.page-scroll-wrap -->
-
-  <script>
-    fetch('widget/brewers_header.html')
-      .then(r=>{ if(!r.ok) throw new Error('Errore header'); return r.text(); })
-      .then(html=>{
-        document.getElementById('header-container').innerHTML=html;
-        const script = document.createElement("script");
-        script.src = "ServerCode/brewers_header.js?v=phase1";
-        document.body.appendChild(script);
-        const icon = document.getElementById('menu-icon');
-        const iconFixed = document.getElementById('menu-icon-fixed');
-        const menu = document.getElementById('brewers-menu');
-        const overlay = document.getElementById('menu-overlay');
-        function toggleMenu(){
-          if(!menu||!overlay) return;
-          const opening = !menu.classList.contains('open');
-          menu.classList.toggle('open');
-          overlay.classList.toggle('active');
-          if(icon) icon.classList.add('bounce');
-          if(iconFixed) iconFixed.classList.add('bounce');
-          setTimeout(()=>{ icon&&icon.classList.remove('bounce'); iconFixed&&iconFixed.classList.remove('bounce'); },500);
-          if(iconFixed) iconFixed.style.display = opening ? 'block' : 'none';
-        }
-        icon && icon.addEventListener('click', toggleMenu);
-        iconFixed && iconFixed.addEventListener('click', toggleMenu);
-        overlay && overlay.addEventListener('click', ()=>{
-          menu && menu.classList.remove('open');
-          overlay && overlay.classList.remove('active');
-          if(iconFixed) iconFixed.style.display='none';
-        });
-      })
-      .catch(err=>console.error('Header:',err));
-
-    fetch('widget/brewers_footer.html')
-      .then(r=>r.text()).then(d=>document.getElementById('footer-container').innerHTML=d);
-
-    /* ================= Categorie disponibili ================= */
-    const CATS = [
-      {key:'pts', label:'Punti', unit:'punti'},
-      {key:'asst', label:'Assist', unit:'assist'},
-      {key:'reb', label:'Rimbalzi', unit:'rimbalzi'},
-      {key:'stl', label:'Palle Rubate', unit:'palle rubate'},
-      {key:'ftm', label:'Tiri Liberi Segnati', unit:'tiri liberi'},
-      {key:'tpm', label:'Triple Segnate', unit:'triple'},
-    ];
-    const CATS_BY_KEY = Object.fromEntries(CATS.map(c => [c.key, c]));
-
-    function getRequestedStat(){
-      const params = new URLSearchParams(window.location.search);
-      const stat = params.get('stat');
-      return CATS_BY_KEY[stat] ? stat : 'pts';
-    }
-
-    /* ================= DATI: partite e calendario ================= */
-    const CALENDARIO_URL = BrewersData.calendarUrl;
-    const CACHE_TTL_MS = 7 * 60 * 1000; // 7 minuti
-
-    function cacheGet(key, validate){
-      return BrewersData.cacheGet(key, CACHE_TTL_MS, validate);
-    }
-    function cacheSet(key, data){
-      BrewersData.cacheSet(key, data);
-    }
-
-    function stripBOM(text){ return text.replace(/^\uFEFF/, ''); }
-
-    async function fetchJSON(url){
-      const r = await fetch(url, {cache:'no-store'});
-      if(!r.ok) throw new Error('HTTP ' + r.status + ' su ' + url);
-      const t = await r.text();
-      return JSON.parse(stripBOM(t));
-    }
-
-    function num(v){
-      if(v===null||v===undefined) return 0;
-      if(typeof v==='number') return isFinite(v)?v:0;
-      if(typeof v==='string'){
-        if(v.trim()==='-'||v.trim()==='') return 0;
-        const n=parseFloat(v.replace(',','.'));
-        return isNaN(n)?0:n;
-      }
-      return 0;
-    }
-    // Estrae il numero di "fatti" da una stringa tipo "4-7" (fatti-tentati) -> 4
-    function made(v){
-      if(!v || typeof v !== 'string') return 0;
-      const s = v.trim();
-      if(s==='-'||s==='') return 0;
-      const n = parseInt(s.split('-')[0], 10);
-      return isNaN(n) ? 0 : n;
-    }
-    function titleCase(s){
-      return String(s||'').toLowerCase().replace(/\b\w/g, c=>c.toUpperCase());
-    }
-    function fmtDate(iso){
-      try{
-        const d = new Date(iso);
-        if(isNaN(d.getTime())) return iso;
-        return d.toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'});
-      }catch(e){ return iso; }
-    }
-    function pad2(n){ return String(n).padStart(2,'0'); }
-    function localDateKey(d){
-      if(!d || isNaN(d.getTime())) return null;
-      return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-    }
-
-    /* ---- Stagione (solo per etichettare i file, non usata per filtri qui) ---- */
-    function seasonFromDate(dateLike){
-      const d = (dateLike instanceof Date) ? dateLike : new Date(dateLike);
-      if(isNaN(d.getTime())) return null;
-      const y = d.getFullYear();
-      const m = d.getMonth() + 1;
-      const startYear = (m >= 7) ? y : y - 1;
-      return `${startYear}/${String(startYear + 1).slice(-2)}`;
-    }
-    function seasonFromFolderName(folderName){
-      const m = String(folderName||'').match(/(\d{4})[_-](\d{2,4})/);
-      if(m){
-        const startYear = m[1];
-        let endPart = m[2];
-        if(endPart.length === 4) endPart = endPart.slice(-2);
-        return `${startYear}/${endPart}`;
-      }
-      return folderName;
-    }
-    function dateFromFilename(fileName){
-      const m = String(fileName||'').match(/^(\d{4})(\d{2})(\d{2})/);
-      if(!m) return null;
-      return new Date(parseInt(m[1],10), parseInt(m[2],10)-1, parseInt(m[3],10));
-    }
-    function seasonFromFilename(fileName){
-      const d = dateFromFilename(fileName);
-      return d ? seasonFromDate(d) : null;
-    }
-    function opponentFromFilename(fileName){
-      let s = String(fileName||'').replace(/\.json$/i, '');
-      s = s.replace(/^\d{8}[_-]?/, '');
-      s = s.replace(/brewers/ig, '');
-      s = s.replace(/^[_-]+|[_-]+$/g, '');
-      s = s.replace(/_/g, ' ').trim();
-      return s ? titleCase(s) : 'Avversario sconosciuto';
-    }
-
-    let opponentByDateKey = new Map(); // data (YYYY-MM-DD locale) -> nome avversario, da calendario.json
-
-    function parseGame(g){
-      const home = g['Squadra Casa'] || '';
-      const away = g['Squadra Trasferta'] || '';
-      const isHome = /BREWERS/i.test(home);
-      const isAway = /BREWERS/i.test(away);
-      if(!isHome && !isAway) return null;
-      const opponent = isHome ? away : home;
-      return { date: g['Data'], opponent };
-    }
-
-    async function buildOpponentMap(){
-      try{
-        const cached = cacheGet('statsPage_calendario_v3', data => Array.isArray(data) && data.every(g => g && typeof g.Data === 'string'));
-        const data = cached || await fetchJSON(CALENDARIO_URL);
-        if(!cached) cacheSet('statsPage_calendario_v3', data);
-        (data||[]).map(parseGame).filter(Boolean).forEach(g=>{
-          const key = localDateKey(new Date(g.date));
-          if(key) opponentByDateKey.set(key, g.opponent);
-        });
-      }catch(e){
-        console.warn('Errore caricamento calendario (avversari):', e);
-      }
-    }
-
-    function isPlayerRow(row){
-      const id = String(row['Player ID']||'').toLowerCase();
-      if(!id || id.includes('brewers')) return false;
-      const n = row['Number'];
-      return typeof n === 'number' && !isNaN(n);
-    }
-
-    function hasStatsPopulated(row){
-      const countFields = ['pts','oreb','dreb','asst','stl','blk','foul','to'];
-      if(countFields.some(f => num(row[f]) > 0)) return true;
-      const shootingFields = ['fg','3pt','ft'];
-      for(const f of shootingFields){
-        const v = row[f];
-        if(typeof v === 'string'){
-          const s = v.trim();
-          if(s && s !== '-'){
-            const parts = s.split('-');
-            const madeVal = parseInt(parts[0], 10);
-            const attempted = parts.length > 1 ? parseInt(parts[1], 10) : NaN;
-            if((!isNaN(madeVal) && madeVal > 0) || (!isNaN(attempted) && attempted > 0)) return true;
-          }
-        }
-      }
-      return false;
-    }
-
-    // Elenco delle partite: letto da un manifest statico (partite/manifest.json)
-    // generato automaticamente da una GitHub Action ad ogni push su /partite,
-    // invece di scansionare le cartelle dal vivo con l'API Contents di GitHub
-    // (limitata a 60 richieste/ora per IP non autenticato e causa dei
-    // "Rate limit exceeded" con più pagine del sito che la usavano insieme).
-    const PARTITE_MANIFEST_URL = 'partite/manifest.json';
-
-    let _partiteFilesPromise = null;
-    async function getPartiteFiles(){
-      const cached = cacheGet('statsPage_partiteFiles_v2', data => Array.isArray(data) && BrewersData.matchFiles(data).length === data.length);
-      if(cached) return cached;
-      if(!_partiteFilesPromise){
-        _partiteFilesPromise = fetchJSON(PARTITE_MANIFEST_URL)
-          .then(BrewersData.matchFiles)
-          .then(files => { cacheSet('statsPage_partiteFiles_v2', files); return files; })
-          .catch(e => { _partiteFilesPromise = null; throw e; });
-      }
-      return _partiteFilesPromise;
-    }
-
-    // Stesso identico calcolo di "riga giocatore/partita" usato in stats.html,
-    // così i numeri combaciano con le card di Migliori Prestazioni.
-    async function fetchAllBoxRows(){
-      const files = await getPartiteFiles();
-      const cached = BrewersData.readBoxRows(files, CACHE_TTL_MS);
-      if(cached) return cached;
-      const rows = [];
-      let complete = true;
-
-      await Promise.all(files.map(async (file) => {
-        try{
-          const arr = await fetchJSON(BrewersData.url(file.download_url));
-          if(!Array.isArray(arr)) throw new Error('Formato tabellino non valido');
-          const fileDate = dateFromFilename(file.name);
-          const dateKey = localDateKey(fileDate);
-          const opponent = (dateKey && opponentByDateKey.has(dateKey))
-            ? opponentByDateKey.get(dateKey)
-            : opponentFromFilename(file.name);
-
-          const structuralRows = (arr||[]).filter(isPlayerRow);
-          const minutesTracked = structuralRows.some(r => num(r.min) > 0);
-          const playedRows = structuralRows.filter(r => minutesTracked ? num(r.min) > 0 : hasStatsPopulated(r));
-
-          playedRows.forEach((row,rowIndex)=>{
-            rows.push({
-              source: BrewersData.url(file.download_url),
-              rowIndex,
-              season: file.season,
-              opponent,
-              date: fileDate,
-              id: String(row['Player ID']).trim(),
-              number: num(row['Number']),
-              pts: num(row.pts),
-              reb: num(row.oreb) + num(row.dreb),
-              asst: num(row.asst),
-              stl: num(row.stl),
-              blk: num(row.blk),
-              ftm: made(row.ft),
-              tpm: made(row['3pt']),
-            });
-          });
-        }catch(e){ complete = false; console.warn('Errore parsing file partite:', file?.name, e); }
-      }));
-
-      if(complete) BrewersData.saveBoxRows(files, rows);
-      return rows;
-    }
-
-    /* ================= RENDER ================= */
-    function playerNameFromId(id){
-      return String(id||'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-    }
-
-    function renderStatSwitch(activeKey){
-      const nav = document.getElementById('statSwitch');
-      nav.innerHTML = CATS.map(c => `
-        <a href="top_prestazioni.html?stat=${encodeURIComponent(c.key)}" class="${c.key===activeKey?'active':''}">${c.label}</a>
-      `).join('');
-    }
-
-    function renderHeader(cat){
-      document.title = `Top 25 ${cat.label} - Brewers`;
-      document.getElementById('pageTitle').textContent = `Top 25 · ${cat.label}`;
-      document.getElementById('pageSub').textContent = `Le 25 migliori prestazioni singole di sempre per ${cat.label.toLowerCase()}`;
-    }
-
-    // Include tutte le righe a pari merito sulla 25esima posizione (se il
-    // valore del 25° e del 26° coincidono, entrambe restano in classifica),
-    // invece di tagliare arbitrariamente a metà di un pari merito.
-    function computeTopWithTies(rows, key, limit){
-      const sorted = [...rows].sort((a,b) => b[key] - a[key]);
-      if(sorted.length <= limit) return sorted;
-      const thresholdValue = sorted[limit - 1][key];
-      return sorted.filter(r => r[key] >= thresholdValue);
-    }
-
-    // Assegna il rank "standard competition" (1224...): righe con lo stesso
-    // valore ottengono lo stesso rank, e il rank successivo salta in avanti
-    // del numero di righe a pari merito (es. due 3° posti -> il successivo è 5°).
-    function assignRanksWithTies(sortedRows, key){
-      let rank = 0, seen = 0, lastValue = null;
-      const ranked = sortedRows.map(r => {
-        seen++;
-        if(r[key] !== lastValue){ rank = seen; lastValue = r[key]; }
-        return { row:r, rank };
-      });
-      const countByRank = new Map();
-      ranked.forEach(({rank}) => countByRank.set(rank, (countByRank.get(rank)||0) + 1));
-      return ranked.map(({row, rank}) => ({ row, rank, tieCount: countByRank.get(rank) }));
-    }
-
-    function renderTable(rows, cat){
-      const tbody = document.getElementById('top25Body');
-      const top = computeTopWithTies(rows, cat.key, 25);
-
-      if(!top.length){
-        tbody.innerHTML = `<tr><td colspan="6" class="table-empty">Nessun dato disponibile per questa statistica.</td></tr>`;
-        return;
-      }
-
-      const ranked = assignRanksWithTies(top, cat.key);
-
-      tbody.innerHTML = ranked.map(({row:r, rank, tieCount}) => {
-        const isTie = tieCount > 1;
-        const rankClass = (rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'') + (isTie ? ' tied' : '');
-        const rankLabel = isTie ? `T-${rank}` : String(rank);
-        const playerName = playerNameFromId(r.id);
-        const playerUrl = `roster_details.html?giocatore=${encodeURIComponent(r.id)}`;
-        return `
-          <tr class="${rankClass}">
-            <td class="col-rank">${rankLabel}</td>
-            <td class="col-player"><a href="${playerUrl}">${BrewersSafe.escape(playerName)}</a></td>
-            <td class="col-num">#${r.number || '–'}</td>
-            <td class="col-opponent">vs ${BrewersSafe.escape(titleCase(r.opponent))}</td>
-            <td class="col-date">${fmtDate(r.date)}</td>
-            <td class="col-value">${r[cat.key]} ${cat.unit}</td>
-          </tr>`;
-      }).join('');
-    }
-
-    async function init(){
-      if(BrewersSportsSite.enabled)return BrewersSportsPages.top();
-      const statKey = getRequestedStat();
-      const cat = CATS_BY_KEY[statKey];
-      renderStatSwitch(statKey);
-      renderHeader(cat);
-      try{
-        await buildOpponentMap();
-        const rows = await fetchAllBoxRows();
-        if(!rows.length) throw new Error('Nessuna riga giocatore trovata');
-        renderTable(rows, cat);
-      }catch(e){
-        console.warn('Errore caricamento top 25:', e);
-        document.getElementById('top25Body').innerHTML =
-          `<tr><td colspan="6" class="table-empty">Impossibile caricare la classifica al momento.</td></tr>`;
-      }
-    }
-    init();
-  </script>
+<body class="kit pagina-top">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div id="header-container"></div>
+<main id="contenuto">
+  <header class="fascia cappello"><div class="campo">
+    <a class="indietro back-link" href="stats.html">Torna alle statistiche</a>
+    <h1 class="titolo-pagina" id="pageTitle">Top 10</h1>
+    <p class="sommario" id="pageSub">Le migliori prestazioni disponibili.</p>
+  </div></header>
+  <div class="fascia striscia"><div class="campo comandi">
+    <div id="season-host"></div>
+    <nav class="scelta" id="statSwitch" aria-label="Cambia statistica"></nav>
+  </div></div>
+  <section class="fascia" aria-label="Classifica"><div class="campo podio-corpo">
+    <ol class="classifica" id="top25Body"><li class="carica" data-testo="Sto caricando la classifica" style="min-height:900px"></li></ol>
+    <p class="nota" id="copertura"></p>
+  </div></section>
+</main>
+<div id="footer-container"></div>
 </body>
 </html>

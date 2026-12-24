@@ -1,1046 +1,164 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<link rel="shortcut icon" type="image/x-icon" href="../images/logo_brewers_trimmed.png">
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brewers Basket Milano</title>
+<meta name="description" content="Grinta, squadra, appartenenza. Questo siamo noi in campo. Risultati, calendario, statistiche, roster e cronache dei Brewers Basket Milano.">
+<meta property="og:title" content="Brewers Basket Milano">
+<meta property="og:description" content="Grinta, squadra, appartenenza. Questo siamo noi in campo. Risultati, calendario, statistiche, roster e cronache dei Brewers Basket Milano.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://www.brewersbasketball.it/">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/home.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
 <style>
-@font-face {
-  font-family: 'Strike Fighter Laser';
-  src: url('Font/strikefighterlaser.ttf') format('truetype');
-  font-weight: normal; font-style: normal;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow-x:hidden;background:#090909;font-family:'Segoe UI',sans-serif}
-#main-container{display:flex;flex-direction:column;align-items:stretch;width:100%;min-height:100vh;padding:0 5px;background:#090909}
-#header-container{position:sticky;top:0;z-index:1000;background-color:#090909;width:100%}
-
-/* ===== Header/menu base ===== */
-.brewers-header{width:100%;max-width:1130px;margin:0 auto;padding:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
-.brewers-logo-link{display:flex;align-items:center;text-decoration:none}
-.brewers-logo-link img{width:80px;height:auto;flex-shrink:0}
-.brewers-title{font-family:'Strike Fighter Laser',sans-serif;font-size:clamp(24px,6vw,32px);color:#fff;margin-left:.5rem}
-.brewers-menu{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center;margin-left:auto}
-.brewers-menu button{font-family:'Strike Fighter Laser',sans-serif;font-size:1.1rem;color:#fff;background:none;border:none;cursor:pointer;padding:.5rem .75rem;transition:background-color .2s}
-.brewers-menu button:hover{background-color:rgba(255,255,255,.1);border-radius:4px}
-
-  /* ======= Hero Section ========== */
-  .hero { position: relative; width: 100%; min-height: 640px; background: #0a0a0a; overflow: hidden; padding: 32px 48px; }
-
-  .bg-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -58%); width: 100%; text-align: center; z-index: 1; pointer-events: none; }
-  .bg-text div { font-family: 'Strike Fighter Laser', sans-serif; font-size: clamp(90px, 15vw, 220px); line-height: 0.86; color: #2e2e2e; letter-spacing: -0.01em; white-space: nowrap; -webkit-text-stroke: 1px #3a3a3a; }
-
-  .players { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: center; min-height: 560px; padding-top: 20px; }
-  .players img { max-height: 560px; width: auto; object-fit: contain; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.6)); }
-
-  .promo { position: absolute; left: 48px; bottom: 40px; z-index: 3; max-width: 340px; }
-  .promo-eyebrow { color: #3b82f6; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; margin-bottom: 10px; }
-  .promo-text { color: #f5f5f5; font-size: 20px; font-weight: 600; line-height: 1.4; margin-bottom: 20px; }
-  .promo-btn { display: inline-flex; align-items: center; gap: 8px; background: #f5f5f5; color: #0a0a0a; padding: 14px 26px; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; }
-  .promo-btn:hover { background: #e5e5e5; }
-
-  .division { position: absolute; right: 48px; bottom: 40px; z-index: 3; text-align: right; }
-  .division-label { color: #737373; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; margin-bottom: 6px; }
-  .division-value { color: #f5f5f5; font-size: 22px; font-weight: 800; font-family: 'Archivo Black', sans-serif; }
-
-
-/* ===== Marquee ===== */
-#marquee-wrapper{background:#111;overflow:hidden;white-space:nowrap;padding:.7rem 0;border-top:2px solid #f39c12;border-bottom:2px solid #f39c12}
-#marquee-content{display:inline-block;padding-left:100%;animation:scroll-left 14s linear infinite;font-family:'Bebas Neue',sans-serif;color:#fff;font-size:1.4rem;letter-spacing:1.5px;text-shadow:0 0 5px rgba(255,255,255,.1);transition:animation-play-state .3s}
-#marquee-wrapper:hover #marquee-content{animation-play-state:paused}
-#marquee-content .highlight{color:#f39c12;text-shadow:0 0 8px rgba(243,156,18,.5)}
-@keyframes scroll-left{0%{transform:translateX(0%)}100%{transform:translateX(-100%)}}
-#marquee-content.js-seamless{padding-left:0;animation-name:scroll-left-seamless}
-@keyframes scroll-left-seamless{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-
-/* ===== Hero ===== */
-.image-section{position:relative;width:100%;max-width:1130px;margin:40px auto 20px}
-.image-section img{width:100%;height:auto;display:block;opacity:.6}
-.image-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-family:'Strike Fighter Laser',sans-serif;font-size:clamp(24px,6vw,72px);font-weight:400;line-height:1.2;color:#FEC3C7}
-.image-text span:nth-child(2){color:#9AD7F3}
-.image-text span:nth-child(3){color:#6BDFDA}
-  @media (max-width: 900px) {
-    .hero { padding: 24px; }
-    .promo { position: static; max-width: 100%; margin-top: 24px; }
-    .division { position: static; text-align: left; margin-top: 16px; }
-    .bg-text { top: 18px; transform: translateX(-50%); }
-    .bg-text div { font-size: clamp(28px, 9vw, 42px); line-height: 1.1; color: #f5f5f5; -webkit-text-stroke: 0; text-shadow: 0 0 12px rgba(255,255,255,.15); }
-  }
-
-
-/* ===== Eventi ===== */
-.events-section{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2rem;width:100%;max-width:1400px;margin:2rem auto;padding:0 1rem}
-.event-block{flex:1 1 min(48%,700px);max-width:100%;display:flex;flex-direction:column;gap:1.5rem}
-@media (max-width:768px){.event-block{flex:1 1 100%;max-width:100%}}
-.event-title{font-family:'Strike Fighter Laser',sans-serif;font-size:clamp(22px,3vw,28px);color:#fff;text-align:center;margin-bottom:.5rem}
-
-/* Big card — squadrata */
-.big-card{position:relative;height:280px;border-radius:0;overflow:hidden;font-family:'Inter',sans-serif;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-.big-card img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:brightness(.6) contrast(1.02)}
-.big-card-info{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:1.1rem 8rem 1.1rem 1rem;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.45) 70%,rgba(0,0,0,.75) 100%)}
-.big-card-info .event-date{font-size:.95rem;line-height:1.3;color:#eaf6ff;opacity:.95;margin:0 0 .4rem 0}
-.big-card-info .event-name{font-size:1.25rem;font-weight:800;line-height:1.3;color:#fff;margin:0 0 .4rem 0}
-.big-card-info .event-location{font-size:.95rem;line-height:1.3;color:#eaf6ff;opacity:.95;margin:0 0 .6rem 0}
-.event-name-with-score{display:flex;justify-content:flex-start;align-items:center;gap:.5rem;font-size:1.1rem;font-weight:800;margin:0}
-.event-result{display:flex;align-items:center;gap:.4rem}
-.result-letter{font-weight:700;font-size:.95rem;padding:2px 6px;border-radius:4px;line-height:1}
-.result-letter.win{color:#21aa64;background:rgba(0,230,118,.15)}
-.result-letter.loss{color:#ff5252;background:rgba(255,82,82,.15)}
-.result-score{font-weight:700;color:#fff}
-.big-card .event-result-wrapper{position:absolute;right:1rem;bottom:1rem;display:flex;flex-direction:row;align-items:center;gap:.5rem}
-@media (max-width:520px){.big-card-info{padding-right:6.5rem}}
-
-/* Small cards — squadrate, senza logo */
-.small-card{
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:1rem;align-items:center;
-  background:#1f1f1f;border-radius:0;
-  padding:.75rem 1rem;
-  font-family:'Inter',sans-serif;color:#d9d9d9;
-  box-shadow:0 3px 6px rgba(0,0,0,.2)
-}
-.small-card-info{display:flex;flex-direction:column;gap:.3rem;min-width:0}
-.small-card-info .event-date{font-size:.75rem;color:#cdd7e1}
-.small-card-info .event-name{font-size:1rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.small-card-info .event-location{font-size:.85rem;color:#32ADE6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.score-right{justify-self:end;display:flex;align-items:center;gap:.4rem;min-width:80px;text-align:right}
-.score-right .event-result{justify-content:flex-end}
-
-/* ===== Pulsante a icona ===== */
-.btn-brewers{font-family:'Strike Fighter Laser',sans-serif;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;padding:.55rem 1.1rem;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#66fcf1;color:#0b0c10;cursor:pointer;box-shadow:0 6px 14px rgba(154,215,243,.18), inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s, background-color .2s, box-shadow .2s, filter .2s; text-decoration:none}
-.btn-brewers:hover{background:#6bbfd8;box-shadow:0 8px 18px rgba(107,191,216,.28), inset 1px 1px 0 rgba(255,255,255,.4);transform:translateY(-1px)}
-.btn-brewers:active{transform:translateY(0);filter:brightness(.98)}
-.btn-brewers:focus{outline:2px solid #66fcf1;outline-offset:2px}
-/* versione icon-only (ridotta) */
-.btn-icon{width:34px;height:34px;padding:0;border-radius:8px}
-.btn-icon svg{width:18px;height:18px}
-
-/* ======== LEADERS WIDGET ======== */
-.leaders-section{padding:28px 0 14px;background:radial-gradient(circle at top center, rgba(102,252,241,.1) 0%, #0b0c10 55%)}
-.leaders-wrap{max-width:1130px;margin:0 auto;padding:0 1rem;position:relative}
-.leaders-title{font-family:'Strike Fighter Laser',sans-serif;font-size:clamp(20px,3vw,28px);color:#e8eef2;text-align:center;margin:4px 0 18px;text-shadow:0 0 18px rgba(102,252,241,.35)}
-.leaders-viewport{overflow:hidden}
-.leaders-track{display:flex;gap:1rem;scroll-snap-type:x mandatory;overflow-x:auto;padding:4px 4px .8rem;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;}
-.leaders-track::-webkit-scrollbar{display:none}
-
-.leaders-card{flex:0 0 100%;scroll-snap-align:center;background:linear-gradient(180deg,#141a20,#0d1116);border:1px solid rgba(102,252,241,.18);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.45);position:relative;overflow:hidden;transition:box-shadow .25s, border-color .25s}
-@media (min-width:900px){.leaders-card{flex-basis:100%}}
-.leaders-card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(102,252,241,.14)}
-.leaders-stat-label{font-family:'Strike Fighter Laser',sans-serif;color:#66fcf1;font-size:1.15rem;letter-spacing:.4px;text-shadow:0 0 10px rgba(102,252,241,.45)}
-.leaders-unit{color:#9AD7F3;font-size:.85rem;opacity:.9;letter-spacing:.5px;border:1px solid rgba(154,215,243,.3);border-radius:999px;padding:2px 10px}
-.leaders-list{display:grid;grid-template-columns:1fr;gap:12px;padding:16px 18px}
-@media (min-width:640px){.leaders-list{grid-template-columns:repeat(3,1fr)}}
-
-/* player tile (cliccabile) */
-.player-tile{
-display:flex;align-items:center;gap:.9rem;
-background:rgba(255,255,255,.02);border:1px solid rgba(102,252,241,.12);
-padding:12px;border-radius:14px;position:relative;
-text-decoration:none;transition:box-shadow .25s, border-color .25s, transform .2s, background-color .25s;
-}
-.player-tile:hover{border-color:rgba(102,252,241,.5);box-shadow:0 12px 26px rgba(0,0,0,.45), 0 0 22px rgba(102,252,241,.18);transform:translateY(-3px);background:rgba(102,252,241,.04)}
-.player-tile:focus{outline:2px solid #66fcf1;outline-offset:2px}
-.player-avatar{position:relative;width:58px;height:58px;border-radius:50%;overflow:hidden;flex-shrink:0;background:linear-gradient(180deg,#0b0c10,#0f1620);display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;border:2px solid rgba(102,252,241,.35);box-shadow:0 0 0 3px rgba(102,252,241,.08)}
-.player-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.player-num-badge{display:inline-block;background:#66fcf1;color:#0b0c10;font-weight:800;font-size:.78rem;line-height:1;border-radius:10px;padding:2px 6px;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 6px rgba(102,252,241,.28);margin-right:.45rem;vertical-align:middle}
-.player-info{display:flex;flex-direction:column;gap:.2rem;min-width:0}
-.player-name{color:#eaf6ff;font-weight:700;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player-avg{color:#c5c6c7;font-size:.9rem}
-.player-avg .val{color:#66fcf1;font-weight:800;font-size:1.15rem;text-shadow:0 0 12px rgba(102,252,241,.4)}
-.player-avg .unit{color:#9AD7F3;opacity:.95;margin-left:2px;font-size:.85rem}
-
-/* Podio: oro / argento / bronzo */
-.rank-medal{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#0b0c10;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2}
-.player-tile.rank-1{border-color:rgba(255,209,102,.55);background:linear-gradient(135deg, rgba(255,209,102,.1), rgba(255,255,255,.02))}
-.player-tile.rank-1:hover{box-shadow:0 12px 26px rgba(0,0,0,.45), 0 0 24px rgba(255,209,102,.3);border-color:rgba(255,209,102,.85)}
-.player-tile.rank-1 .player-avatar{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.18), 0 0 16px rgba(255,209,102,.35)}
-.player-tile.rank-1 .player-num-badge{background:#ffd166;box-shadow:0 2px 8px rgba(255,209,102,.4)}
-.player-tile.rank-1 .player-avg .val{color:#ffd166;text-shadow:0 0 12px rgba(255,209,102,.5)}
-.rank-1 .rank-medal{background:#ffd166}
-.player-tile.rank-2{border-color:rgba(207,216,220,.45)}
-.player-tile.rank-2 .player-avatar{border-color:#cfd8dc}
-.player-tile.rank-2 .player-num-badge{background:#cfd8dc}
-.rank-2 .rank-medal{background:#cfd8dc}
-.player-tile.rank-3{border-color:rgba(224,168,119,.45)}
-.player-tile.rank-3 .player-avatar{border-color:#e0a877}
-.player-tile.rank-3 .player-num-badge{background:#e0a877}
-.rank-3 .rank-medal{background:#e0a877}
-
-/* leaders nav */
-.leaders-nav{position:absolute;inset:0;pointer-events:none}
-.leaders-btn{position:absolute;top:50%;transform:translateY(-50%);pointer-events:auto;background:rgba(15,18,22,.75);backdrop-filter:blur(6px);width:40px;height:40px;border-radius:50%;border:1px solid rgba(102,252,241,.3);box-shadow:0 6px 16px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .2s, border-color .2s, transform .2s}
-.leaders-btn svg{width:18px;height:18px;color:#9AD7F3}
-.leaders-btn:hover{background:rgba(20,24,30,.95);border-color:rgba(102,252,241,.6);box-shadow:0 8px 20px rgba(102,252,241,.25);transform:translateY(-50%) scale(1.06)}
-.leaders-btn.prev{left:-6px}
-.leaders-btn.next{right:-6px}
-
-/* dots */
-.leaders-dots{display:flex;justify-content:center;align-items:center;gap:6px;margin:14px 0 0}
-.leaders-dot{width:8px;height:8px;border-radius:50%;background:#3b4a50;border:1px solid rgba(102,252,241,.35);opacity:.75;cursor:pointer;transition:transform .2s, opacity .2s, background-color .2s, box-shadow .2s}
-.leaders-dot.active{background:#9AD7F3;opacity:1;transform:scale(1.35);box-shadow:0 0 10px rgba(154,215,243,.6)}
-
-/* ===== News ===== */
-.news-section{padding:2rem 1rem;max-width:1130px;margin:0 auto}
-.news-title{font-family:'Strike Fighter Laser',sans-serif;font-size:clamp(22px,3vw,32px);color:#fff;text-align:center;margin-bottom:1.5rem}
-.news-cards{display:flex;flex-wrap:wrap;gap:2rem;justify-content:center}
-.news-card{background:#1f1f1f;border-radius:10px;width:100%;max-width:330px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 10px rgba(0,0,0,.2);font-family:'Inter',sans-serif}
-.news-card img{width:100%;height:200px;object-fit:cover;object-position:center center;display:block}
-.news-card-content{padding:1rem;display:flex;flex-direction:column;flex-grow:1;justify-content:space-between;gap:1rem}
-.news-title-text{font-size:1.1rem;font-weight:bold;color:#fff;margin-bottom:.25rem}
-.news-subtitle{font-size:.9rem;color:#d9d9d9;margin-bottom:1rem}
-
-/* Features */
-.features-section{background:radial-gradient(circle at top center, rgba(0,255,255,.06) 0%, #0b0c10 100%);padding:4rem 0 4.5rem}
-.features-wrap{max-width:1280px;margin:0 auto;padding:0 1rem}
-.features-grid{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center;align-items:stretch}
-.feature-card{flex:1 1 clamp(280px,30%,360px);max-width:360px;min-width:280px;position:relative;overflow:hidden;border:1px solid rgba(102,252,241,.12);border-radius:16px;background:#121416;box-shadow:0 6px 18px rgba(0,0,0,.35);min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;transform:translateZ(0)}
-@media (min-width:1280px){.feature-card{flex-basis:clamp(280px,22%,360px)}}
-@media (max-width:900px){
-  .features-section{overflow:hidden}
-  .features-grid{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0 1rem .5rem;gap:1rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;}
-  .features-grid::-webkit-scrollbar{display:none}
-}
-.feature-card::before{content:'';position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(70%) brightness(.85);transform:scale(1.02);transition:transform .45s, filter .45s;z-index:0}
-.feature-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg, rgba(11,12,16,.05) 0%, rgba(11,12,16,.35) 45%, rgba(11,12,16,.82) 100%);z-index:0}
-.feature-content{position:relative;z-index:1;padding:1.25rem 1.25rem 1.1rem;display:flex;flex-direction:column;gap:.55rem}
-.feature-title{color:#66fcf1;font-size:1.2rem;line-height:1.2}
-.feature-desc{color:#c5c6c7;font-size:.98rem;max-width:60ch}
-.feature-actions{margin-top:.4rem}
-@media (hover:hover) and (pointer:fine){.feature-card:hover::before{transform:scale(1.08);filter:grayscale(0) brightness(1)}.feature-card:hover{box-shadow:0 14px 26px rgba(69,162,158,.35)}.features-grid:has(.feature-card:hover) .feature-card:not(:hover){filter:saturate(.9) opacity(.88)}}
-.card--team::before{background-image:url('../articoli_per_news/images/art_1.jpeg')}
-.card--articles::before{background-image:url('../articoli_per_news/images/20250411_@FortitudoCeriano.jpg')}
-.card--partners::before{background-image:url('../articoli_per_news/images/20250117_VSBasketPaderno.jpg')}
-.card--calendar::before{ background-image:url('../articoli_per_news/images/20251014_@LokomotivBrugherio.jpg'); }
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s, transform .6s}
-.reveal.in-view{opacity:1;transform:translateY(0)}
-.features-dots{display:none}
-@media (max-width:900px){.features-dots{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:1rem}.features-dots .dot.active{background:#9AD7F3;transform:scale(1.4);opacity:1}}
-@media (prefers-reduced-motion:reduce){.reveal{transition:none;opacity:1;transform:none}.feature-card::before{transition:none}}
-
-/* (legacy thumb colors) */
-.thumb.home svg{color:#66fcf1}
-.thumb.away svg{color:#9AD7F3}
-.thumb.future svg{color:#a3dfff;opacity:.95}
-
     /* Copertine degli articoli */
 
     .news-card img { height: auto; aspect-ratio: 16 / 9; }
 </style>
 <script src="ServerCode/site-data.js"></script>
-  <script src="ServerCode/content-safety.js"></script>
+<script src="ServerCode/content-safety.js"></script>
 <script src="ServerCode/sports-source.js"></script>
 <script src="ServerCode/sports/contract.js"></script>
 <script src="ServerCode/sports-data.js"></script>
-<script src="ServerCode/sports-pages.js"></script>
-<link rel="stylesheet" href="ServerCode/sports.css">
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js"></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/partner.js"></script>
+<script defer src="kit/home.js"></script>
+<script defer src="./ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
-<div id="main-container">
-  <div id="header-container"></div>
+<body class="kit pagina-home">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div id="header-container"></div>
 
-  <div id="marquee-wrapper"><div id="marquee-content"></div></div>
-
-<section class="hero">
- <div class="bg-text">
-    <div>WE ARE</div>
-    <div>BREWERS</div>
-  </div>
-
-  <div class="players">
-    <img src="../images/new_bg_sfondo_26.png" alt="Brewers Basket" />
-  </div>
-
-  <div class="promo">
-    <div class="promo-eyebrow">STAGIONE 2026/27</div>
-    <div class="promo-text">Grinta, squadra, appartenenza. Questo siamo noi in campo.</div>
-    <button class="promo-btn" onclick="window.location='./roster.html'">
-      Scopri la squadra
-      <span>&#8594;</span>
-    </button>
-  </div>
-
-    <div class="division">
-          <div class="division-label">DIVISIONE</div>
-          <div class="division-value">UISP Monza</div>
-    </div>
-</section>
-
-  <!-- ======= LEADERS WIDGET ======= -->
-  <section class="leaders-section" aria-label="Migliori giocatori per statistica">
-    <div class="leaders-wrap">
-      <h3 class="leaders-title" id="leadersTitle">Table Leaders</h3>
-      <div class="leaders-viewport" id="leadersViewport">
-        <div class="leaders-track" id="leadersTrack"></div>
+<main id="contenuto">
+  <div class="primo-schermo">
+    <section class="apertura" aria-labelledby="apertura-titolo">
+      <h1 class="laser" id="apertura-titolo"><span class="noi">We are</span> <span class="scritta">Brewers</span></h1>
+      <div class="promessa">
+        <p class="titolo-2">Grinta, squadra, appartenenza.<br>Questo siamo noi in campo.</p>
+        <p class="promessa-riga">Stagione 2026/27, divisione UISP Monza</p>
+        <a class="bottone" href="./roster.html">Scopri la squadra</a>
       </div>
-      <div class="leaders-nav" aria-hidden="false">
-        <button class="leaders-btn prev" id="leadersPrev" aria-label="Precedente" title="Precedente">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button class="leaders-btn next" id="leadersNext" aria-label="Successivo" title="Successivo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
+      <img class="duo" src="./kit/media/foto/new-bg-sfondo-26-1500-3d0e5f15e1.webp" srcset="./kit/media/foto/new-bg-sfondo-26-900-25a9931d03.webp 900w, ./kit/media/foto/new-bg-sfondo-26-1500-3d0e5f15e1.webp 1500w" sizes="(max-width: 760px) 400px, 900px" width="1500" height="1200" alt="Due giocatori dei Brewers, maglie 18 e 19, si danno il cinque a metà campo" fetchpriority="high">
+    </section>
+    <section class="prossima" id="prossima" aria-labelledby="prossima-titolo"><h2 id="prossima-titolo">Prossima partita</h2></section>
+  </div>
+
+  <section class="stagione" aria-labelledby="stagione-titolo">
+    <div class="fascia"><div class="campo">
+      <div class="testata-sezione">
+        <h2 class="titolo" id="stagione-titolo">Stagione 2026/27</h2>
+        <a class="rimando" href="./calendario.html">Calendario completo</a>
       </div>
-      <div class="leaders-dots" id="leadersDots" aria-label="Paginazione statistiche"></div>
+      <p class="legenda" id="orlo-legenda"><span class="l-b">Punti Brewers a fine quarto</span><span class="l-o">Punti avversari</span><span class="l-v">Vittoria</span><span class="l-f">Da giocare</span></p>
+    </div></div>
+    <div class="gare" id="orlo" tabindex="0" role="group" aria-label="La stagione partita per partita, scorre in orizzontale"></div>
+  </section>
+
+  <section class="sezione trasferta rassegna" aria-labelledby="rassegna-titolo">
+    <div class="campo">
+      <div class="rassegna-testa">
+        <h2 class="titolo" id="rassegna-titolo">Ultimi articoli</h2>
+        <p class="sommario">Tutta la rassegna stampa dei nostri bevitori... o giocatori!</p>
+      </div>
+      <div class="news-cards" id="news-cards"><div class="carica" data-testo="Sto caricando gli articoli"></div><div class="carica"></div><div class="carica"></div><div class="carica"></div></div>
+      <a class="rimando" href="./article_list.html?page=1">Tutti gli articoli</a>
     </div>
   </section>
 
-  <!-- ===== Sezione Eventi (dinamica) ===== -->
-  <div class="events-section">
-    <div class="event-block">
-      <div class="event-title">Ultime Partite</div>
-      <div id="past-dynamic"></div>
+  <section class="nera capolista" aria-labelledby="leader-titolo">
+    <div class="capolista-testa">
+      <h2 class="titolo" id="leader-titolo">Leader della stagione</h2>
+      <p class="sommario" id="leader-nota">Medie a partita, con almeno tre presenze.</p>
     </div>
+    <div class="leader" id="banco"><div class="carica" data-testo="Sto caricando i dati"></div></div>
+    <a class="rimando" href="./stats.html">Tutte le statistiche</a>
+  </section>
 
-    <div class="event-block">
-      <div class="event-title">Prossimi Eventi</div>
-      <div id="future-dynamic"></div>
-    </div>
-  </div>
-
-  <!-- ===== News ===== -->
-  <div class="news-section">
-    <div class="news-title">Ultime News</div>
-    <div class="news-cards" id="news-cards"></div>
-  </div>
-
-  <!-- ===== Features ===== -->
-  <section class="features-section">
-    <div class="news-title">Vuoi Saperne di Più?</div>
-    <div class="features-wrap">
-      <div class="features-grid" id="featuresGrid">
-        <article class="feature-card card--team reveal">
-          <div class="feature-content">
-            <h3 class="feature-title">La Squadra</h3>
-            <p class="feature-desc">Vuoi conoscere i nostri Brewers? Sei nel posto giusto!</p>
-            <div class="feature-actions"><button class="btn-brewers" onclick="location.href='./roster.html'">Scopri</button></div>
-          </div>
-        </article>
-        <article class="feature-card card--articles reveal">
-          <div class="feature-content">
-            <h3 class="feature-title">Articoli</h3>
-            <p class="feature-desc">Tutta la rassegna stampa dei nostri bevitori... o giocatori!</p>
-            <div class="feature-actions"><button class="btn-brewers" onclick="location.href='./article_list.html?page=1'">Vai</button></div>
-          </div>
-        </article>
-        <article class="feature-card card--calendar reveal">
-          <div class="feature-content">
-            <h3 class="feature-title">Calendario Eventi</h3>
-            <p class="feature-desc">Rimani aggiornato su partite, eventi e grigliate dei nostri eroi.</p>
-            <div class="feature-actions"><button class="btn-brewers" onclick="location.href='./calendario.html'">Scopri</button>
-            </div>
-          </div>
-        </article>
-        <article class="feature-card card--partners reveal">
-          <div class="feature-content">
-            <h3 class="feature-title">Partner</h3>
-            <p class="feature-desc">Vuoi conoscere i nostri sponsor, partner e amici? O ancora meglio.. vuoi collaborare con noi?</p>
-            <div class="feature-actions"><button class="btn-brewers" onclick="location.href='./contatti.html'">Contattaci</button></div>
-          </div>
-        </article>
+  <section class="sezione nera video" id="video" aria-labelledby="video-titolo" hidden>
+    <div class="campo">
+      <div class="testata-sezione">
+        <h2 class="titolo" id="video-titolo">Brewers Game Recap</h2>
+        <p class="sommario">Il racconto breve della partita, in verticale.</p>
+        <a class="rimando" href="https://www.youtube.com/@sverza-x-brewers" target="_blank" rel="noopener noreferrer">Il canale YouTube</a>
       </div>
-      <div class="features-dots" id="featuresDots" aria-label="Paginazione carosello"></div>
+      <div class="bobine" id="bobine"></div>
     </div>
   </section>
 
-  <div id="footer-container"></div>
-</div>
+  <section class="nera schieramento" aria-labelledby="squadra-titolo">
+    <div class="fila" tabindex="0" role="group" aria-label="Giocatori della stagione, scorre in orizzontale">
+      <div class="fila-testa">
+        <h2 class="titolo" id="squadra-titolo">La squadra</h2>
+        <p id="fila-conta"></p>
+        <a class="rimando" href="./roster.html">Il roster completo</a>
+      </div>
+      <div class="fila-giocatori" id="fila"></div>
+    </div>
+  </section>
+
+  <section class="memoria" aria-labelledby="memoria-titolo">
+    <img src="./kit/media/foto/dsc08298-1800-39e29c967b.webp" srcset="./kit/media/foto/dsc08298-800-07af8b600b.webp 800w, ./kit/media/foto/dsc08298-1800-39e29c967b.webp 1800w" sizes="(max-width: 1000px) 100vw, 58vw" width="1800" height="1440" loading="lazy" alt="I Brewers sollevano il trofeo al centro del campo">
+    <div class="memoria-testo">
+      <h2 class="titolo" id="memoria-titolo">Cronistoria del club</h2>
+      <p class="sommario">Dai primi passi ai traguardi più recenti: le tappe che hanno costruito la nostra storia.</p>
+      <a class="bottone" href="./storia.html">La nostra storia</a>
+    </div>
+  </section>
+
+  <section class="trasferta gessato amici" aria-labelledby="amici-titolo" data-sponsor-placement="home">
+    <div class="campo">
+      <div class="amici-testa">
+        <h2 class="titolo" id="amici-titolo">Partner</h2>
+        <p>Vuoi conoscere i nostri sponsor, partner e amici? O ancora meglio.. vuoi collaborare con noi?</p>
+        <a class="rimando" href="./contattaci.html">Contattaci</a>
+      </div>
+      <div class="insegne" id="insegne"></div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-container"></div>
 
 <script>
-// Footer
-fetch('widget/brewers_footer.html')
-  .then(r => { if(!r.ok) throw new Error('Errore nel caricamento del footer'); return r.text(); })
-  .then(html => { document.getElementById('footer-container').innerHTML = html; })
-  .catch(err => console.error('Errore:', err));
-
-// Header
-fetch('widget/brewers_header.html')
-  .then(r => { if(!r.ok) throw new Error('Errore nel caricamento dell header'); return r.text(); })
-  .then(html => {
-    document.getElementById('header-container').innerHTML = html;
-    const script = document.createElement("script");
-    script.src = "ServerCode/brewers_header.js?v=phase1";
-    document.body.appendChild(script);
-    const icon = document.getElementById("menu-icon");
-    const iconFixed = document.getElementById("menu-icon-fixed");
-    const menu = document.getElementById("brewers-menu");
-    const overlay = document.getElementById("menu-overlay");
-    function toggleMenu() {
-      const isOpening = !menu.classList.contains("open");
-      menu.classList.toggle("open"); overlay.classList.toggle("active");
-      icon.classList.add("bounce"); iconFixed.classList.add("bounce");
-      setTimeout(()=>{ icon.classList.remove("bounce"); iconFixed.classList.remove("bounce"); },500);
-      if (isOpening) setTimeout(()=>{ iconFixed.style.display = "block"; },300); else iconFixed.style.display = "none";
-    }
-    if(icon) icon.addEventListener("click", toggleMenu);
-    if(iconFixed) iconFixed.addEventListener("click", toggleMenu);
-    if(overlay) overlay.addEventListener("click", ()=>{ if(menu) menu.classList.remove("open"); overlay.classList.remove("active"); if(iconFixed) iconFixed.style.display = "none"; });
-  })
-  .catch(err => console.error('Errore:', err));
-
-/* ====== CONFIG ====== */
-const JSON_PATH = BrewersData.calendarUrl;
-const TEAM_NAME = 'BREWERS';
-const MAX_PAST_SMALL = 2;
-const MAX_FUT_SMALL = 2;
-
-const MONTHS_IT = {'gennaio':1,'febbraio':2,'marzo':3,'aprile':4,'maggio':5,'giugno':6,'luglio':7,'agosto':8,'settembre':9,'ottobre':10,'novembre':11,'dicembre':12};
-const MONTHS_IT_ABBR = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
-const WEEKDAYS_IT_ABBR = ['dom','lun','mar','mer','gio','ven','sab'];
-
-function pad2(n){ n=parseInt(n,10); return (n<10?'0':'')+n; }
-
-/* Robust time/date parsing + involvesBrewers (replaced) */
-function fixTimeString(raw){
-  if(!raw) return '00:00:00';
-  let s = String(raw).trim();
-  s = s.replace(/[.,]/g,':');
-  s = s.replace(/[^0-9:]/g,'');
-  if(/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)){
-    const p = s.split(':');
-    if(p.length===2) return `${pad2(p[0])}:${pad2(p[1])}:00`;
-    return `${pad2(p[0])}:${pad2(p[1])}:${pad2(p[2])}`;
-  }
-  const only = s.replace(/:/g,'');
-  if(/^\d{4}$/.test(only)) return `${only.slice(0,2)}:${only.slice(2)}:00`;
-  if(/^\d{6}$/.test(only)) return `${only.slice(0,2)}:${only.slice(2,4)}:${only.slice(4,6)}`;
-  return '00:00:00';
-}
-
-function parseItalianDate(dateStr, timeStr){
-  if(!dateStr) return new Date(NaN);
-  const raw = String(dateStr).trim();
-
-  if(/[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(raw)){
-    const isoCandidate = raw.includes('T') ? raw : raw + 'T00:00:00';
-    const dIso = new Date(isoCandidate);
-    if(!isNaN(dIso.getTime())){
-      const t = fixTimeString(timeStr || '');
-      const [hh,mm,ss] = t.split(':').map(x=>parseInt(x||'0',10));
-      dIso.setHours(hh||0, mm||0, ss||0);
-      return dIso;
-    }
-  }
-
-  const dm = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-  if(dm){
-    const day = parseInt(dm[1],10);
-    let mon = parseInt(dm[2],10);
-    let year = parseInt(dm[3],10);
-    if(year < 100) year += 2000;
-    const d = new Date(year, mon-1, day);
-    const t = fixTimeString(timeStr || '');
-    const [hh,mm,ss] = t.split(':').map(x=>parseInt(x||'0',10));
-    d.setHours(hh||0, mm||0, ss||0);
-    return d;
-  }
-
-  const s = raw.toLowerCase().replace(/[,]/g,' ').replace(/\s+/g,' ').trim();
-  const parts = s.split(' ');
-  let day=null, month=null, year=null;
-  for(let i=0;i<parts.length;i++){
-    const p = parts[i];
-    if(MONTHS_IT[p] !== undefined){
-      month = MONTHS_IT[p];
-      const prev = parts[i-1];
-      const next = parts[i+1];
-      if(prev && /^\d{1,2}$/.test(prev)) day = parseInt(prev,10);
-      if(next && /^\d{4}$/.test(next)) year = parseInt(next,10);
-      break;
-    }
-  }
-  if(day!==null && month!==null){
-    if(!year){
-      const ymatch = s.match(/(\d{4})/);
-      year = ymatch ? parseInt(ymatch[1],10) : (new Date()).getFullYear();
-    }
-    const d = new Date(year, month-1, day);
-    const t = fixTimeString(timeStr || '');
-    const [hh,mm,ss] = t.split(':').map(x=>parseInt(x||'0',10));
-    d.setHours(hh||0, mm||0, ss||0);
-    return d;
-  }
-
-  const parsed = new Date(raw);
-  if(!isNaN(parsed.getTime())){
-    const t = fixTimeString(timeStr || '');
-    const [hh,mm,ss] = t.split(':').map(x=>parseInt(x||'0',10));
-    parsed.setHours(hh||0, mm||0, ss||0);
-    return parsed;
-  }
-
-  return new Date(NaN);
-}
-
-function involvesBrewers(row){
-  const get = v => String(v||'').toUpperCase().replace(/\s+/g,' ');
-  const h = get(row['Squadra Casa'] || row['Home'] || row['casa']);
-  const a = get(row['Squadra Trasferta'] || row['Away'] || row['trasferta']);
-  if(h.includes('BREWERS') || a.includes('BREWERS')) return true;
-  if(typeof TEAM_NAME === 'string'){
-    const t = TEAM_NAME.toUpperCase().replace(/\s+/g,' ');
-    if(h.includes(t) || a.includes(t)) return true;
-  }
-  return false;
-}
-
-/* ====== rest of helpers & logic ====== */
-function formatShort(d){const wd=WEEKDAYS_IT_ABBR[d.getDay()];const dd=pad2(d.getDate());const mon=MONTHS_IT_ABBR[d.getMonth()];const hh=pad2(d.getHours());const mm=pad2(d.getMinutes());return `${wd}, ${dd} ${mon} · ${hh}:${mm}`;}
-function brewersAtHome(row){const h=String(row['Squadra Casa']||'').toUpperCase();return h.includes(TEAM_NAME)}
-function opponent(row){return brewersAtHome(row)?row['Squadra Trasferta']:row['Squadra Casa']}
-function toDate(row){return parseItalianDate(row['Data'],row['Ora'])}
-function parseScore(v){if(v==null)return null;const n=parseInt(String(v).replace(/[^0-9-]/g,''),10);return isNaN(n)?null:n}
-function resultInfo(row){
-  const hc=parseScore(row['Punteggio Casa']); const ta=parseScore(row['Punteggio Trasferta']);
-  if(hc==null||ta==null) return null;
-  const bHome=brewersAtHome(row); const bPts=bHome?hc:ta; const oPts=bHome?ta:hc;
-  const letter=(bPts>oPts)?'W':(bPts<oPts?'L':'N');
-  return {letter,score:`${hc}–${ta}`};
-}
-function slugifyTeam(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'').trim()}
-function matchSlug(row){const d=toDate(row);const yyyy=d.getFullYear();const mm=pad2(d.getMonth()+1);const dd=pad2(d.getDate());const home=slugifyTeam(row['Squadra Casa']);const away=slugifyTeam(row['Squadra Trasferta']);return `${yyyy}${mm}${dd}_${home}_${away}`}
-
-/* === Icona "articolo" === */
-function svgArticleIcon(){
-  return `
-  <svg viewBox="0 0 24 24" role="img" aria-label="Apri dettaglio" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-    <path d="M14 2v6h6"/>
-    <path d="M9 13h6"/>
-    <path d="M9 17h6"/>
-    <path d="M9 9h2"/>
-  </svg>`;
-}
-
-/* ===== Statistiche: indice file in /partite per data ===== */
-/* ======== Cache leggera in sessionStorage (scadenza breve) ======== */
-const CACHE_TTL_MS = 7 * 60 * 1000; // 7 minuti
-function cacheGet(key){
+/* Ultime news. Le due righe `image/photoAlt` e `src/alt` sono un contratto con
+   l'utility editoriale di pubblicazione: non riscriverle. */
+(async function ultimeNews(){
+  const wrap = document.getElementById('news-cards');
   try{
-    const raw = sessionStorage.getItem(key);
-    if(!raw) return null;
-    const parsed = JSON.parse(raw);
-    if(Date.now() - parsed.ts > CACHE_TTL_MS){ sessionStorage.removeItem(key); return null; }
-    return parsed.data;
-  }catch(e){ return null; }
-}
-function cacheSet(key, data){
-  try{ sessionStorage.setItem(key, JSON.stringify({ts:Date.now(), data})); }catch(e){ /* storage non disponibile */ }
-}
-
-/* ---- Stagione: etichettatura e ordinamento (stesso schema di stats.html) ---- */
-function seasonFromDate(dateLike){
-  const d = (dateLike instanceof Date) ? dateLike : new Date(dateLike);
-  if(isNaN(d.getTime())) return null;
-  const y = d.getFullYear();
-  const m = d.getMonth() + 1;
-  const startYear = (m >= 7) ? y : y - 1;
-  return `${startYear}/${String(startYear + 1).slice(-2)}`;
-}
-function seasonFromFolderName(folderName){
-  const m = String(folderName||'').match(/(\d{4})[_-](\d{2,4})/);
-  if(m){
-    const startYear = m[1];
-    let endPart = m[2];
-    if(endPart.length === 4) endPart = endPart.slice(-2);
-    return `${startYear}/${endPart}`;
-  }
-  return folderName;
-}
-function dateFromFilename(fileName){
-  const m = String(fileName||'').match(/^(\d{4})(\d{2})(\d{2})/);
-  if(!m) return null;
-  return new Date(parseInt(m[1],10), parseInt(m[2],10)-1, parseInt(m[3],10));
-}
-function seasonFromFilename(fileName){
-  const d = dateFromFilename(fileName);
-  return d ? seasonFromDate(d) : null;
-}
-function compareSeasonsDesc(a, b){
-  const ya = parseInt(String(a).slice(0,4), 10) || 0;
-  const yb = parseInt(String(b).slice(0,4), 10) || 0;
-  return yb - ya;
-}
-
-// Elenco delle partite: letto da un manifest statico (partite/manifest.json)
-// generato automaticamente da una GitHub Action ad ogni push su /partite,
-// invece di scansionare le cartelle dal vivo con l'API Contents di GitHub
-// (limitata a 60 richieste/ora per IP non autenticato e causa dei
-// "Rate limit exceeded" con più pagine del sito che la usavano insieme).
-const PARTITE_MANIFEST_URL = 'partite/manifest.json';
-
-let _partiteFilesPromise = null;
-async function getPartiteFiles(){
-  const cached = cacheGet('partiteFiles_v2');
-  if(cached) return cached;
-  if(!_partiteFilesPromise){
-    _partiteFilesPromise = fetch(PARTITE_MANIFEST_URL)
-      .then(res => res.json())
-      .then(files => { cacheSet('partiteFiles_v2', files); return files; })
-      .catch(e => { _partiteFilesPromise = null; throw e; });
-  }
-  return _partiteFilesPromise;
-}
-
-// Tutti i file di /partite (ogni stagione), filtrati sulla sola stagione più
-// recente disponibile: è quella usata dai Table Leaders in home.
-async function getLatestSeasonFiles(){
-  const files = await getPartiteFiles();
-  const seasons = Array.from(new Set(files.map(f=>f.season).filter(Boolean)));
-  if(!seasons.length) return { season:null, files };
-  seasons.sort(compareSeasonsDesc);
-  const latestSeason = seasons[0];
-  return { season:latestSeason, files: files.filter(f=>f.season===latestSeason) };
-}
-
-const StatsIndex = {
-            ready:false,
-            map:new Map(),
-            async build(){
-                    if(this.ready) return;
-                    try{
-                              const files = await getPartiteFiles();
-                              files.forEach(f=>{
-                                          const m = f.name.match(/^(\d{8})_/);
-                                          if(m){ const key = m[1]; if(!this.map.has(key)) this.map.set(key, f.name.replace(/\.json$/i,'')); }
-                              });
-                              this.ready = true;
-                    }catch(e){ console.warn('Impossibile costruire indice statistiche', e); }
-              
-      },
-  slugForDate(yyyymmdd){
-    return this.map.get(String(yyyymmdd)) || null;
-  }
-};
-
-/* ======== LEADERS: fetch dinamico dai file in /partite (solo ultima stagione) ======== */
-const PLAYER_IMG_FROM_ID = id => `images/icons/new_${id}_focus.jpg`;
-      const PLAYER_IMG_FROM_ID_ALT = id => `images/icons/new_${id}_focus.jpeg`;
-const FALLBACK_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">
-     <defs><linearGradient id="g" x1="0" y="0" x2="0" y2="1">
-       <stop offset="0%" stop-color="#0b0c10"/><stop offset="100%" stop-color="#121a22"/></linearGradient></defs>
-     <rect width="100%" height="100%" fill="url(#g)"/>
-     <circle cx="64" cy="48" r="22" fill="#1f2937"/><rect x="28" y="78" width="72" height="36" rx="18" fill="#1f2937"/>
-   </svg>`);
-
-function num(v){
-  if(v===null||v===undefined) return 0;
-  if(typeof v==='number') return isFinite(v)?v:0;
-  if(typeof v==='string'){
-    if(v.trim()==='-'||v.trim()==='') return 0;
-    const n=parseFloat(v.replace(',','.'));
-    return isNaN(n)?0:n;
-  }
-  return 0;
-}
-function isPlayerRow(row){
-  const id=String(row['Player ID']||'').toLowerCase();
-  if(!id || id.includes('brewers')) return false;
-  const m = num(row.min);
-  return m>0;
-}
-async function fetchLeadersData(){
-  if(BrewersSportsSite.enabled)return BrewersSportsPages.homeLeaders();
-  const cachedLeaders = cacheGet('leadersData_v2');
-  if(cachedLeaders) return cachedLeaders;
-
-  const { season, files } = await getLatestSeasonFiles();
-
-  const acc = new Map();
-  await Promise.all(files.map(async (file) => {
-    try{
-      const r = await fetch(BrewersData.url(file.download_url), {cache:'no-store'});
-      const arr = await r.json();
-      (arr||[]).filter(isPlayerRow).forEach(row=>{
-        const id = String(row['Player ID']).trim();
-        const number = num(row['Number']);
-        if(!acc.has(id)){
-          acc.set(id,{
-            id,
-            games:0,
-            sums:{pts:0,reb:0,asst:0,stl:0,blk:0,min:0},
-            numbers:new Map(),
-            name: id.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())
-          });
-        }
-        const obj = acc.get(id);
-        obj.games += 1;
-        obj.sums.pts += num(row.pts);
-        obj.sums.reb += num(row.oreb) + num(row.dreb);
-        obj.sums.asst += num(row.asst);
-        obj.sums.stl += num(row.stl);
-        obj.sums.blk += num(row.blk);
-        obj.sums.min += num(row.min);
-        if(number>0){ obj.numbers.set(number, (obj.numbers.get(number)||0)+1); }
-      });
-    }catch(e){ console.warn('Errore parsing file partite:', file?.name, e); }
-  }));
-
-  const players = Array.from(acc.values()).map(p=>{
-    const favNum = Array.from(p.numbers.entries()).sort((a,b)=>b[1]-a[1])[0]?.[0] || '';
-    const avg = {
-      PPG: p.games? (p.sums.pts/p.games):0,
-      RPG: p.games? (p.sums.reb/p.games):0,
-      APG: p.games? (p.sums.asst/p.games):0,
-      SPG: p.games? (p.sums.stl/p.games):0,
-      BPG: p.games? (p.sums.blk/p.games):0,
-      MPG: p.games? (p.sums.min/p.games):0,
-    };
-          return { id:p.id, name:p.name, num:favNum, img: PLAYER_IMG_FROM_ID(p.id), imgAlt: PLAYER_IMG_FROM_ID_ALT(p.id), avg };
-  });
-
-  function topBy(metric){
-    return [...players]
-      .filter(pl => pl.avg[metric] > 0)
-      .sort((a,b)=>b.avg[metric]-a.avg[metric])
-      .slice(0,3)
-            .map(pl=>({ id:pl.id, img:pl.img, imgAlt:pl.imgAlt, num:pl.num, name:pl.name, avg:pl.avg[metric] }));
-  }
-
-  const result = {
-    season,
-    categories: [
-      { key:'PTS', label:'Punti', unit:'PPG', players: topBy('PPG') },
-      { key:'REB', label:'Rimbalzi', unit:'RPG', players: topBy('RPG') },
-      { key:'AST', label:'Assist', unit:'APG', players: topBy('APG') },
-      { key:'STL', label:'Rubate', unit:'SPG', players: topBy('SPG') },
-      { key:'BLK', label:'Stoppate', unit:'BPG', players: topBy('BPG') },
-      { key:'MIN', label:'Minuti', unit:'MPG', players: topBy('MPG') },
-    ]
-  };
-
-  cacheSet('leadersData_v2', result);
-  return result;
-}
-
-/* ======== RENDER LEADERS ======== */
-/* Updated createPlayerTile: uses FALLBACK_AVATAR as background and hides <img> on error */
-function createPlayerTile(p, unit, rank){
-  if(BrewersSportsSite.enabled)return BrewersSportsPages.homeTile(p,unit,rank);
-  const url = `./roster_details.html?giocatore=${encodeURIComponent(p.id)}`;
-  // useremo FALLBACK_AVATAR come background del contenitore: se l'immagine reale fallisce, rimane il placeholder
-  const bg = FALLBACK_AVATAR.replace(/'/g,"\\'");
-  const rankClass = rank===0?'rank-1':rank===1?'rank-2':rank===2?'rank-3':'';
-  const medal = (rank===0||rank===1||rank===2) ? `<span class="rank-medal">${rank+1}</span>` : '';
-  return `
-    <a class="player-tile ${rankClass}" href="${url}" aria-label="Apri profilo di ${BrewersSafe.escape(p.name)}">
-      ${medal}
-      <div class="player-avatar" style="background-image:url('${bg}');">
-                <img src="${BrewersSafe.imageAttr(p.img || '')}" data-alt="${BrewersSafe.imageAttr(p.imgAlt || '')}" alt="Foto ${BrewersSafe.escape(p.name)}" onerror="if(this.dataset.alt && this.src!==this.dataset.alt){this.src=this.dataset.alt;} else {this.style.display='none';}" />
-      </div>
-      <div class="player-info">
-        <div class="player-name"><span class="player-num-badge">#${BrewersSafe.escape(p.num||'–')}</span>${BrewersSafe.escape(p.name)}</div>
-        <div class="player-avg"><span class="val">${Number(p.avg).toFixed(1)}</span><span class="unit"> ${unit}</span></div>
-      </div>
-    </a>
-  `;
-}
-
-function renderLeadersFromData(LEADERS_ARRAY){
-  const track = document.getElementById('leadersTrack');
-  const dotsWrap = document.getElementById('leadersDots');
-  const viewport = document.getElementById('leadersViewport');
-
-  track.innerHTML = '';
-  dotsWrap.innerHTML = '';
-
-  LEADERS_ARRAY.forEach((cat, idx) => {
-    const playersHtml = (cat.players||[]).slice(0,3).map((p, idx) => createPlayerTile(p, cat.unit, idx)).join('')
-      || `<div style="color:#c5c6c7;padding:14px">${BrewersSportsSite.enabled?"Nessun dato idoneo disponibile (almeno 3 presenze).":"In attesa della nuova stagione..."}</div>`;
-    const card = document.createElement('article');
-    card.className = 'leaders-card';
-    card.setAttribute('role','group');
-    card.setAttribute('aria-label', cat.label);
-    card.innerHTML = `
-      <div class="leaders-card-header">
-        <div class="leaders-stat-label">${cat.label}</div>
-        <div class="leaders-unit">${cat.unit}</div>
-      </div>
-      <div class="leaders-list">${playersHtml}</div>`;
-    track.appendChild(card);
-
-    const dot = document.createElement('button');
-    dot.className = 'leaders-dot' + (idx===0 ? ' active' : '');
-    dot.setAttribute('aria-label', `Vai a ${cat.label}`);
-    dot.addEventListener('click', () => centerOn(idx));
-    dotsWrap.appendChild(dot);
-  });
-
-  const prevBtn = document.getElementById('leadersPrev');
-  const nextBtn = document.getElementById('leadersNext');
-
-  function setActive(i){
-    const dots = dotsWrap.querySelectorAll('.leaders-dot');
-    dots.forEach((d,idx)=>d.classList.toggle('active', idx===i));
-  }
-  function computeActive(){
-    const center = track.scrollLeft + viewport.clientWidth/2;
-    let best = 0, bestDist = Infinity;
-    Array.from(track.children).forEach((el,i)=>{
-      const c = el.offsetLeft + el.offsetWidth/2;
-      const dist = Math.abs(c - center);
-      if(dist < bestDist){ bestDist = dist; best = i; }
-    });
-    setActive(best);
-    return best;
-  }
-  function centerOn(i){
-    const cards = Array.from(track.children);
-    if(!cards.length) return;
-    i = Math.max(0, Math.min(i, cards.length-1));
-    const el = cards[i];
-    const left = el.offsetLeft - (viewport.clientWidth - el.clientWidth)/2;
-    track.scrollTo({left, behavior:'smooth'});
-    setActive(i);
-  }
-  let rafId=null, endTimer=null;
-  function onScroll(){
-    if(rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(computeActive);
-    clearTimeout(endTimer);
-    endTimer = setTimeout(()=>{const i=computeActive();centerOn(i)}, 120);
-  }
-  track.addEventListener('scroll', onScroll, {passive:true});
-  if(prevBtn) prevBtn.onclick = ()=> centerOn(computeActive()-1);
-  if(nextBtn) nextBtn.onclick = ()=> centerOn(computeActive()+1);
-  track.setAttribute('tabindex','0');
-  track.addEventListener('keydown',(e)=>{
-    if(e.key==='ArrowLeft'){ e.preventDefault(); if(prevBtn) prevBtn.click(); }
-    if(e.key==='ArrowRight'){ e.preventDefault(); if(nextBtn) nextBtn.click(); }
-  });
-}
-
-/* ======= Helpers ======= */
-function yyyymmddFromDate(d){
-  const y = d.getFullYear();
-  const m = pad2(d.getMonth()+1);
-  const day = pad2(d.getDate());
-  return `${y}${m}${day}`;
-}
-
-/* ======= PARTITE/EVENTI ======= */
-/* STATS ICON: in fase di render metto solo uno "slot" vuoto; lo riempio dopo se esiste match */
-function renderBigCard(row, opts={future:false}){
-  if(BrewersSportsSite.enabled)return BrewersSportsPages.homeCard(row,opts,false);
-  const d=toDate(row);
-  const vsLabel=brewersAtHome(row)?`vs ${opponent(row)}`:`@ ${opponent(row)}`;
-  const score=resultInfo(row);
-
-  const res=(!opts.future && score)
-    ? `<span class="event-result"><span class="result-letter ${score.letter==='W'?'win':'loss'}">${score.letter}</span><span class="result-score">${score.score}</span></span>`
-    : `<span class="event-result"></span>`;
-
-  const statsSlot = (!opts.future)
-    ? `<span class="stats-slot" data-date="${yyyymmddFromDate(d)}"></span>`
-    : ``;
-
-  const imgFallback=opts.future ? '../articoli_per_news/images/20250215_@FortitudoCeriano.jpg' : '../articoli_per_news/images/20241113_@Peacox_articolo.jpg';
-  return `
-  <div class="big-card">
-    <img src="${imgFallback}" alt="Evento" />
-    <div class="big-card-info">
-      <div class="event-date">${formatShort(d)}</div>
-      <div class="event-name-with-score"><span class="event-name">${BrewersSafe.escape(vsLabel)}</span></div>
-      <div class="event-location">${BrewersSafe.escape(row['Luogo'] || '')}${BrewersSafe.escape(row['Indirizzo'] ? ' · ' + row['Indirizzo'] : '')}</div>
-      <div class="event-result-wrapper">${res}${statsSlot}</div>
-    </div>
-  </div>`;
-}
-function renderSmallCard(row, opts={future:false}){
-  if(BrewersSportsSite.enabled)return BrewersSportsPages.homeCard(row,opts,true);
-  const d=toDate(row);
-  const vsLabel=brewersAtHome(row)?`vs ${opponent(row)}`:`@ ${opponent(row)}`;
-  const score=resultInfo(row);
-
-  const res=(!opts.future && score)
-    ? `<span class="event-result"><span class="result-letter ${score.letter==='W'?'win':'loss'}">${score.letter}</span><span class="result-score">${score.score}</span></span>`
-    : ``;
-
-  const statsSlot = (!opts.future)
-    ? `<span class="stats-slot" data-date="${yyyymmddFromDate(d)}"></span>`
-    : ``;
-
-  return `
-  <div class="small-card">
-    <div class="small-card-info">
-      <div class="event-date">${formatShort(d)}</div>
-      <div class="event-name">${BrewersSafe.escape(vsLabel)}</div>
-      <div class="event-location">${BrewersSafe.escape(row['Luogo'] || '')}</div>
-    </div>
-    <div class="score-right">
-      ${res}
-      ${statsSlot}
-    </div>
-  </div>`;
-}
-
-async function loadCalendar(){
-  if(BrewersSportsSite.enabled)return BrewersSportsPages.homeCalendar();
-  const pastWrap=document.getElementById('past-dynamic');
-  const futWrap=document.getElementById('future-dynamic');
-  const loading=`<div class="small-card"><div class="small-card-info"><div class="event-name">Caricamento…</div></div><div class="score-right"></div></div>`;
-  pastWrap.innerHTML=loading; futWrap.innerHTML=loading;
-  try{
-    const res=await fetch(JSON_PATH,{cache:'no-store'}); if(!res.ok) throw new Error('Impossibile caricare il calendario');
-    const data=await res.json();
-    if(!Array.isArray(data)) throw new Error('Formato calendario non valido');
-    const matches=data.filter(m=>m && involvesBrewers(m) && !isNaN(toDate(m).getTime())).sort((a,b)=>toDate(a)-toDate(b));
-    const now=new Date();
-    const past=matches.filter(m=>resultInfo(m) || toDate(m)<now);
-    const future=matches.filter(m=>!resultInfo(m) && toDate(m)>=now);
-
-    const pastHtml=[];
-    if(past.length){
-      pastHtml.push( renderBigCard(past[past.length-1], {future:false}) );
-      for (let i = 1; i <= MAX_PAST_SMALL && (past.length - 1 - i) >= 0; i++) {
-  pastHtml.push( renderSmallCard(past[past.length - 1 - i], { future: false }) );
-}
-
-    }else{
-      pastHtml.push(`<div class="small-card"><div class="small-card-info"><div class="event-name">Nessuna partita passata.</div></div><div class="score-right"></div></div>`);
-    }
-    pastWrap.innerHTML=pastHtml.join('');
-
-    const futHtml=[];
-    if(future.length){
-      futHtml.push( renderBigCard(future[0], {future:true}) );
-      for(let i=1;i<=MAX_FUT_SMALL && i<future.length;i++){
-        futHtml.push( renderSmallCard(future[i], {future:true}) );
-      }
-    }else{
-      futHtml.push(`<div class="small-card"><div class="small-card-info"><div class="event-name">Nessun evento in programma.</div></div><div class="score-right"></div></div>`);
-    }
-    futWrap.innerHTML=futHtml.join('');
-
-    // Costruisci marquee
-    buildMarquee(past[past.length-1]||null, future[0]||null);
-
-    // STATS ICON: sostituisci ogni "stats-slot" solo se esiste un file con quella data
-    await StatsIndex.build();
-    document.querySelectorAll('.stats-slot[data-date]').forEach(slot=>{
-      const key = slot.getAttribute('data-date');
-      const slug = StatsIndex.slugForDate(key);
-      if(slug){
-        const a = document.createElement('a');
-        a.className = 'btn-brewers btn-icon';
-        a.href = `./risultati_partite.html?partita=${encodeURIComponent(slug)}`;
-        a.setAttribute('aria-label','Statistiche partita');
-        a.setAttribute('title',`Statistiche partita: ${slug}`);
-        a.innerHTML = svgArticleIcon();
-        slot.replaceWith(a);
-      }else{
-        slot.remove();
-      }
-    });
-
-  }catch(err){
-    console.error(err);
-    pastWrap.innerHTML=`<div class="small-card"><div class="small-card-info"><div class="event-name">Calendario temporaneamente non disponibile.</div></div><div class="score-right"></div></div>`;
-    futWrap.innerHTML=`<div class="small-card"><div class="small-card-info"><div class="event-name">Calendario temporaneamente non disponibile.</div></div><div class="score-right"></div></div>`;
-  }
-}
-
-/* Marquee dinamico */
-function buildMarquee(lastMatch,nextMatch){
-  const m=document.getElementById('marquee-content');
-  m.innerHTML='';
-  m.classList.remove('js-seamless');
-  m.style.animationDuration='';
-  const rows=['🏀 Welcome to the Brewers Family!'];
-  if(lastMatch){
-    const ri=resultInfo(lastMatch);
-    const v=`${lastMatch['Squadra Casa']} ${ri?ri.score:''} ${lastMatch['Squadra Trasferta']}`;
-    rows.push(`🔥 Last Match: ${v}`);
-  }
-  if(nextMatch){
-    const d=BrewersSportsSite.enabled?BrewersSportsPages.gameWhen(nextMatch._bh):formatShort(toDate(nextMatch));
-    const vsLabel=BrewersSportsSite.enabled?BrewersSportsPages.gameLabel(nextMatch._bh):brewersAtHome(nextMatch)?`vs ${opponent(nextMatch)}`:`@ ${opponent(nextMatch)}`;
-    rows.push(`⚡ Next Match ${vsLabel} - ${d}`);
-  }
-  const appendRows=()=>{ rows.forEach(t=>{const s=document.createElement('span');s.textContent=t;s.style.margin='0 2rem';m.appendChild(s);}); };
-
-  const isMobile = window.matchMedia('(max-width: 900px)').matches;
-  if(isMobile){
-    m.classList.add('js-seamless');
-    appendRows();
-    const half = m.scrollWidth || 1;
-    appendRows();
-    const SPEED_PX_S = 90;
-    const duration = Math.max(half / SPEED_PX_S, 6);
-    m.style.animationDuration = duration + 's';
-  }else{
-    appendRows();
-  }
-}
-
-/* ==== News ==== */
-// Elenco articoli letto da un manifest statico (articoli_per_news/manifest.json)
-// generato automaticamente ad ogni push su /articoli_per_news, invece di
-// interrogare dal vivo l'API Contents di GitHub (limite di 60 richieste/ora
-// per IP non autenticato, causa dei "Rate limit exceeded").
-const articoliManifestUrl='articoli_per_news/manifest.json';
-function dateInfoFromFilename(fname){const m=(fname||'').match(/^(\d{4})_?(\d{2})_?(\d{2})/);if(!m) return null;const raw=m[1]+m[2]+m[3];const y=raw.slice(0,4),mo=raw.slice(4,6),d=raw.slice(6,8);const iso=`${y}-${mo}-${d}`;const ts=new Date(`${iso}T00:00:00`).getTime();return{iso,ts}}
-async function fetchLatestNews(){
-  const wrap=document.getElementById('news-cards');
-  try{
-    const res=await fetch(articoliManifestUrl);
-    const data=await res.json();
-    const jsonFiles=(Array.isArray(data)?data:[]).filter(f=>f && typeof f.name==='string' && f.name.endsWith('.json'));
-    const articles=(await Promise.all(jsonFiles.map(async(file)=>{try{
-      const r=await fetch(BrewersData.url(file.download_url)); const j=await r.json(); const info=dateInfoFromFilename(file.name);
-      return {title:j.title,excerpt:j.short_description,dateISO:info?info.iso:(j.date||''),dateTS:info?info.ts:(j.date?new Date(j.date).getTime():-Infinity),image:`articoli_per_news/images/${j.img_name}`,photoAlt:typeof j.photo_alt==='string'?j.photo_alt:'',link:`article_view.html?articolo=${encodeURIComponent(file.name.replace(/\.json$/i,''))}`,filename:file.name};
-    }catch{return null;} }))).filter(Boolean).sort((a,b)=>(b.dateTS||-Infinity)-(a.dateTS||-Infinity)).slice(0,3);
-    if(!articles.length){wrap.innerHTML=`<div style="color:#c5c6c7">Nessuna news disponibile al momento.</div>`;return;}
-    wrap.innerHTML=articles.map(a=>`
-      <div class="news-card">
-        <img src="${BrewersSafe.imageAttr(a.image)}" alt="${BrewersSafe.escape(a.photoAlt || 'Anteprima')}">
-        <div class="news-card-content">
-          <div class="news-title-text">${BrewersSafe.escape(a.title)}</div>
-          <div class="news-subtitle">${BrewersSafe.escape(a.excerpt || '')}</div>
-          <button class="btn-brewers" data-news-link="${BrewersSafe.escape(a.link)}">Leggi</button>
-        </div>
-      </div>
-    `).join('');
-    wrap.querySelectorAll('[data-news-link]').forEach(button => button.addEventListener('click', () => { location.href = BrewersSafe.link(button.dataset.newsLink); }));
-  }catch(err){console.error('Ultime News:',err);wrap.innerHTML=`<div style="color:#c5c6c7">Impossibile caricare le news.</div>`;}
-}
-
-/* Reveal + carosello (features) */
-const toReveal=document.querySelectorAll('.reveal');
-const io=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target);}})},{threshold:.22});
-toReveal.forEach(el=>io.observe(el));
-(function(){const grid=document.getElementById('featuresGrid');const dotsWrap=document.getElementById('featuresDots');if(!grid||!dotsWrap)return;
-  const mm=window.matchMedia('(max-width: 900px)');let cards=[];let rafId=null;let scrollEndTimer=null;
-  function centerOn(i){if(!cards.length)return;i=Math.max(0,Math.min(i,cards.length-1));const el=cards[i];const left=el.offsetLeft+el.offsetWidth/2-grid.clientWidth/2;grid.scrollTo({left,behavior:'smooth'});}
-  function setActiveDot(i){const dots=dotsWrap.querySelectorAll('.dot');dots.forEach((d,idx)=>d.classList.toggle('active',idx===i))}
-  function computeActive(){const center=grid.scrollLeft+grid.clientWidth/2;let best=0,bestDist=Infinity;cards.forEach((el,i)=>{const c=el.offsetLeft+el.offsetWidth/2;const dist=Math.abs(c-center);if(dist<bestDist){bestDist=dist;best=i}});setActiveDot(best);return best;}
-  function onScroll(){if(rafId)cancelAnimationFrame(rafId);rafId=requestAnimationFrame(computeActive);clearTimeout(scrollEndTimer);scrollEndTimer=setTimeout(()=>{const b=computeActive();centerOn(b)},120)}
-  function buildDots(){dotsWrap.innerHTML='';cards.forEach((_,i)=>{const b=document.createElement('button');b.className='dot'+(i===0?' active':'');b.setAttribute('aria-label',`Vai alla card ${i+1}`);b.addEventListener('click',()=>centerOn(i));dotsWrap.appendChild(b);});}
-  function enableMobile(){cards=Array.from(grid.querySelectorAll('.feature-card'));if(!cards.length)return;buildDots();setActiveDot(0);grid.addEventListener('scroll',onScroll,{passive:true})}
-  function disableMobile(){grid.removeEventListener('scroll',onScroll);dotsWrap.innerHTML=''}
-  function handleMode(e){if(e.matches){enableMobile()}else{disableMobile()}}
-  handleMode(mm);mm.addEventListener('change',handleMode);
-})();
-
-/* Kickoff */
-(async function init(){
-  fetchLatestNews();
-  const [, leadersResult] = await Promise.all([
-    loadCalendar(),
-    fetchLeadersData().catch(err => { console.error('Leaders widget:', err); return null; })
-  ]);
-  if(leadersResult){
-    const titleEl = document.getElementById('leadersTitle');
-    if(titleEl && leadersResult.season) titleEl.textContent = `Table Leaders · ${leadersResult.season}`;
-    renderLeadersFromData(leadersResult.categories);
-  } else {
-    document.getElementById('leadersTrack').innerHTML =
-      `<article class="leaders-card"><div class="leaders-card-header"><div class="leaders-stat-label">Statistiche</div><div class="leaders-unit">N/A</div></div><div class="leaders-list"><div style="color:#c5c6c7;padding:14px">Impossibile caricare i leader.</div></div></article>`;
-  }
+    const files = (await Kit.elencoArticoli()).slice(0,4);
+    const articles = (await Promise.all(files.map(async file => { try{
+      const j = await Kit.leggiArticolo(file);
+      return {title:j.title,excerpt:j.short_description,iso:file.iso||j.date||'',category:j.category,gameId:j.gameId,image:`articoli_per_news/images/${j.img_name}`,photoAlt:typeof j.photo_alt==='string'?j.photo_alt:'',link:`article_view.html?articolo=${encodeURIComponent(file.slug)}`};
+    }catch{ return null; } }))).filter(Boolean);
+    if(!articles.length){ wrap.innerHTML = '<p class="vuoto-stato">Nessuna news disponibile al momento.</p>'; return; }
+    articles.forEach((a,i) => { a.image = Kit.foto(a.image, i ? 420 : 900); });
+    wrap.innerHTML = articles.map((a,i) => `
+      <a class="news-card" href="${BrewersSafe.linkAttr(a.link)}">
+        <span class="foto"><img src="${BrewersSafe.imageAttr(a.image)}" alt="${BrewersSafe.escape(a.photoAlt || 'Anteprima')}"></span>
+        <span class="news-card-content">
+          <span class="news-card-riga"><time datetime="${BrewersSafe.escape(a.iso)}">${Kit.giorno(a.iso)}</time>${typeof a.gameId==='string'?`<span data-gara="${BrewersSafe.escape(a.gameId)}"></span>`:`<span>${Kit.categoria(a.category)}</span>`}</span>
+          <strong class="news-title-text">${Kit.titolo(a.title)}</strong>
+          <span class="news-subtitle">${BrewersSafe.escape(a.excerpt || '')}</span>
+        </span>
+      </a>`).join('');
+    Kit.sagoma(wrap); document.dispatchEvent(new Event('kit:news'));
+  }catch(err){ console.error('Ultime News:',err); wrap.innerHTML = '<p class="vuoto-stato">Impossibile caricare le news.</p>'; }
 })();
 </script>
 </body>

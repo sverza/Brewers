@@ -1,494 +1,55 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Basket Group Beers</title>
-<style>
-/* ============================================================
-   VARIABILI GLOBALI
-============================================================ */
-:root {
---brewers-blue: #1e90ff;
---brewers-blue-glow: rgba(30, 144, 255, 0.7);
---brewers-dark-bg: #0a0a0a;
---brewers-darker-bg: #000;
---brewers-submenu-bg: #1a1a1a;
---brewers-contatti-bg: #9AD7F3;
---brewers-contatti-hover: #6bbfd8;
---brewers-radius: 12px;
---brewers-radius-sm: 8px;
---brewers-font: 'Strike Fighter Laser', sans-serif;
---brewers-menu-item-height: 3rem;
---brewers-transition: all 0.3s ease;
-}
-
-@font-face {
-font-family: 'Strike Fighter Laser';
-src: url('../Font/strikefighterlaser.ttf') format('truetype');
-font-weight: normal;
-font-style: normal;
-}
-
-body {
-margin: 0;
-background-color: #121212;
-font-family: sans-serif;
-color: white;
-}
-
-/* ============================================================
-   1. HEADER BASE
-============================================================ */
-.brewers-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 0.75rem;
-max-width: 1130px;
-margin: 0 auto;
-position: relative;
-z-index: 10;
-flex-wrap: nowrap;
-}
-
-.brewers-logo-link {
-display: flex;
-align-items: center;
-text-decoration: none;
-}
-
-.brewers-logo-link img {
-width: 60px;
-height: auto;
-}
-
-.brewers-title {
-font-family: var(--brewers-font);
-font-size: clamp(18px, 4.5vw, 24px);
-color: white;
-margin-left: 0.4rem;
-}
-
-.menu-icon,
-.menu-icon-fixed {
-width: 30px;
-height: 30px;
-cursor: pointer;
-}
-
-.menu-icon {
-display: none;
-margin-left: auto;
-}
-
-.menu-icon-fixed {
-display: none;
-position: fixed;
-top: 1rem;
-right: 1rem;
-z-index: 25;
-}
-
-.menu-icon img,
-.menu-icon-fixed img {
-width: 100%;
-height: auto;
-}
-
-.menu-icon.bounce,
-.menu-icon-fixed.bounce {
-animation: bounce 0.5s ease;
-}
-
-@keyframes bounce {
-0% { transform: translateY(0); }
-30% { transform: translateY(-15px); }
-50% { transform: translateY(0); }
-70% { transform: translateY(-7px); }
-100% { transform: translateY(0); }
-}
-
-.overlay {
-display: none;
-}
-
-/* ============================================================
-   2. MENU BASE (comune a desktop e mobile)
-============================================================ */
-.brewers-menu {
-display: flex;
-gap: 1rem;
-align-items: center;
-flex-wrap: nowrap;
-margin-left: auto;
-}
-
-.brewers-dropdown {
-position: relative;
-}
-
-.brewers-menu > a,
-.brewers-dropdown-toggle {
-display: flex;
-align-items: center;
-justify-content: center;
-height: var(--brewers-menu-item-height);
-box-sizing: border-box;
-font-family: var(--brewers-font);
-font-size: 1rem;
-white-space: nowrap;
-color: #fff;
-background: var(--brewers-dark-bg);
-border: none;
-border-radius: var(--brewers-radius);
-padding: 0 1.25rem;
-text-align: center;
-text-decoration: none;
-cursor: pointer;
-transition: var(--brewers-transition);
-box-shadow: none;
-}
-
-.brewers-menu > a:hover,
-.brewers-dropdown-toggle:hover {
-background: var(--brewers-blue);
-color: #fff;
-box-shadow: 0 0 15px var(--brewers-blue-glow);
-transform: scale(1.03);
-}
-   
-.brewers-dropdown-toggle::after {
-content: "";
-width: 8px;
-height: 8px;
-margin-left: 0.5rem;
-border-right: 2px solid currentColor;
-border-bottom: 2px solid currentColor;
-transform: rotate(45deg);
-transition: transform 0.25s ease;
-flex-shrink: 0;
-}
-.brewers-dropdown.open .brewers-dropdown-toggle::after {
-transform: rotate(-135deg);
-}
-
-.contatti-button,
-.brewers-dropdown-toggle.contatti-button {
-background: var(--brewers-contatti-bg);
-color: black;
-border-radius: var(--brewers-radius-sm);
-}
-
-.contatti-button:hover,
-.brewers-dropdown-toggle.contatti-button:hover {
-background: var(--brewers-contatti-hover);
-color: black;
-box-shadow: none;
-transform: none;
-}
-
-/* ============================================================
-   3. DROPDOWN BASE (stile moderno, comune a desktop e mobile)
-============================================================ */
-.brewers-submenu {
-display: flex;
-flex-direction: column;
-opacity: 0;
-visibility: hidden;
-transform: translateY(-8px);
-transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
-pointer-events: none;
-}
-
-.brewers-dropdown.open .brewers-submenu {
-opacity: 1;
-visibility: visible;
-transform: translateY(0);
-pointer-events: auto;
-}
-
-.brewers-submenu a {
-box-sizing: border-box;
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 0.5rem;
-width: 100%;
-font-family: var(--brewers-font);
-font-size: 0.95rem;
-color: #fff;
-background: var(--brewers-submenu-bg);
-border-radius: 10px;
-padding: 0.6rem 1rem;
-margin-bottom: 0.5rem;
-text-decoration: none;
-transition: var(--brewers-transition);
-}
-
-.brewers-submenu a:last-child {
-margin-bottom: 0;
-}
-
-.brewers-submenu a:hover {
-background: var(--brewers-blue);
-color: #fff;
-}
-
-.brewers-submenu-icon {
-font-size: 1rem;
-line-height: 1;
-}
-
-/* ============================================================
-   4. DESKTOP (>=1200px)
-============================================================ */
-@media (min-width: 1200px) {
-.overlay {
-display: none !important;
-}
-
-.brewers-menu {
-position: static;
-flex-direction: row;
-background: none;
-padding: 0;
-height: auto;
-}
-
-.brewers-menu > a,
-.brewers-dropdown-toggle {
-background: none;
-box-shadow: none;
-color: #fff;
-flex-shrink: 0;
-width: auto;
-}
-
-.brewers-menu > a:hover,
-.brewers-dropdown-toggle:hover {
-background: rgba(255, 255, 255, 0.1);
-color: white;
-box-shadow: none;
-transform: none;
-}
-
-.contatti-button,
-.brewers-dropdown-toggle.contatti-button {
-background: var(--brewers-contatti-bg);
-color: black;
-}
-
-.contatti-button:hover,
-.brewers-dropdown-toggle.contatti-button:hover {
-background: var(--brewers-contatti-hover);
-}
-
-.brewers-submenu {
-position: absolute;
-top: 100%;
-left: 50%;
-transform: translateX(-50%) translateY(-8px);
-width: 260px;
-padding: 0.5rem;
-margin-top: 0.5rem;
-background: var(--brewers-dark-bg);
-border: 1px solid rgba(255, 255, 255, 0.12);
-border-radius: var(--brewers-radius);
-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-z-index: 50;
-}
-
-.brewers-submenu a {
-white-space: normal;
-text-align: center;
-}
-
-.brewers-dropdown.open .brewers-submenu {
-transform: translateX(-50%) translateY(0);
-}
-
-#dropdown-contatti .brewers-submenu {
-left: auto;
-right: 0;
-transform: translateY(-8px);
-}
-
-#dropdown-contatti.open .brewers-submenu {
-transform: translateY(0);
-}
-}
-
-/* ============================================================
-   5. MOBILE (<1200px)
-============================================================ */
-@media (max-width: 1199px) {
-.menu-icon {
-display: block;
-}
-
-.brewers-menu {
-flex-direction: column;
-align-items: stretch;
-position: fixed;
-top: 0;
-right: -100%;
-height: 100vh;
-width: 240px;
-background-color: #000;
-padding: 4rem 1rem;
-transition: right 0.3s ease-in-out;
-z-index: 20;
-pointer-events: none;
-overflow-y: auto;
-}
-
-.brewers-menu.open {
-right: 0;
-z-index: 30;
-pointer-events: auto;
-}
-
-.brewers-dropdown {
-width: 100%;
-}
-
-/* Il toggle (Chi Siamo / Contatti) deve occupare tutta la larghezza,
-   come i normali link Articoli/Calendario */
-.brewers-dropdown-toggle {
-width: 100%;
-}
-
-.overlay.active {
-display: block;
-position: fixed;
-top: 0;
-left: 0;
-width: 100vw;
-height: 100vh;
-z-index: 15;
-background: transparent;
-pointer-events: none;
-}
-
-/* Sottomenu compatto: collassato di default (max-height:0),
-   si espande solo quando .brewers-dropdown ha la classe "open" */
-.brewers-submenu {
-position: static;
-max-height: 0;
-opacity: 1;
-visibility: visible;
-transform: none;
-overflow: hidden;
-background: var(--brewers-darker-bg);
-border-radius: var(--brewers-radius-sm);
-padding: 0 0.5rem;
-margin: 0;
-box-shadow: none;
-transition: max-height 0.3s ease, padding 0.3s ease, margin 0.3s ease;
-}
-
-.brewers-dropdown.open .brewers-submenu {
-max-height: 400px;
-padding: 0.5rem;
-margin: 0.25rem 0 0.5rem 0;
-}
-
-.brewers-submenu a {
-white-space: normal;
-text-align: center;
-}
-}
-</style>
-</head>
-<body>
-
-<!-- HEADER -->
+<link rel="stylesheet" href="./kit/shell.css">
 <div class="brewers-header">
-<a href="./" class="brewers-logo-link">
-<img src="../images/logo_brewers_new.jpg" alt="Logo Brewers" />
-<div class="brewers-title">BREWERS</div>
-</a>
+  <a href="./" class="brewers-logo-link" aria-label="Brewers Basket, pagina iniziale">
+    <img src="./kit/media/foto/logo-brewers-trimmed-160-fc83d0b562.webp" alt="" width="160" height="180">
+    <span class="brewers-title" aria-hidden="true">BREWERS</span>
+  </a>
 
-<div class="menu-icon" id="menu-icon" role="button" tabindex="0" aria-label="Menu" aria-controls="brewers-menu" aria-expanded="false">
-<img src="../images/icons/ballmenu.png" alt="Menu" />
-</div>
+  <nav class="brewers-menu" id="brewers-menu" aria-label="Menu principale">
+    <div class="menu-icon-fixed" id="menu-icon-fixed" role="button" tabindex="0" aria-label="Chiudi il menu" aria-controls="brewers-menu" aria-expanded="false">
+      <img src="./images/icons/ballmenu.png" alt="" width="34" height="34">
+    </div>
+    <a href="./calendario.html">Calendario</a>
+    <a href="./stats.html">Statistiche</a>
+    <a href="./roster.html">Roster</a>
+    <a href="./article_list.html?page=1">Articoli</a>
+    <div class="brewers-dropdown" id="dropdown-chisiamo">
+      <button type="button" class="brewers-dropdown-toggle" aria-expanded="false" aria-controls="menu-club">Chi siamo</button>
+      <p class="brewers-gruppo" aria-hidden="true">Chi siamo</p>
+      <div class="brewers-submenu" id="menu-club" role="group" aria-label="Chi siamo">
+        <a href="./storia.html">La nostra storia</a>
+        <a href="./direttivo.html">Direttivo</a>
+        <a href="./regolamento.html">Regolamento</a>
+        <a href="./safeguarding.html">Safeguarding</a>
+        <a href="./gdpr.html">Trattamento dei dati (GDPR)</a>
+      </div>
+    </div>
+    <div class="brewers-dropdown" id="dropdown-contatti">
+      <button type="button" class="brewers-dropdown-toggle contatti-button" aria-expanded="false" aria-controls="menu-contatti">Contatti</button>
+      <p class="brewers-gruppo" aria-hidden="true">Contatti</p>
+      <div class="brewers-submenu" id="menu-contatti" role="group" aria-label="Contatti">
+        <a href="./contattaci.html">Contattaci</a>
+        <a href="./contatti.html">Social</a>
+        <a href="./sponsor.html">Sponsor</a>
+        <a href="https://youtube.com/@sverza-x-brewers?si=rRO_7C2Hr8yQFgGg">Canale YouTube</a>
+      </div>
+    </div>
+  </nav>
 
-<div class="brewers-menu" id="brewers-menu">
-<div class="brewers-dropdown" id="dropdown-chisiamo">
-<button type="button" class="brewers-dropdown-toggle" aria-expanded="false">Chi Siamo</button>
-<div class="brewers-submenu">
-<a href="./storia.html"><span class="brewers-submenu-icon">La nostra storia</span></a>
-<a href="./regolamento.html"><span class="brewers-submenu-icon">Regolamento</span></a>
-<a href="./gdpr.html"><span class="brewers-submenu-icon">Trattamento dei dati (GDPR)</span></a>
-<a href="./safeguarding.html"><span class="brewers-submenu-icon">Safeguarding</span></a>
-<a href="./direttivo.html"><span class="brewers-submenu-icon">Direttivo</span></a>
-</div>
-</div>
-<a href="./roster.html">Roster</a>
-<a href="./stats.html">Statistiche</a>
-<a href="./article_list.html?page=1">Articoli</a>
-<a href="./calendario.html">Calendario</a>
-<div class="brewers-dropdown" id="dropdown-contatti">
-<button type="button" class="brewers-dropdown-toggle contatti-button" aria-expanded="false">Contatti</button>
-<div class="brewers-submenu">
-<a href="https://youtube.com/@sverza-x-brewers?si=rRO_7C2Hr8yQFgGg">Canale YouTube</a>
-<a href="./contatti.html">Social</a>
-<a href="./sponsor.html">Sponsor</a>
-</div>
-</div>
+  <button type="button" class="testata-cerca" data-kit-cerca aria-label="Cerca nel sito">
+    <svg aria-hidden="true"><use href="./kit/icone.svg#cerca"></use></svg><span>Cerca</span>
+  </button>
 
+  <div class="menu-icon" id="menu-icon" role="button" tabindex="0" aria-label="Menu" aria-controls="brewers-menu" aria-expanded="false">
+    <img src="./images/icons/ballmenu.png" alt="" width="34" height="34">
+  </div>
 </div>
-</div>
-
-<div class="menu-icon-fixed" id="menu-icon-fixed" role="button" tabindex="0" aria-label="Menu" aria-controls="brewers-menu" aria-expanded="false">
-<img src="../images/icons/ballmenu.png" alt="Menu" />
-</div>
-
 <div class="overlay" id="menu-overlay"></div>
 
-<script>
-(function () {
-function initBrewersDropdowns() {
-var dropdowns = document.querySelectorAll('.brewers-dropdown');
-if (!dropdowns.length) return;
-dropdowns.forEach(function (dropdown) {
-var toggle = dropdown.querySelector('.brewers-dropdown-toggle');
-if (!toggle || toggle.dataset.bound === '1') return;
-toggle.dataset.bound = '1';
-toggle.addEventListener('click', function (e) {
-e.preventDefault();
-e.stopPropagation();
-var isOpen = dropdown.classList.contains('open');
-dropdowns.forEach(function (d) {
-d.classList.remove('open');
-var t = d.querySelector('.brewers-dropdown-toggle');
-if (t) t.setAttribute('aria-expanded', 'false');
-});
-if (!isOpen) {
-dropdown.classList.add('open');
-toggle.setAttribute('aria-expanded', 'true');
-}
-});
-});
-
-document.addEventListener('click', function (e) {
-if (!e.target.closest('.brewers-dropdown')) {
-dropdowns.forEach(function (d) {
-d.classList.remove('open');
-var t = d.querySelector('.brewers-dropdown-toggle');
-if (t) t.setAttribute('aria-expanded', 'false');
-});
-}
-});
-}
-
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', initBrewersDropdowns);
-} else {
-initBrewersDropdowns();
-}
-})();
-</script>
-</body>
-</html>
+<nav class="barra-dito" aria-label="Sezioni principali">
+  <a href="./"><svg aria-hidden="true"><use href="./kit/icone.svg#casa"></use></svg>Home</a>
+  <a href="./calendario.html"><svg aria-hidden="true"><use href="./kit/icone.svg#calendario"></use></svg>Calendario</a>
+  <a href="./stats.html"><svg aria-hidden="true"><use href="./kit/icone.svg#colonne"></use></svg>Statistiche</a>
+  <a href="./roster.html"><svg aria-hidden="true"><use href="./kit/icone.svg#maglia"></use></svg>Roster</a>
+  <a href="./article_list.html?page=1"><svg aria-hidden="true"><use href="./kit/icone.svg#penna"></use></svg>Articoli</a>
+</nav>

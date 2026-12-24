@@ -1,0 +1,64 @@
+/* ---------- Roster ---------- */
+.titolo-pagina.siamo { --em: 10.95; } .siamo span { color: var(--schiuma); }
+#roster-status { padding-block: 3rem; min-height: 100vh; }
+.squadra { padding-top: clamp(1.8rem, 3.6vw, 3rem); } .squadra:not([hidden]) ~ .squadra { padding-top: 0; }
+.formazione { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.8rem, 3vw, 3rem) 2px; }
+.figura { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .8rem; align-items: center; text-decoration: none; }
+.figura .ritratto { grid-column: 1 / -1; aspect-ratio: 3 / 3.7; overflow: hidden; -webkit-mask: linear-gradient(#000 74%, transparent 98%); mask: linear-gradient(#000 74%, transparent 98%); }
+.figura .ritratto img { object-position: 50% 0; transition: transform .6s var(--scatto); }
+.figura .segnaposto { object-fit: contain !important; object-position: 50% 40% !important; padding: 18%; opacity: .55; }
+.figura-numero { grid-row: 2 / 4; min-width: 3rem; color: var(--cobalto); } .figura-numero .cifre { height: clamp(1.9rem, 3vw, 2.7rem); }
+.figura-nome { grid-column: 2; font-weight: 600; line-height: 1.1; } .figura-nome > span { color: var(--grigio); }
+.figura-nome strong { display: block; font: 400 clamp(1.5rem, 2.1vw, 2rem)/1 var(--stretto); text-transform: uppercase; }
+.figura-ruolo { grid-column: 2; color: var(--grigio); font-size: .92rem; min-height: 1.6em; }
+.figura:not(:has(.figura-numero)) :is(.figura-nome, .figura-ruolo) { grid-column: 1 / -1; }
+.figura:is(:hover, :focus-visible) .ritratto img { transform: scale(1.03); } .figura:is(:hover, :focus-visible) strong { text-decoration: underline; text-decoration-color: var(--cobalto-chiaro); text-decoration-thickness: 2px; text-underline-offset: .16em; }
+
+/* ---------- Profilo: il retro della maglia, il ritratto e le cifre della stagione ---------- */
+.profilo-testa { overflow: hidden; }
+.profilo-testa .campo { position: relative; display: grid; align-items: end; min-height: clamp(520px, 76svh, 760px); }
+.profilo-foto { position: absolute; right: calc((100vw - 100%) / -2); top: 0; bottom: 0; width: 60vw; -webkit-mask: linear-gradient(#000 84%, transparent), linear-gradient(90deg, transparent, #000 26%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 84%, transparent), linear-gradient(90deg, transparent, #000 26%); mask-composite: intersect; }
+.profilo-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; } .profilo-foto .segnaposto { object-fit: contain; padding: 12%; opacity: .6; }
+.profilo-schiena { --colonna: min(40vw, 580px); position: relative; width: var(--colonna); padding-bottom: clamp(1.3rem, 2.6vw, 2.2rem); }
+.profilo-nome { display: grid; align-content: end; min-height: calc(clamp(1.7rem, 2.7vw, 2.5rem) * 1.1 + min(5rem, var(--colonna) / 5.7) * 1.12); font-weight: 400; } .profilo-nome .nome { font: 400 clamp(1.7rem, 2.7vw, 2.5rem)/1.1 var(--stretto); text-transform: uppercase; }
+.profilo-nome .cognome { margin-top: .12em; font: 400 min(5rem, calc(var(--colonna) / var(--em, 8)))/1 var(--laser); text-transform: uppercase; color: var(--cobalto); }
+.profilo-numero { margin: 1.3rem 0 0 !important; color: var(--cobalto); } .profilo-numero, .profilo-numero .cifre { height: clamp(7.4rem, 13.4vw, 12rem); } :is(.profilo-numero[hidden], [data-staff] .profilo-numero) { display: none; }
+.profilo-ruolo { min-height: 1.6em; margin-top: .9rem !important; font-weight: 600; font-size: 1.1rem; } .profilo-ruolo::first-letter { text-transform: uppercase; } .profilo-ruolo .bottone { margin-top: 1.2rem; }
+.profilo-cifre { display: flex; flex-wrap: wrap; gap: .2rem clamp(1.4rem, 2.6vw, 2.6rem); min-height: 118px; margin: 1.1rem 0 0; }
+.profilo-cifre div { display: grid; } .profilo-cifre dd { order: -1; font: 400 clamp(2.9rem, 4.4vw, 4.2rem)/.95 var(--stretto); font-variant-numeric: tabular-nums; } .profilo-cifre dt { font-weight: 600; } .profilo-cifre p { flex-basis: 100%; color: var(--grigio); font-size: .92rem; }
+.pagina-profilo[data-staff] .profilo-testa .campo { min-height: clamp(420px, 62svh, 620px); }
+.profilo-bio .campo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2.4rem clamp(2rem, 7vw, 7rem); min-height: 380px; align-content: start; padding-block: clamp(2.2rem, 5vw, 4.6rem); align-items: start; }
+.profilo-testa.vuota .profilo-numero { display: none; } .pagina-profilo .profilo-testa.vuota .campo { min-height: 0; padding-block: clamp(2rem, 8vw, 7rem); }
+#player-bio { font-size: clamp(1.08rem, 1.4vw, 1.2rem); line-height: 1.65; white-space: pre-line; max-width: 42em; text-wrap: pretty; }
+.profilo-fatti { display: grid; border-top: 2px solid var(--cucitura); } .profilo-fatti:empty { display: none; } #player-bio[hidden] + .profilo-fatti { grid-column: 1 / -1; }
+.profilo-fatti a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--cucitura); text-decoration: none; } .profilo-fatti b { font: 400 1.6rem/1 var(--stretto); text-transform: uppercase; } .profilo-fatti span { color: var(--grigio); } .profilo-fatti a:hover b { text-decoration: underline; text-decoration-color: var(--cobalto-chiaro); text-decoration-thickness: 2px; text-underline-offset: .16em; }
+
+/* ---------- Medie e punti partita per partita ---------- */
+#season-host { align-self: end; }
+.medie { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0 1.2rem; min-height: 112px; border-block: 1px solid var(--cucitura); } .medie > :is(.carica, .vuoto-stato) { grid-column: 1 / -1; }
+.medie > div:not(.carica) { display: grid; gap: .3rem; padding: 1.1rem 0; } .medie dd { font: 400 clamp(2.2rem, 3.4vw, 3.1rem)/1 var(--stretto); font-variant-numeric: tabular-nums; } .medie dt { font-weight: 600; color: var(--grigio); }
+#partite-giocatore { margin-top: 2.8rem; min-height: 360px; } #partite-giocatore:empty { min-height: 0; }
+.serie { display: flex; gap: 6px; margin-top: 1rem !important; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: thin; } .serie li { flex: 1 0 74px; max-width: 150px; } .serie.fitta li { flex-basis: 54px; }
+.serie a { display: grid; grid-template-rows: 190px auto auto; text-decoration: none; position: relative; padding-top: 2.2rem; }
+.serie i { align-self: end; height: calc(var(--v) * 100%); min-height: 3px; clip-path: polygon(0 min(8px, 60%), 100% 0, 100% 100%, 0 100%); background: repeating-linear-gradient(162deg, var(--cobalto) 0 6px, transparent 6px 9px); grid-row: 1; grid-column: 1; }
+.serie b { grid-row: 1; grid-column: 1; align-self: end; margin-bottom: calc(var(--v) * 190px + .3rem); font: 400 1.6rem/1 var(--stretto); }
+.serie span { margin-top: .6rem; font-weight: 700; font-size: .88rem; line-height: 1.2; min-height: 2.4em; hyphens: manual; overflow-wrap: anywhere; } .serie small { color: var(--grigio); font-size: .86rem; } .serie a:hover span { text-decoration: underline; text-underline-offset: .2em; }
+.pagina-profilo .pinte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 4rem); margin-bottom: 2.4rem; }
+.pagina-profilo .pinta { grid-template-columns: minmax(0, 150px) auto; align-items: end; justify-content: start; gap: 1.4rem; }
+.pagina-profilo .nota { margin-top: 1rem; }
+.carriera { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.2rem clamp(2rem, 5vw, 5rem); align-items: start; margin-bottom: 2.4rem; } .carriera .sommario { margin-top: .5rem; color: var(--grigio); }
+.stagioni { border-top: 2px solid var(--cucitura); } .stagioni li { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); align-items: baseline; gap: .2rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--cucitura); } .stagioni strong { font: 400 2.1rem/1 var(--stretto); } .stagioni b { font: 400 1.8rem/1 var(--stretto); } .stagioni small { grid-column: 1 / -1; color: var(--grigio); font-size: .92rem; }
+.pagina-profilo .titolo-3 { margin: 2rem 0 .4rem; } .profilo-video { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 3rem; padding-block: 2rem 3rem; } .profilo-video .azioni { margin: 0 !important; }
+
+@media (max-width: 1000px) { .formazione { grid-template-columns: repeat(3, minmax(0, 1fr)); } .profilo-bio .campo, .carriera { grid-template-columns: minmax(0, 1fr); } .medie { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 208px; } }
+@media (max-width: 760px) {
+  .pagina-roster .striscia .comandi { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem 1rem; } .pagina-roster .striscia .campo-scelta { display: grid; gap: .25rem; margin: 0; } .pagina-roster .striscia select { width: 100%; } #ruoli { grid-column: 1 / -1; order: 3; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #ruoli > button { flex: 1 0 auto; justify-content: center; padding-inline: .55rem; font-size: .92rem; }
+  .formazione { grid-template-columns: 1fr 1fr; gap: 1.5rem .6rem; } .figura { gap: 0 .55rem; } .figura-numero { min-width: 2.1rem; } .figura-numero .cifre { height: 1.5rem; } .figura-nome strong { font-size: min(1.3rem, 6vw); } .figura-ruolo { font-size: .88rem; }
+  .profilo-testa .campo { min-height: 650px; } .profilo-foto { width: 100vw; bottom: auto; height: 320px; -webkit-mask: linear-gradient(#000 68%, transparent 97%); mask: linear-gradient(#000 68%, transparent 97%); }
+  .profilo-schiena { --colonna: calc(100vw - 2 * var(--margine)); padding-bottom: 1rem; } .profilo-nome { min-height: calc(1.7rem * 1.1 + 3.2rem * 1.12); } .profilo-nome .cognome { font-size: min(3.2rem, calc(var(--colonna) / var(--em, 8))); } .profilo-numero, .profilo-numero .cifre { height: 5.4rem; } .profilo-numero { margin-top: .8rem !important; } .profilo-ruolo { margin-top: .6rem !important; }
+  .profilo-cifre { flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; min-height: 100px; margin-top: .7rem; } .profilo-cifre dd { font-size: 2.9rem; }
+  .pagina-profilo[data-staff] .profilo-testa .campo { min-height: 470px; }
+  .pagina-profilo .pinta { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .medie { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 .6rem; } .medie dd { font-size: 2rem; } .medie dt { font-size: .84rem; } .stagioni li { grid-template-columns: repeat(4, 1fr); } .stagioni strong { grid-column: 1 / -1; } .stagioni span { font-size: .88rem; } .stagioni b { display: block; }
+  .serie li { flex-basis: 66px; }
+}

@@ -13,7 +13,9 @@
     if(typeof path!=='string'||path.startsWith('/')||path.includes('\\')||path.split('/').some(p=>p==='..'||p==='.'||/%/i.test(p)))fail('SPORTS_PATH');
     const url=new URL(path,root);if(url.origin!==root.origin||!url.pathname.startsWith(root.pathname))fail('SPORTS_ORIGIN');return url;
   }
-  async function request(path){const r=await fetch(confined(path),{cache:'no-store'});if(!r.ok)fail('SPORTS_UNAVAILABLE');const text=await r.text();if(new TextEncoder().encode(text).length>4*1024*1024)fail('SPORTS_SIZE');return text;}
+  // current.json is always read fresh. Release files are immutable (their path carries the content hash),
+  // so they may come from the browser cache; a cached error is fetched again.
+  async function request(path,cache='no-store'){let r=await fetch(confined(path),{cache});if(!r.ok&&cache==='force-cache')r=await fetch(confined(path),{cache:'reload'});if(!r.ok)fail('SPORTS_UNAVAILABLE');const text=await r.text();if(new TextEncoder().encode(text).length>4*1024*1024)fail('SPORTS_SIZE');return text;}
   async function validate(artifact){
     const C=global.BrewersSports,c=artifact.current;
     if(!C||!c||c.schemaVersion!==C.VERSION||c.provider!=='brewers-hub'||!Array.isArray(c.files)||c.files.length>2000||!/^[a-f0-9]{64}$/.test(c.releaseId))fail('SPORTS_SCHEMA');
@@ -35,14 +37,15 @@
     const currentPath=config.current||'sports/v1/current.json';confined(currentPath);
     const raw=await request(currentPath),current=JSON.parse(raw);
     if(current.schemaVersion!=='brewers-public-sports-v1'||!Array.isArray(current.files)||current.files.length>2000||!/^[a-f0-9]{64}$/.test(current.releaseId))fail('SPORTS_SCHEMA');
-    const files={'sports/v1/current.json':BrewersSports.canonical(current)+'\n'};
     const prefix='sports/v1/releases/'+current.releaseId+'/';
     const mount=currentPath.slice(0,-'sports/v1/current.json'.length);
     if(!currentPath.endsWith('sports/v1/current.json'))fail('SPORTS_PATH');
-    // Six concurrent static reads at most; every file belongs to this one release.
-    let cursor=0;
-    await Promise.all(Array.from({length:Math.min(6,current.files.length)},async()=>{while(cursor<current.files.length){const entry=current.files[cursor++];if(typeof entry.path!=='string'||!entry.path.startsWith(prefix))fail('SPORTS_PATH');confined(entry.path);files[entry.path]=await request(mount+entry.path);}}));
-    const {docs}=await validate({format:'brewers-public-sports-artifact-v1',current,files});
+    // Up to 24 small static reads at once (one HTTP/2 connection); every file belongs to this one release.
+    const read=async cache=>{const files={'sports/v1/current.json':BrewersSports.canonical(current)+'\n'};let cursor=0;
+    await Promise.all(Array.from({length:Math.min(24,current.files.length)},async()=>{while(cursor<current.files.length){const entry=current.files[cursor++];if(typeof entry.path!=='string'||!entry.path.startsWith(prefix))fail('SPORTS_PATH');confined(entry.path);files[entry.path]=await request(mount+entry.path,cache);}}));
+    return validate({format:'brewers-public-sports-artifact-v1',current,files});};
+    // Every file is hash-checked: a damaged cached copy is downloaded once more before giving up.
+    const {docs}=await read('force-cache').catch(()=>read('reload'));
     const players=new Map(docs['players.json'].players.map(p=>[p.playerId,p]));
     const games=new Map(current.allowedSeasonIds.flatMap(s=>docs['seasons/'+s+'/schedule.json'].games).map(g=>[g.gameId,g]));
     return Object.freeze({current,docs,players,games,

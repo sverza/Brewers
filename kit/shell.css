@@ -1,0 +1,151 @@
+/* Testata, menu, barra mobile, ricerca, piè di pagina e finestra privacy. Autonomo: funziona anche
+   nelle pagine d'archivio che non caricano kit.css. */
+@font-face { font-family: 'Strike Fighter Laser'; src: url('../Font/strikefighterlaser.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Bebas Neue'; src: url('../Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Manrope'; font-weight: 200 800; src: url('../Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2') format('woff2'); font-display: swap; }
+
+#header-container, #footer-container, .kit-cerca, dialog.brewers-privacy {
+  --telo: #0f0b0c; --telo-2: #181213; --telo-3: #241b1d; --cobalto: #1476d3; --cobalto-chiaro: #4aa3f2; --ciano: #2bb8d6; --birra: #f0a51f; --schiuma: #f5f6f4; --grigio: #a9a4a3; --cucitura: rgba(255, 255, 255, .13);
+  --laser: 'Strike Fighter Laser', 'Bebas Neue', Impact, sans-serif; --stretto: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif; --testo: 'Manrope', system-ui, 'Segoe UI', sans-serif;
+  --lato: clamp(1.1rem, 4.2vw, 4rem);
+}
+#header-container { position: sticky; top: 0; z-index: 1000; width: 100%; background: var(--telo); color: var(--schiuma); view-transition-name: testata; }
+#header-container :is(a, button, div):focus-visible, #footer-container :is(a, button):focus-visible { outline: 3px solid var(--ciano); outline-offset: 2px; }
+
+.brewers-header { display: flex; align-items: center; gap: .5rem; height: 72px; padding: 0 var(--lato); max-width: none; margin: 0; border-bottom: 1px solid var(--cucitura); }
+.brewers-logo-link { display: flex; flex: none; align-items: center; gap: .85rem; height: 100%; margin-right: auto; text-decoration: none; color: inherit; }
+.brewers-logo-link img { width: 66px; height: auto; align-self: flex-start; margin-top: 6px; position: relative; z-index: 2; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); transition: transform .4s cubic-bezier(.2, .9, .25, 1); transform-origin: 50% 0; }
+.brewers-logo-link:hover img { transform: rotate(-4deg) scale(1.05); }
+.brewers-title { font: 400 1.5rem/1 var(--laser); color: var(--schiuma); }
+
+/* le voci si distanziano finché c'è posto e si stringono da sole con il testo ingrandito */
+.brewers-menu { display: flex; flex: 0 1 45rem; justify-content: space-between; align-items: center; height: 100%; }
+.brewers-menu > a, .brewers-dropdown-toggle { position: relative; display: flex; align-items: center; height: 100%; padding: 0 .5rem; border: 0; background: none; color: var(--schiuma); font: 700 .98rem/1 var(--testo); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.brewers-menu > a::after, .brewers-dropdown-toggle::after { content: ''; position: absolute; left: .5rem; right: .5rem; bottom: -1px; height: 4px; background: var(--cobalto); transform: scaleX(0); transform-origin: 0 50%; transition: transform .25s cubic-bezier(.2, .9, .25, 1); }
+.brewers-menu > a:is(:hover, [aria-current])::after, .brewers-dropdown-toggle:is(:hover, .qui)::after, .brewers-dropdown.open .brewers-dropdown-toggle::after { transform: none; }
+.brewers-menu > a[aria-current]::after, .brewers-dropdown-toggle.qui::after { background: var(--ciano); }
+.brewers-gruppo { display: none; }
+.brewers-dropdown { position: relative; height: 100%; }
+.brewers-dropdown-toggle::before { content: ''; order: 2; width: 7px; height: 7px; margin: -4px 0 0 .55rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; }
+.brewers-dropdown.open .brewers-dropdown-toggle::before { transform: translateY(4px) rotate(-135deg); }
+.brewers-submenu { position: absolute; top: 100%; right: 0; z-index: 50; width: 290px; padding: .6rem 0; background: var(--telo-2); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; box-shadow: 0 0 0 1px var(--cucitura), 0 30px 50px rgba(0, 0, 0, .55); }
+.brewers-dropdown.open .brewers-submenu { visibility: visible; opacity: 1; }
+.brewers-submenu a { display: flex; align-items: center; min-height: 46px; padding: .3rem 1.4rem; color: var(--schiuma); font: 600 1rem/1.25 var(--testo); text-decoration: none; }
+.brewers-submenu a:hover { background: var(--cobalto); color: #fff; }
+.brewers-submenu a[aria-current] { box-shadow: inset 4px 0 0 var(--ciano); }
+
+.testata-cerca { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; margin-left: .7rem; padding: 0 1rem; border: 0; border-radius: 3px; background: var(--telo-3); color: var(--schiuma); font: 600 .95rem/1 var(--testo); cursor: pointer; transition: background .2s; }
+.testata-cerca:hover { background: #3a2c30; }
+.testata-cerca svg { width: 18px; height: 18px; fill: currentColor; }
+.menu-icon, .menu-icon-fixed { display: none; width: 48px; height: 48px; place-items: center; cursor: pointer; }
+.menu-icon img, .menu-icon-fixed img { width: 34px; height: 34px; }
+.menu-icon.bounce img, .menu-icon-fixed.bounce img { animation: palleggio .5s ease; }
+@keyframes palleggio { 30% { transform: translateY(-14px); } 50% { transform: none; } 70% { transform: translateY(-6px); } }
+.overlay { display: none; }
+.barra-dito { display: none; }
+
+/* 68.75em = 1100px: in em, così chi tiene i caratteri grandi nel browser passa prima al menu compatto */
+@media (min-width: 68.8125em) {
+  .menu-icon-fixed { display: none !important; }
+}
+@media (max-width: 68.75em) {
+  .menu-icon { display: grid; }
+  .testata-cerca { margin-left: 0; padding: 0; width: 48px; height: 48px; justify-content: center; background: none; }
+  .testata-cerca span { display: none; }
+  .testata-cerca svg { width: 23px; height: 23px; }
+  .brewers-menu { position: fixed; inset: 0; z-index: 30; display: grid; align-content: start; justify-content: stretch; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; height: auto; padding: 5.2rem var(--lato) 3rem; overflow-y: auto; background: var(--telo); visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+  .brewers-menu.open { visibility: visible; opacity: 1; transition: opacity .2s; }
+  .brewers-menu > a { grid-column: 1 / -1; justify-self: start; height: auto; padding: .52rem 0; font: 400 clamp(1.7rem, 8.4vw, 3rem)/1 var(--laser); text-transform: uppercase; }
+  .brewers-menu > a::after { display: none; }
+  .brewers-menu > a:hover { color: var(--cobalto-chiaro); }
+  .brewers-menu > a[aria-current] { color: var(--ciano); }
+  .brewers-dropdown { display: block; align-self: start; height: auto; margin-top: 1.6rem; }
+  /* aperte e in vista: qui i gruppi sono titoli, non pulsanti */
+  .brewers-dropdown-toggle { display: none; }
+  .brewers-gruppo { display: block; margin: 0 0 .5rem; font: 400 1.35rem/1 var(--stretto); letter-spacing: .02em; color: var(--grigio); }
+  .brewers-submenu, .brewers-dropdown.open .brewers-submenu { position: static; visibility: inherit; opacity: 1; width: auto; padding: 0; background: none; box-shadow: none; transition: none; }
+  .brewers-submenu a { padding: .3rem 0; min-height: 44px; }
+  .brewers-submenu a:is(:hover, [aria-current]) { background: none; box-shadow: none; color: var(--ciano); }
+  .menu-icon-fixed { position: fixed; top: 12px; right: calc(var(--lato) - 7px); z-index: 40; }
+  .menu-icon-fixed[style*='block'] { display: grid !important; }
+}
+@media (max-width: 760px) {
+  .brewers-header { height: 60px; padding-right: calc(var(--lato) - 7px); gap: 0; }
+  .brewers-logo-link { gap: .6rem; }
+  .brewers-logo-link img { width: 52px; margin-top: 4px; }
+  .brewers-title { font-size: 1.22rem; }
+  .menu-icon-fixed { top: 6px; }
+  body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .barra-dito { position: fixed; inset: auto 0 0; z-index: 25; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); background: var(--telo-2); box-shadow: 0 -1px 0 rgba(255, 255, 255, .14); }
+  .barra-dito a { position: relative; display: grid; justify-items: center; align-content: center; gap: .28rem; height: 62px; color: #c9c4c2; font: 700 min(.7rem, 3.4vw)/1 var(--testo); text-decoration: none; }
+  .barra-dito svg { width: 23px; height: 23px; fill: currentColor; }
+  .barra-dito a[aria-current] { color: #fff; box-shadow: inset 0 4px 0 var(--ciano); }
+  .barra-dito a[aria-current] svg { color: var(--ciano); }
+}
+/* finestra bassa: telefono in orizzontale o zoom al 200%. Resta la sola testata, più sottile: menu e ricerca sono sempre a portata. */
+@media (max-height: 480px) and (max-width: 68.75em) {
+  .brewers-header { height: 48px; } .brewers-logo-link img { width: 42px; margin-top: 3px; } .menu-icon-fixed { top: 0; }
+  .barra-dito { display: none; }
+  body { padding-bottom: 0; }
+}
+
+/* ---------- Piè di pagina ---------- */
+.brewers-footer { background: var(--telo); color: var(--schiuma); border-top: 1px solid var(--cucitura); font: 400 1rem/1.6 var(--testo); }
+.piede-corpo { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2rem clamp(2rem, 6vw, 6rem); padding: clamp(2.4rem, 5vw, 4rem) var(--lato) 2.2rem; }
+.piede-firma { display: flex; align-items: center; gap: 1.6rem; }
+.piede-firma img { width: 150px; height: auto; }
+.piede-firma p { margin: 0; font: 400 min(2rem, 8.4vw)/1.02 var(--stretto); text-transform: uppercase; }
+.piede-firma p span { display: block; font: 400 min(1.75rem, 7.2vw)/1.1 var(--laser); color: var(--cobalto); }
+@media (min-width: 73.8125em) { .piede-firma p { white-space: nowrap; } }
+.piede-link { display: grid; grid-template-columns: repeat(4, auto); gap: 0 2rem; justify-content: center; }
+.piede-link a { display: flex; align-items: center; min-height: 44px; color: var(--schiuma); font-weight: 600; text-decoration: none; }
+.piede-link a:hover, .footer-institutional a:hover, .footer-institutional button:hover { text-decoration: underline; text-decoration-color: var(--ciano); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.brewers-footer .social-icons { display: flex; gap: .3rem; }
+.brewers-footer .social-icons a { display: grid; place-items: center; width: 48px; height: 48px; color: var(--schiuma); transition: color .2s; }
+.brewers-footer .social-icons a:hover { color: var(--ciano); }
+.brewers-footer .social-icons svg { width: 26px; height: 26px; fill: currentColor; }
+.footer-institutional { padding: 1.5rem var(--lato) 2.2rem; color: var(--grigio); font-size: .9rem; }
+.footer-institutional p { margin: .35rem 0; }
+.footer-institutional strong { color: var(--schiuma); }
+.footer-institutional a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.footer-contacts, .footer-links { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; }
+.footer-contacts span, .footer-links > * { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 .35em; min-height: 32px; }
+.brewers-footer .footer-links button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+@media (max-width: 73.75em) { .piede-corpo { grid-template-columns: 1fr auto; } .piede-link { grid-column: 1 / -1; grid-row: 2; justify-content: start; } }
+@media (max-width: 640px) { .piede-corpo { grid-template-columns: 1fr; gap: 1.6rem; } .piede-link { grid-template-columns: 1fr 1fr; grid-row: auto; } .piede-firma { gap: min(1.2rem, 5vw); } .piede-firma img { width: min(112px, 28vw); } .piede-firma p { font-size: min(1.7rem, 8.4vw); } .piede-firma p span { font-size: min(1.5rem, 7.2vw); } .footer-contacts { flex-direction: column; } .brewers-footer .social-icons { margin-left: -.7rem; } }
+
+/* ---------- Finestra privacy: stessi testi e stesso funzionamento, vestita come il resto ---------- */
+dialog.brewers-privacy { padding: 1.4rem; border: 0; border-radius: 3px; background: var(--telo-2); color: var(--schiuma); box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 20px 60px rgba(0, 0, 0, .7); font: 500 1rem/1.5 var(--testo); }
+dialog.brewers-privacy h2 { color: inherit; font: 400 1.75rem/1.05 var(--stretto); text-transform: uppercase; }
+dialog.brewers-privacy a { color: #86c2f8; }
+dialog.brewers-privacy button { border: 0; border-radius: 3px; background: var(--telo-3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); color: #fff; font-weight: 700; }
+dialog.brewers-privacy button:hover { background: #3a2c30; box-shadow: inset 0 0 0 2px #fff; }
+@media (max-width: 760px) and (min-height: 481px) { dialog.brewers-privacy { right: .8rem; bottom: calc(62px + env(safe-area-inset-bottom) + .8rem); width: calc(100% - 1.6rem); max-height: calc(100dvh - 62px - 60px - 1.6rem); padding: 1.1rem; } }
+
+/* ---------- Ricerca ---------- */
+.kit-cerca { width: min(780px, 100vw); max-width: none; height: min(720px, 88dvh); max-height: none; margin: 7vh auto auto; padding: 0; border: 0; background: var(--telo-2); color: var(--schiuma); font: 400 1rem/1.4 var(--testo); overflow: hidden; }
+.kit-cerca[open] { display: grid; grid-template-rows: auto 1fr auto; }
+.kit-cerca::backdrop { background: rgba(5, 3, 4, .82); }
+.kit-cerca-riga { display: flex; align-items: center; gap: .9rem; padding: 0 1.3rem; border-bottom: 3px solid var(--cobalto); }
+.kit-cerca-riga svg { width: 24px; height: 24px; flex: none; fill: var(--ciano); }
+.kit-cerca input { flex: 1; min-width: 0; height: 76px; border: 0; background: none; color: #fff; font: 400 clamp(1.5rem, 5vw, 2.1rem)/1 var(--stretto); letter-spacing: .02em; outline: none; }
+.kit-cerca input::placeholder { color: #8f8887; }
+.kit-cerca input::-webkit-search-cancel-button { display: none; } .kit-cerca input:focus-visible { outline: 0; } .kit-cerca-riga:focus-within { border-color: var(--ciano); }
+.kit-cerca-chiudi { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+.kit-cerca-chiudi svg { width: 18px; height: 18px; fill: var(--grigio); }
+.kit-cerca-esiti { overflow-y: auto; overscroll-behavior: contain; padding: .5rem 0 1rem; scrollbar-width: thin; }
+.kit-cerca-gruppo { padding: 1rem 1.3rem .35rem; color: var(--grigio); font: 400 1.2rem/1 var(--stretto); letter-spacing: .02em; }
+.kit-cerca-voce { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 1rem; min-height: 60px; padding: .35rem 1.3rem; color: inherit; text-decoration: none; }
+.kit-cerca-voce > img, .kit-cerca-voce > span:first-child { width: 48px; height: 48px; object-fit: cover; object-position: 50% 8%; background: var(--telo-3); display: grid; place-items: center; }
+.kit-cerca-voce > span:first-child svg { width: 20px; height: 20px; fill: #c9c4c2; }
+.kit-cerca-voce i { display: grid; place-items: center; width: 100%; height: 100%; font: 400 1.35rem/1 var(--stretto); } .kit-cerca-voce i.v { background: var(--birra); color: #14100f; } .kit-cerca-voce i.p { color: #ff7a55; box-shadow: inset 0 0 0 2px currentColor; }
+.kit-cerca-voce strong { display: block; font-weight: 700; }
+.kit-cerca-voce small { color: var(--grigio); font-size: .88rem; }
+.kit-cerca-voce em { font: 400 1.5rem/1 var(--stretto); }
+.kit-cerca-voce:is([aria-selected='true'], :hover) { background: var(--cobalto); color: #fff; }
+.kit-cerca-voce:is([aria-selected='true'], :hover) small { color: #dcebfa; }
+.kit-cerca mark { background: none; color: var(--ciano); }
+.kit-cerca-voce:is([aria-selected='true'], :hover) mark { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+.kit-cerca-piede { display: flex; gap: 1.2rem; padding: .75rem 1.3rem; background: var(--telo); color: var(--grigio); font-size: .85rem; }
+@media (max-width: 760px) { .kit-cerca { height: 100dvh; margin: 0; } .kit-cerca-piede { display: none; } }
+@media (prefers-reduced-motion: reduce) { #header-container *, #footer-container * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

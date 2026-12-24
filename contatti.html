@@ -1,177 +1,63 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <link rel="shortcut icon" type="image/x-icon" href="../images/logo_brewers_trimmed.png">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contatti - Brewers</title>
-  <link rel="stylesheet" href="./ServerCode/vendor/fontawesome-6.5.0/css/all.min.css" />
-  <style>
-    @font-face {
-      font-family: 'Strike Fighter Laser';
-      src: url('Font/strikefighterlaser.ttf') format('truetype');
-      font-weight: normal; font-style: normal;
-    }
-    :root{
-      --bg:#0a0a0a; --panel:#0b0b0b; --accent:#00aaff; --text:#ffffff;
-      --muted:#c7c7c7; --card:#ffffff; --ink:#000000; --shadow:0 4px 12px rgba(0,0,0,0.12);
-    }
-    body{ margin:0; background:var(--bg); color:var(--text); font-family:Arial,sans-serif; }
-    a{ color:inherit; text-decoration:none; }
-    img{ display:block; max-width:100%; height:auto; }
-    button{ cursor:pointer; border:none; background:none; color:inherit; }
-    #header-container,#footer-container{ width:100%; }
-    #header-container{ position:sticky; top:0; z-index:1000; background:#090909; }
-
-    /* SOCIAL */
-    .social-vertical{ display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; padding:2rem 1rem; box-sizing:border-box; }
-    .social-block{ position:relative; height:260px; overflow:hidden; text-align:center; cursor:pointer; border-radius:12px; transition:transform .3s ease; outline:1px solid rgba(255,255,255,.06); }
-    .social-block .bg-image{ position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; transition:transform .4s ease; }
-    .social-block::before{ content:""; position:absolute; inset:0; background-color:rgba(0,0,0,.55); z-index:1; }
-    .social-block .content{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; width:100%; color:#fff; padding:1rem; box-sizing:border-box; }
-    .social-block i{ font-size:3rem; margin-bottom:.8rem; color:#9AD7F3; }
-    .social-block p{ margin:0; font-size:1rem; padding:0 1rem; color:#eee; }
-    .social-block:hover .bg-image{ transform:scale(1.1); }
-    @media (max-width:1024px){ .social-vertical{ grid-template-columns:repeat(2,1fr); } .social-block:first-child{ grid-column:1 / -1; } }
-    @media (max-width:600px){
-      .social-vertical{ grid-template-columns:repeat(2,1fr); gap:.75rem; padding:1.5rem; }
-      .social-block{ height:180px; } .social-block i{ font-size:2.2rem; } .social-block p{ font-size:.85rem; }
-      .social-block:first-child{ grid-column:1 / -1; }
-    }
-
-    /* INSTAGRAM FEED */
-    .instagram-feed{ padding:3rem 1rem; text-align:center; background:radial-gradient(ellipse at top, rgba(220,39,67,.10), transparent 60%); }
-    .instagram-feed h2{ color:#fff; font-family:'Strike Fighter Laser',sans-serif; font-size:1.8rem; margin:0 0 .6rem; }
-    .instagram-feed .ig-subtitle{ color:var(--muted); font-size:.95rem; margin:0 0 2rem; }
-    .instagram-feed-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.75rem; max-width:1200px; margin:0 auto; justify-items:center; align-items:start; }
-    .instagram-card{ position:relative; width:100%; max-width:360px; border-radius:22px; padding:3px; background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); box-shadow:0 10px 26px rgba(0,0,0,.45); transition:transform .35s ease, box-shadow .35s ease; }
-    .instagram-card:hover{ transform:translateY(-8px) scale(1.02); box-shadow:0 18px 40px rgba(0,0,0,.6); }
-    .instagram-card-inner{ background:#0b0b0b; border-radius:19px; overflow:hidden; padding:12px 12px 4px; height:640px; display:flex; flex-direction:column; }
-    .instagram-card-header{ display:flex; align-items:center; gap:.5rem; justify-content:center; color:#fff; font-weight:bold; letter-spacing:1.5px; text-transform:uppercase; font-size:.78rem; padding:.3rem 0 .8rem; }
-    .instagram-card-header i{ font-size:1.15rem; background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); -webkit-background-clip:text; background-clip:text; color:transparent; }
-    .instagram-card .instagram-media{ margin:0 auto; flex:1 1 auto; width:100%; border:0; border-radius:3px; }
-    .instagram-feed [hidden]{display:none;}
-    .instagram-control{max-width:36rem;margin:0 auto 2rem;}
-    .instagram-control button{font:inherit;font-weight:700;color:#0b0c10;background:#66fcf1;border:0;border-radius:10px;padding:.65rem 1rem;cursor:pointer;}
-    .instagram-profile{color:#66fcf1;}
-    @media (max-width:900px){ .instagram-feed-grid{ grid-template-columns:1fr; justify-items:center; } .instagram-card{ max-width:420px; } }
-
-    /* Keep Instagram's minimum embed width reachable inside narrow cards. */
-    @media (max-width:420px){
-      .instagram-feed{padding-left:10px;padding-right:10px;}
-      .instagram-feed-grid{grid-template-columns:minmax(0,1fr);}
-      .instagram-card{box-sizing:border-box;min-width:0;}
-      .instagram-card-inner{min-width:0;padding-left:0;padding-right:0;overflow-x:auto;}
-      .instagram-card .instagram-media{box-sizing:border-box;flex-shrink:0 !important;}
-    }
-
-    </style>
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social · Brewers Basket</title>
+<meta name="description" content="I canali social ufficiali dei Brewers Basket: Instagram, WhatsApp, TikTok, YouTube e LinkedIn.">
+<meta property="og:title" content="Social · Brewers Basket">
+<meta property="og:description" content="I canali social ufficiali dei Brewers Basket: Instagram, WhatsApp, TikTok, YouTube e LinkedIn.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://www.brewersbasketball.it/contatti.html">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/club.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+<script src="ServerCode/site-data.js"></script>
+<script src="ServerCode/content-safety.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js"></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
-  <div id="header-container"></div>
-
-  <!-- SOCIAL -->
-  <section class="social-vertical">
-    <a href="https://www.instagram.com/brewersbasketballmilano" target="_blank" class="social-block">
-      <div class="bg-image" style="background-image:url('../images/list_picture/DSC08708.jpg');"></div>
-      <div class="content"><i class="fab fa-instagram"></i><p style="font-family:'Strike Fighter Laser',sans-serif;">Instagram</p></div>
-    </a>
-    <a href="https://whatsapp.com/channel/0029VasaUn7CBtxA6i1vhs2r" target="_blank" class="social-block">
-      <div class="bg-image" style="background-image:url('../images/list_picture/DSC08720.jpg');"></div>
-      <div class="content"><i class="fab fa-whatsapp"></i><p style="font-family:'Strike Fighter Laser',sans-serif;">Whatsapp</p></div>
-    </a>
-    <a href="https://www.tiktok.com/@brewersbasketballmilano" target="_blank" class="social-block">
-      <div class="bg-image" style="background-image:url('../images/list_picture/DSC08944.jpg');"></div>
-      <div class="content"><i class="fab fa-tiktok"></i><p style="font-family:'Strike Fighter Laser',sans-serif;">TikTok</p></div>
-    </a>
-    <a href="https://www.youtube.com/@sverza-x-brewers" target="_blank" class="social-block">
-      <div class="bg-image" style="background-image:url('../images/list_picture/DSC08947.jpg');"></div>
-      <div class="content"><i class="fab fa-youtube"></i><p style="font-family:'Strike Fighter Laser',sans-serif;">YouTube</p></div>
-    </a>
-    <a href="https://www.linkedin.com/company/brewers-basket-asd" target="_blank" class="social-block">
-      <div class="bg-image" style="background-image:url('../images/list_picture/DSC08875.jpg');"></div>
-      <div class="content"><i class="fab fa-linkedin"></i><p style="font-family:'Strike Fighter Laser',sans-serif;">LinkedIn</p></div>
-    </a>
-  </section>
-
-  <!-- INSTAGRAM FEED -->
-  <section class="instagram-feed">
-    <h2 id="instagram-title" tabindex="-1">I nostri ultimi post Instagram</h2>
-    <p class="ig-subtitle">Seguici su Instagram per non perderti nulla</p>
+<body class="kit pagina-social">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div id="header-container"></div>
+<main id="contenuto">
+  <section class="fascia" aria-label="Canali ufficiali"><div class="campo canali"><h1 class="titolo-pagina" style="--em:4.2">Social</h1>
+      <a href="https://www.instagram.com/brewersbasketballmilano" target="_blank" rel="noopener noreferrer" style="--n:0"><span class="canale-foto"><img src="kit/media/foto/dsc08708-800-4db4a6d4c4.webp" alt=""></span><span class="canale-nome"><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#instagram"></use></svg>Instagram</span></a>
+      <a href="https://whatsapp.com/channel/0029VasaUn7CBtxA6i1vhs2r" target="_blank" rel="noopener noreferrer" style="--n:1"><span class="canale-foto"><img src="kit/media/foto/dsc08720-800-0df057bef0.webp" alt="" style="object-position:22% 30%"></span><span class="canale-nome"><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#whatsapp"></use></svg>Whatsapp</span></a>
+      <a href="https://www.tiktok.com/@brewersbasketballmilano" target="_blank" rel="noopener noreferrer" style="--n:2"><span class="canale-foto"><img src="kit/media/foto/dsc08944-800-a0b3eeccbb.webp" alt=""></span><span class="canale-nome"><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#tiktok"></use></svg>TikTok</span></a>
+      <a href="https://www.youtube.com/@sverza-x-brewers" target="_blank" rel="noopener noreferrer" style="--n:3"><span class="canale-foto"><img src="kit/media/foto/dsc08947-800-3ca00564da.webp" alt=""></span><span class="canale-nome"><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#youtube"></use></svg>YouTube</span></a>
+      <a href="https://www.linkedin.com/company/brewers-basket-asd" target="_blank" rel="noopener noreferrer" style="--n:4"><span class="canale-foto"><img src="kit/media/foto/dsc08875-800-e016b73a4e.webp" alt="" style="object-position:72% 30%"></span><span class="canale-nome"><svg class="icona" aria-hidden="true"><use href="./kit/icone.svg#linkedin"></use></svg>LinkedIn</span></a>
+  </div></section>
+  <section class="sezione trasferta instagram-feed"><div class="campo">
+    <div class="testata-sezione"><h2 class="titolo" id="instagram-title" tabindex="-1">I nostri ultimi post Instagram</h2><p class="sommario">Seguici su Instagram per non perderti nulla</p></div>
     <div class="instagram-control" data-instagram-control>
       <p>Se carichi i post, Instagram riceverà dati della connessione, come l’indirizzo IP, e saprà quali post hai richiesto. Puoi revocare la scelta da Preferenze privacy.</p>
-      <button type="button" data-instagram-load aria-controls="instagram-posts">Carica i post Instagram</button>
+      <button type="button" class="bottone" data-instagram-load aria-controls="instagram-posts">Carica i post Instagram</button>
       <p id="instagram-status" role="status"></p>
     </div>
-    <p><a class="instagram-profile" href="https://www.instagram.com/brewersbasketballmilano/" target="_blank" rel="noopener noreferrer">Apri il profilo su Instagram</a></p>
+    <p><a class="rimando" href="https://www.instagram.com/brewersbasketballmilano/" target="_blank" rel="noopener noreferrer">Apri il profilo su Instagram</a></p>
     <div class="instagram-feed-grid" id="instagram-posts" hidden></div>
     <template id="instagram-posts-template">
-      <div class="instagram-card">
-        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
-          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
-          <iframe class="instagram-media" data-src="https://www.instagram.com/p/DbLFaPrIpFw/embed/" title="Post Instagram Brewers 1 di 3" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </div>
-      <div class="instagram-card">
-        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
-          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
-          <iframe class="instagram-media" data-src="https://www.instagram.com/p/DZUv1wYiMym/embed/" title="Post Instagram Brewers 2 di 3" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </div>
-      <div class="instagram-card">
-        <div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole">
-          <div class="instagram-card-header"><i class="fab fa-instagram"></i> Post</div>
-          <iframe class="instagram-media" data-src="https://www.instagram.com/p/DYwruftI5dY/embed/" title="Post Instagram Brewers 3 di 3" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </div>
+      <div class="instagram-card"><div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole"><iframe class="instagram-media" data-src="https://www.instagram.com/p/DbLFaPrIpFw/embed/" title="Post Instagram Brewers 1 di 3" referrerpolicy="no-referrer"></iframe></div></div>
+      <div class="instagram-card"><div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole"><iframe class="instagram-media" data-src="https://www.instagram.com/p/DZUv1wYiMym/embed/" title="Post Instagram Brewers 2 di 3" referrerpolicy="no-referrer"></iframe></div></div>
+      <div class="instagram-card"><div class="instagram-card-inner" tabindex="0" aria-label="Post Instagram, contenuto scorrevole"><iframe class="instagram-media" data-src="https://www.instagram.com/p/DYwruftI5dY/embed/" title="Post Instagram Brewers 3 di 3" referrerpolicy="no-referrer"></iframe></div></div>
     </template>
-  </section>
-
-  <div id="footer-container"></div>
-
-  <script>
-    // Header/Footer
-    fetch('widget/brewers_header.html')
-      .then(r=>{ if(!r.ok) throw new Error('Errore header'); return r.text(); })
-      .then(html=>{
-        document.getElementById('header-container').innerHTML=html;
-        const script = document.createElement("script");
-        script.src = "ServerCode/brewers_header.js?v=phase1";
-        document.body.appendChild(script);
-        // Bind del menu mobile
-        const icon = document.getElementById('menu-icon');
-        const iconFixed = document.getElementById('menu-icon-fixed');
-        const menu = document.getElementById('brewers-menu');
-        const overlay = document.getElementById('menu-overlay');
-        function toggleMenu(){
-          if(!menu||!overlay) return;
-          const opening = !menu.classList.contains('open');
-          menu.classList.toggle('open');
-          overlay.classList.toggle('active');
-          if(icon) icon.classList.add('bounce');
-          if(iconFixed) iconFixed.classList.add('bounce');
-          setTimeout(()=>{ icon&&icon.classList.remove('bounce'); iconFixed&&iconFixed.classList.remove('bounce'); },500);
-          if(iconFixed) iconFixed.style.display = opening ? 'block' : 'none';
-        }
-        icon && icon.addEventListener('click', toggleMenu);
-        iconFixed && iconFixed.addEventListener('click', toggleMenu);
-        overlay && overlay.addEventListener('click', ()=>{
-          menu && menu.classList.remove('open');
-          overlay && overlay.classList.remove('active');
-          if(iconFixed) iconFixed.style.display='none';
-        });
-      })
-      .catch(err=>console.error('Header:',err));
-    
-    fetch('widget/brewers_footer.html')
-      .then(r=>r.text()).then(d=>document.getElementById('footer-container').innerHTML=d);
-
-    </script>
+  </div></section>
+</main>
+<div id="footer-container"></div>
 </body>
 </html>
-
-
-
-

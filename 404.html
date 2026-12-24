@@ -1,324 +1,41 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Brewers — 404 | Work in Progress</title>
-  <link href="./Font/web/google/404.css" rel="stylesheet">
-  <style>
-    :root{
-      --bg:#000;
-      --panel:#0a0a0a;
-      --primary:#0094FF;
-      --primary-2:#0069BF;
-      --text:#fff;
-      --muted:#b9c7d6;
-      --glow: rgba(0, 148, 255, .55);
-      --court-wood-1:#1a1a1a;
-      --court-wood-2:#0f0f0f;
-      --line:#0d6ebd;
-      --warning:#ffb84d;
-    }
-
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0; background:var(--bg); color:var(--text);
-      font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      display:flex; flex-direction:column; min-height:100dvh;
-      overflow-x:hidden;
-    }
-
-    /* Header sticky come nel tuo esempio */
-    #header-container{
-      position:sticky; top:0; z-index:1000; background:#090909; width:100%;
-      box-shadow: 0 6px 24px #0008;
-    }
-
-    /* Sezione principale con campo da basket stilizzato */
-    .court{
-      position:relative; flex:1; display:flex; align-items:center; justify-content:center;
-      padding: clamp(40px, 6vw, 80px) 20px;
-      overflow:hidden;
-      background: linear-gradient(180deg, #000 0%, #05080e 100%);
-    }
-
-    /* parquet */
-    .court::before{
-      content:""; position:absolute; inset:0; z-index:0; opacity:.18;
-      background: linear-gradient(90deg, var(--court-wood-1) 0 60px, var(--court-wood-2) 60px 120px);
-      background-size:120px 100%;
-      mask-image: radial-gradient(1200px 600px at 50% 110%, #000 55%, transparent 80%);
-    }
-
-    /* linee campo */
-    .court::after{
-      content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.45;
-      background:
-        radial-gradient(240px 120px at 50% 100%, transparent 75%, var(--line) 76%, transparent 79%) no-repeat,
-        radial-gradient(240px 120px at 50% 0%, transparent 75%, var(--line) 76%, transparent 79%) no-repeat,
-        linear-gradient(0deg, transparent calc(50% - 1px), var(--line) calc(50%), transparent calc(50% + 1px)),
-        linear-gradient(90deg, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px));
-      background-size: 100% 300px, 100% 300px, 100% 100%, 100% 100%;
-      background-position: 50% calc(100% + 30px), 50% -30px, center, center;
-      filter: drop-shadow(0 0 12px #0077ff44);
-    }
-
-    .wrap{
-      position:relative; z-index:1;
-      width:min(1100px, 94vw); text-align:center;
-    }
-
-    /* Barra “work zone” a tema panchina */
-    .bench-tape{
-      --a:#0b1b2e; --b:#0f2d52;
-      position:absolute; left:-6vw; right:-6vw;
-      top: -12px; height:48px; transform: rotate(-3deg);
-      background: repeating-linear-gradient(45deg, var(--a) 0 26px, var(--b) 26px 52px);
-      border:2px solid #123a67; box-shadow:0 10px 28px #0009, inset 0 0 0 1px #ffffff10;
-      display:flex; align-items:center; justify-content:center;
-      font-weight:900; letter-spacing:.14em; text-transform:uppercase; font-size:12px; color:#cfe8ffcc;
-      overflow:hidden;
-    }
-    .bench-tape::after{
-      content:"ATTENZIONE • AREA DI LAVORO • TIMEOUT TECNICO • ATTENZIONE • ";
-      white-space:nowrap; animation: marquee 8s linear infinite;
-    }
-    @keyframes marquee{ to{ transform: translateX(-50%);} }
-
-    /* Tabellone 404 — forzato su UNA riga */
-    .scoreboard{
-      margin: clamp(60px, 9vw, 120px) auto 10px;
-      display:flex; flex-wrap:nowrap; align-items:stretch; justify-content:center;
-      gap:10px; filter: drop-shadow(0 8px 24px var(--glow));
-      white-space:nowrap; /* blocca qualsiasi a-capo */
-    }
-    .scoreboard > *{ flex:0 0 auto; } /* nessun wrap degli elementi */
-
-    .digit{
-      background: radial-gradient(120% 120% at 30% 20%, #0b2a4f 0%, #071629 50%, #050b15 100%);
-      border:1px solid #194c81;
-      border-radius:14px; padding: clamp(14px, 2vw, 18px);
-      display:flex; align-items:center; justify-content:center;
-      font-weight:900; letter-spacing:.06em;
-      font-size: clamp(34px, 10vw, 84px);
-      text-shadow: 0 0 16px #00a2ff66, 0 0 36px #0077ff44;
-      position:relative; color:#e6f4ff;
-    }
-    .digit::after{
-      content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-      background: radial-gradient(60% 35% at 50% 15%, #ffffff22, transparent 70%);
-    }
-    .slash{
-      display:flex; align-items:center; justify-content:center;
-      font-weight:900; color:#6fbefc; font-size: clamp(24px, 6vw, 42px);
-      opacity:.9
-    }
-
-    .headline{
-      margin: 6px 0 12px;
-      font-weight:900; letter-spacing:.08em; text-transform:uppercase;
-      font-size: clamp(22px, 5.8vw, 54px);
-      background: repeating-linear-gradient(100deg, #00A2FF 0 10px, #34c1ff 10px 20px, #0a1a2b 20px 36px);
-      -webkit-background-clip:text; background-clip:text; color:transparent;
-      animation: stripes 2.1s linear infinite;
-      text-shadow: 0 0 24px #00c8ff33, 0 2px 0 #0007;
-    }
-    @keyframes stripes{ to { background-position: 160px 0; } }
-
-    .sub{
-      color:var(--muted);
-      font-size: clamp(14px, 2.5vw, 18px);
-      margin-bottom: 0; /* niente spazio per i bottoni rimossi */
-    }
-
-    /* Canestro SVG fisso in alto a destra */
-    .hoop{
-      position:absolute; right: clamp(-40px, -6vw, -20px); top: clamp(40px, 6vw, 80px);
-      width: clamp(120px, 22vw, 220px); opacity:.85; filter: drop-shadow(0 10px 20px #000a);
-      z-index:1; transform: rotate(6deg);
-    }
-
-    /* Palla che rimbalza */
-    .ball{
-      --size: clamp(40px, 10vw, 90px);
-      position:absolute; left: 8vw; bottom: 18vh;
-      width: var(--size); height: var(--size); border-radius:50%;
-      background: radial-gradient(120% 120% at 30% 20%, #ffb65a, #e07b1e 40%, #a54d00 100%);
-      box-shadow: inset 0 -6px 10px #0006, 0 20px 34px #000a, 0 0 0 2px #6b2f00;
-      animation: bounce 1.8s cubic-bezier(.2,.75,.3,1) infinite, spin 2.8s linear infinite;
-      z-index:1;
-    }
-    .ball::before,.ball::after{
-      content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
-      border:3px solid #6b2f00; box-shadow: inset 0 0 0 2px #0004;
-      clip-path: polygon(0 0, 100% 0, 100% 55%, 0 55%);
-    }
-    .ball::after{ clip-path: polygon(0 45%, 100% 45%, 100% 100%, 0 100%);}
-
-    @keyframes bounce{
-      0%, 100% { transform: translateY(0) scale(1); }
-      45% { transform: translateY(-22vh) scale(1.02); }
-      50% { transform: translateY(-22vh) scale(1.02); }
-      90% { transform: translateY(0) scale(0.97); }
-    }
-    @keyframes spin{ to{ transform: rotate(360deg); } }
-
-    /* Scia e ombra palla */
-    .trail{
-      position:absolute; width: 34vw; height: 8px; left: 8vw; bottom: calc(18vh + var(--size)/2);
-      background: radial-gradient(80% 100% at 0% 50%, #00a2ff33 0, transparent 80%);
-      filter: blur(3px); animation: trail 1.8s cubic-bezier(.2,.75,.3,1) infinite;
-    }
-    @keyframes trail{
-      0% { transform: translateX(0); opacity:.25;}
-      45%{ transform: translateX(16vw); opacity:.7;}
-      100%{ transform: translateX(0); opacity:.0;}
-    }
-    .shadow{
-      position:absolute; left: 8vw; bottom: 16vh; width: clamp(60px, 14vw, 120px); height: clamp(10px, 2.6vw, 22px);
-      background: radial-gradient(60% 60% at 50% 50%, #0008 0, transparent 70%);
-      animation: squish 1.8s cubic-bezier(.2,.75,.3,1) infinite;
-      filter: blur(2px);
-    }
-    @keyframes squish{
-      0%,100% { transform: scaleX(1); opacity:.35}
-      45% { transform: scaleX(.75); opacity:.15}
-    }
-
-    /* Footer */
-    #footer-container{ margin-top: 30px; }
-
-    /* Responsività */
-    @media (max-width: 768px){
-      .bench-tape{ height:44px; transform: rotate(-2.2deg); }
-      .hoop{ right:-40px; top: 50px; }
-    }
-
-    /* Accessibilità: riduzione animazioni */
-    @media (prefers-reduced-motion: reduce){
-      .ball, .trail, .shadow, .headline, .bench-tape::after { animation: none !important; }
-    }
-  </style>
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagina non trovata · Brewers Basket</title>
+<meta name="description" content="La pagina che cerchi è fuori dal rettangolo.">
+<meta name="theme-color" content="#0f0b0c">
+<base href="/">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/club.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+<script src="ServerCode/site-data.js"></script>
+<script src="ServerCode/content-safety.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js"></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/tiro.js"></script>
+<script defer src="ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
-
-  <!-- Header dinamico (stesso metodo del tuo esempio) -->
-  <div id="header-container"></div>
-
-  <section class="court" role="main" aria-labelledby="wip-title">
-    <div class="bench-tape" aria-hidden="true"></div>
-
-    <!-- Canestro -->
-    <svg class="hoop" viewBox="0 0 200 180" aria-hidden="true">
-      <defs>
-        <linearGradient id="rim" x1="0" x2="1">
-          <stop offset="0" stop-color="#ff7a1a"/>
-          <stop offset="1" stop-color="#d54d00"/>
-        </linearGradient>
-        <linearGradient id="back" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="#0d2a4f"/>
-          <stop offset="1" stop-color="#071527"/>
-        </linearGradient>
-      </defs>
-      <rect x="10" y="10" width="180" height="120" rx="10" fill="url(#back)" stroke="#1b4f86" stroke-width="3"/>
-      <rect x="70" y="30" width="60" height="50" fill="none" stroke="#2f78c2" stroke-width="3"/>
-      <ellipse cx="100" cy="90" rx="42" ry="10" fill="none" stroke="url(#rim)" stroke-width="8"/>
-      <g stroke="#bbe2ff" stroke-width="2" opacity=".9">
-        <line x1="60" y1="92" x2="100" y2="128"/>
-        <line x1="140" y1="92" x2="100" y2="128"/>
-        <line x1="75" y1="92" x2="100" y2="130"/>
-        <line x1="125" y1="92" x2="100" y2="130"/>
-        <line x1="90" y1="92" x2="100" y2="132"/>
-        <line x1="110" y1="92" x2="100" y2="132"/>
-      </g>
-    </svg>
-
-    <!-- Palla & scie -->
-    <div class="ball" aria-hidden="true"></div>
-    <div class="trail" aria-hidden="true"></div>
-    <div class="shadow" aria-hidden="true"></div>
-
-    <div class="wrap">
-      <div class="scoreboard" aria-hidden="true">
-        <div class="digit">4</div>
-        <div class="slash">/</div>
-        <div class="digit">0</div>
-        <div class="slash">/</div>
-        <div class="digit">4</div>
-      </div>
-
-      <h1 id="wip-title" class="headline">WORK IN PROGRESS</h1>
-      <p class="sub">La pagina che cerchi è fuori dal rettangolo: stiamo preparando lo schema! 🛠️🏀</p>
-    </div>
-  </section>
-
-  <div id="footer-container"></div>
-
-  <script>
-    // === Carica HEADER come nel tuo esempio ===
-    fetch('widget/brewers_header.html')
-      .then(response => {
-        if (!response.ok) throw new Error('Errore nel caricamento dell header');
-        return response.text();
-      })
-      .then(data => {
-        document.getElementById('header-container').innerHTML = data;
-
-        const script = document.createElement("script");
-        script.src = "ServerCode/brewers_header.js?v=phase1";
-        document.body.appendChild(script);
-        
-        const icon = document.getElementById("menu-icon");
-        const iconFixed = document.getElementById("menu-icon-fixed");
-        const menu = document.getElementById("brewers-menu");
-        const overlay = document.getElementById("menu-overlay");
-
-        function toggleMenu() {
-          const isOpening = !menu.classList.contains("open");
-          menu.classList.toggle("open");
-          overlay.classList.toggle("active");
-
-          icon.classList.add("bounce");
-          iconFixed.classList.add("bounce");
-
-          setTimeout(() => {
-            icon.classList.remove("bounce");
-            iconFixed.classList.remove("bounce");
-          }, 500);
-
-          if (isOpening) {
-            setTimeout(() => { iconFixed.style.display = "block"; }, 300);
-          } else {
-            iconFixed.style.display = "none";
-          }
-        }
-
-        icon.addEventListener("click", toggleMenu);
-        iconFixed.addEventListener("click", toggleMenu);
-        overlay.addEventListener("click", () => {
-          menu.classList.remove("open");
-          overlay.classList.remove("active");
-          iconFixed.style.display = "none";
-        });
-      })
-      .catch(error => console.error('Errore:', error));
-
-    // === Carica FOOTER come nel tuo esempio ===
-    fetch('widget/brewers_footer.html')
-      .then(response => {
-        if (!response.ok) throw new Error('Errore nel caricamento del footer');
-        return response.text();
-      })
-      .then(data => {
-        document.getElementById('footer-container').innerHTML = data;
-      })
-      .catch(error => console.error('Errore:', error));
-
-    // Redirect automatico opzionale (commenta se non serve)
-    // setTimeout(()=>{ window.location.href='/' }, 10000);
-  </script>
+<body class="kit pagina-quattro">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div id="header-container"></div>
+<main id="contenuto" class="palazzetto">
+  <canvas id="tiro" aria-hidden="true"></canvas>
+  <div class="fascia palazzetto-testo"><div class="campo">
+    <h1><span class="quattro-num laser">404</span><span class="titolo-2">Work in progress</span></h1>
+    <p class="sommario">La pagina che cerchi è fuori dal rettangolo: stiamo preparando lo schema! 🛠️🏀</p>
+    <p class="azioni"><a class="bottone" href="./">Torna alla home</a><a class="bottone vuoto" href="./calendario.html">Calendario</a><button type="button" class="bottone vuoto" data-kit-cerca>Cerca</button></p>
+    <p class="nota tiro-nota" id="tiro-nota">Già che sei qui: trascina la palla e lasciala andare. <span id="tiro-punti" role="status"></span></p>
+  </div></div>
+</main>
+<script>document.querySelector('.salta').href = location.pathname + location.search + '#contenuto';</script>
+<div id="footer-container"></div>
 </body>
 </html>

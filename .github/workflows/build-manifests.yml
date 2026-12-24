@@ -7,6 +7,11 @@ name: Rigenera manifest partite/articoli
 # file presenti nel repo, così aggiungere/modificare una partita o un
 # articolo non richiede alcun passaggio manuale: basta fare il commit
 # dei file come sempre.
+#
+# Tiene aggiornate anche le versioni leggere delle foto (kit/media), nuove
+# o sostituite con lo stesso nome. Gli originali vengono solo letti. Se le
+# foto danno problemi i manifest si pubblicano lo stesso e il workflow, alla
+# fine, risulta fallito per farsi notare.
 
 on:
   push:
@@ -15,6 +20,14 @@ on:
       - 'partite/**'
       - 'articoli_per_news/**'
       - 'scripts/build_manifests.py'
+      # Foto di cui il sito usa una versione leggera. kit/media non è in
+      # elenco: è ciò che questo workflow scrive.
+      - 'roster/images/**'
+      - 'roster/stats/**'
+      - 'roster/brewers_roster.json'
+      - 'roster/multiseason/identities.json'
+      - 'images/**'
+      - 'kit/strumenti/**'
       - '.github/workflows/build-manifests.yml'
       - '!partite/manifest.json'
       - '!articoli_per_news/manifest.json'
@@ -31,35 +44,87 @@ permissions:
 concurrency:
   group: public-static-publication
   cancel-in-progress: false
+  # In coda si aspetta il proprio turno. Senza questa riga un push annullerebbe
+  # la pubblicazione sportiva o del roster già in attesa nello stesso gruppo.
+  queue: max
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
+      # Lo stato di adesso, non quello del push: mentre si aspettava in coda
+      # può essere già passato un altro workflow.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Genera i manifest
-        run: python3 scripts/build_manifests.py
-
-      - name: Commit se ci sono cambiamenti
+      - name: Aggiorna manifest e foto leggere, commit se ci sono cambiamenti
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- partite/manifest.json articoli_per_news/manifest.json; then
-            echo "Nessun cambiamento, manifest già aggiornati."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add partite/manifest.json articoli_per_news/manifest.json
-          git commit -m "chore: aggiorna manifest partite/articoli [skip ci]"
-          git push
-          # GITHUB_TOKEN pushes do not trigger a Pages build automatically.
-          gh api --method POST "repos/${{ github.repository }}/pages/builds"
+          manifest=(partite/manifest.json articoli_per_news/manifest.json)
+          foto=(kit/media kit/media.js ':(glob)**/*.html')
+
+          # ffmpeg si installa solo se c'è davvero una foto da convertire.
+          # Se manca o una foto è illeggibile, la pagina usa l'originale.
+          aggiorna_foto() {
+            local stato
+            stato=$(node kit/strumenti/genera-media.mjs --verifica) && return 0
+            if grep -qE '^da (convertire|misurare)' <<< "$stato" && ! command -v ffmpeg > /dev/null; then
+              { sudo timeout 120 apt-get update -qq && sudo timeout 300 apt-get install -y -qq --no-install-recommends ffmpeg; } > /dev/null ||
+                echo "::warning::ffmpeg non installato: per ora le foto nuove restano quelle originali"
+            fi
+            timeout 480 node kit/strumenti/genera-media.mjs
+          }
+
+          errore_foto=no
+          for tentativo in 1 2 3; do
+            python3 scripts/build_manifests.py
+            git add -- "${manifest[@]}"
+            if [ -f kit/strumenti/genera-media.mjs ]; then
+              if aggiorna_foto; then
+                errore_foto=no
+                git add -A -- "${foto[@]}"
+              else
+                errore_foto=si   # niente lavori a metà: le foto restano com'erano
+                git checkout -q -- "${foto[@]}"
+                git clean -fdq -- kit/media
+              fi
+            fi
+            if git diff --cached --quiet; then
+              echo "Nessun cambiamento, manifest e foto già aggiornati."
+              break
+            fi
+            messaggio="chore: aggiorna manifest partite/articoli [skip ci]"
+            git diff --cached --quiet -- "${foto[@]}" || messaggio="chore: aggiorna manifest e foto leggere [skip ci]"
+            git commit -q -m "$messaggio"
+            if git push origin HEAD:main; then
+              # GITHUB_TOKEN pushes do not trigger a Pages build automatically.
+              for prova in 1 2 3; do
+                gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" && break
+                [ "$prova" -lt 3 ] || exit 1
+                sleep 10
+              done
+              break
+            fi
+            # Qualcuno ha pubblicato nel frattempo: mai forzare, si riparte dal nuovo main.
+            [ "$tentativo" -lt 3 ] || { echo "::error::main continua a cambiare: rilanciare il workflow"; exit 1; }
+            sleep $((tentativo * 5))
+            git fetch -q --no-tags --depth=1 origin main
+            git reset -q --hard FETCH_HEAD
+          done
+          if [ "$errore_foto" = si ]; then
+            echo "::error::Foto leggere non aggiornate (i manifest sì): vedere il messaggio qui sopra"
+            exit 1
+          fi

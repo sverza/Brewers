@@ -1,0 +1,228 @@
+/* BREWERS KIT — sistema visivo ricavato dalla maglia da gara.
+   Lettering della maglia, in cobalto: nome della pagina e tutto ciò che è cucito sulla schiena (cognome, numero).
+   Bebas: numeri e titoli. Manrope: testo.
+   Ambra = birra: una vittoria dei Brewers oppure la prossima partita, nient'altro.
+   Cobalto = Brewers. Bianco = avversari. Ciano = dove sei e cosa è scelto. Arancio = sconfitta. */
+
+@font-face { font-family: 'Strike Fighter Laser'; src: url('../Font/strikefighterlaser.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Bebas Neue'; src: url('../Font/web/google/JTUSjIg69CK48gW7PXoo9Wdhyzbi.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20C0; }
+@font-face { font-family: 'Bebas Neue'; src: url('../Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'Manrope'; font-weight: 200 800; src: url('../Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; src: url('../Font/web/google/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 600; src: url('../Font/web/google/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --telo: #0f0b0c;
+  --telo-2: #181213;
+  --telo-3: #241b1d;
+  --cucitura: rgba(255, 255, 255, .13);
+  --cobalto: #1476d3;
+  --cobalto-chiaro: #4aa3f2;
+  --ciano: #2bb8d6;
+  --birra: #f0a51f;
+  --birra-scura: #b96f08;
+  --schiuma: #f5f6f4;
+  --arancio: #ec5a33;
+  --grigio: #a9a4a3;
+  --trasferta: #f3f7fa;
+  --inchiostro: #14100f;
+
+  --laser: 'Strike Fighter Laser', 'Bebas Neue', Impact, sans-serif;
+  --stretto: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --testo: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cassa: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  --margine: clamp(1.1rem, 4.2vw, 4rem);
+  --largo: calc(min(100vw, 1400px + 2 * var(--margine)) - 2 * var(--margine));   /* larghezza utile di una riga */
+  --aria: clamp(3rem, 7vw, 6.5rem);
+  --testata: 72px;
+  --raggio: 3px;
+  --tratto: 162deg;                    /* inclinazione delle righe sulla maglia */
+  --scatto: cubic-bezier(.2, .9, .25, 1);
+}
+
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--telo); color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: calc(var(--testata) + 1rem); -webkit-text-size-adjust: 100%; }
+body.kit { margin: 0; background: var(--telo); color: var(--schiuma); font: 400 1.0625rem/1.6 var(--testo); overflow-x: clip; }
+.kit :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; }
+.kit :where(ul, ol)[class] { padding: 0; list-style: none; }
+.kit img { max-width: 100%; }
+.kit :where(a) { color: inherit; }
+.kit :where(button, input, select, textarea) { font: inherit; color: inherit; }
+.kit button { cursor: pointer; }
+.kit :focus-visible { outline: 3px solid var(--ciano); outline-offset: 3px; border-radius: 2px; }
+.kit .trasferta :focus-visible { outline-color: #0d5fae; }
+.kit ::selection { background: var(--cobalto); color: #fff; }
+.kit [hidden] { display: none !important; }
+.kit main { display: block; min-height: calc(100vh - var(--testata)); }
+#header-container { min-height: var(--testata); }
+
+.salta { position: fixed; left: 1rem; top: -5rem; z-index: 2000; padding: .8rem 1.2rem; background: var(--ciano); color: var(--inchiostro); font-weight: 700; }
+.salta:focus { top: 1rem; }
+.solo-lettore { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- Struttura ---------- */
+.fascia { padding-inline: var(--margine); }
+.campo { width: 100%; max-width: 1400px; margin-inline: auto; }
+.sezione { padding: var(--aria) var(--margine); position: relative; }
+.sezione > .campo { position: relative; }
+.trasferta { background: var(--trasferta); color: var(--inchiostro); color-scheme: light; --cucitura: rgba(20, 16, 15, .16); --grigio: #5d5653; --cobalto-chiaro: #0d5fae; }
+.nera { background: #000; }
+
+/* ---------- Tipografia ---------- */
+.laser { font-family: var(--laser); font-weight: 400; line-height: .92; letter-spacing: 0; text-transform: uppercase; }
+.titolo { font: 400 clamp(2.1rem, 4.6vw, 3.9rem)/.98 var(--stretto); letter-spacing: .008em; text-transform: uppercase; text-wrap: balance; }
+.titolo-2 { font: 400 clamp(1.8rem, 3.1vw, 2.7rem)/.98 var(--stretto); letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+.titolo-3 { font: 400 clamp(1.4rem, 1.9vw, 1.7rem)/1.02 var(--stretto); letter-spacing: .015em; text-transform: uppercase; }
+.sommario { font-size: clamp(1.05rem, 1.35vw, 1.2rem); line-height: 1.5; max-width: 38em; text-wrap: pretty; }
+.nota { color: var(--grigio); font-size: .92rem; line-height: 1.55; max-width: 68ch; }
+.num { font-variant-numeric: tabular-nums; }
+.cifre { display: block; width: auto; height: .72em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 30; stroke-linejoin: round; }
+.emoji { font-size: .72em; vertical-align: .09em; }
+.testata-sezione { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .3rem 2rem; margin-bottom: clamp(1.2rem, 2.4vw, 2rem); }
+.testata-sezione > .sommario { grid-column: 1 / -1; grid-row: 2; color: var(--grigio); }
+
+/* Il nome della pagina è cucito come sulla maglia: riempie la riga sul telefono, si ferma a 90px sugli schermi larghi.
+   --em è la larghezza della riga più lunga in quel carattere. */
+.titolo-pagina { font: 400 min(5.6rem, calc(var(--largo) / var(--em, 7.4)))/.96 var(--laser); letter-spacing: 0; text-transform: uppercase; color: var(--cobalto); }
+
+/* ---------- Testata di pagina e barra dei comandi ---------- */
+.cappello { padding-top: clamp(1.7rem, 3.6vw, 3.2rem); padding-bottom: clamp(1.2rem, 2.4vw, 2rem); position: relative; }
+.cappello .sommario { margin-top: .7rem; }
+.striscia { position: sticky; top: var(--testata); z-index: 20; background: var(--telo); border-block: 1px solid var(--cucitura); }
+.comandi { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.6rem; padding-block: .7rem; min-height: 66px; }
+.comandi > :last-child:not(:first-child) { margin-left: auto; }
+/* Posto già riservato a ciò che arriva con i dati: la pagina non si sposta mentre si carica. */
+:is(#season-host, #season-filter):empty { width: 13.2rem; height: 44px; } .comando-ics.attesa[hidden] { display: inline-flex; visibility: hidden; }
+.indietro { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; margin-bottom: .4rem; font-weight: 700; text-decoration: none; color: var(--grigio); }
+.indietro::before { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); } .indietro:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
+
+/* ---------- Azioni ---------- */
+.bottone { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 48px; padding: .55rem 1.4rem; border: 0; border-radius: var(--raggio); background: var(--cobalto); font: 700 1rem/1.15 var(--testo); text-decoration: none; color: #fff; transition: background .2s, box-shadow .2s; }
+.bottone:hover { background: #0d63b6; }
+.bottone.vuoto { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 55%, transparent); }
+.bottone.vuoto:hover { box-shadow: inset 0 0 0 2px currentColor; }
+.bottone[disabled] { color: var(--grigio); background: transparent; box-shadow: inset 0 0 0 1px var(--cucitura); pointer-events: none; } .trasferta .bottone[disabled] { color: #6a6563; box-shadow: inset 0 0 0 1px rgba(20, 16, 15, .22); }
+.rimando { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-color: var(--cobalto-chiaro); text-decoration-thickness: 2px; text-underline-offset: .38em; }
+.rimando:hover { text-decoration-color: currentColor; }
+.icona { width: 1.35em; height: 1.35em; flex: none; fill: currentColor; }
+
+/* interruttori e filtri: la voce scelta ha la riga ciano, come nel menu e nella barra del telefono */
+.scelta { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 0; border: 0; }
+.scelta > :is(button, a) { min-height: 44px; padding: .4rem 1.05rem; border: 0; background: var(--telo-3); color: #c9c4c2; font: 700 .95rem/1.2 var(--testo); text-decoration: none; display: inline-flex; align-items: center; transition: box-shadow .2s, color .2s; }
+.scelta > :is(button, a):first-child { border-radius: var(--raggio) 0 0 var(--raggio); } .scelta > :is(button, a):last-child { border-radius: 0 var(--raggio) var(--raggio) 0; }
+.scelta > :is(button, a):hover { color: #fff; }
+.scelta > :is(button, a):is(.active, [aria-pressed='true'], [aria-selected='true'], [aria-current]) { color: #fff; box-shadow: inset 0 -4px 0 var(--ciano); }
+.trasferta .scelta > :is(button, a) { background: #dfe7ee; color: #4b4543; }
+.trasferta .scelta > :is(button, a):hover { color: #000; }
+.trasferta .scelta > :is(button, a):is(.active, [aria-pressed='true'], [aria-selected='true'], [aria-current]) { color: #000; box-shadow: inset 0 -4px 0 #0d5fae; }
+.campo-scelta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; max-width: 100%; font-weight: 600; font-size: .95rem; }
+.kit select { appearance: none; min-height: 44px; max-width: 100%; padding: .4rem 2.4rem .4rem .95rem; border: 0; border-radius: var(--raggio); background: var(--telo-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232bb8d6' stroke-width='2'/%3E%3C/svg%3E") right .9rem center / 12px no-repeat; font-weight: 700; }
+.trasferta select { background-color: #dfe7ee; }
+.kit option { background: #181213; color: #fff; }
+
+/* ---------- La colonna: motivo della maglia, usato solo dove misura qualcosa ---------- */
+.barra { display: block; height: 100%; background: repeating-linear-gradient(108deg, var(--c, var(--cobalto)) 0 5px, transparent 5px 7px); }
+
+/* esito */
+.esito { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; padding-inline: .3em; font: 400 1.1rem/1 var(--stretto); background: var(--telo-3); color: #d6d1d0; transform: skewX(-12deg); }
+.esito > * { transform: skewX(12deg); }
+.esito.v { background: var(--birra); color: var(--inchiostro); }
+.esito.p { background: transparent; color: var(--arancio); box-shadow: inset 0 0 0 2px var(--arancio); }
+.trasferta .esito { background: #dfe7ee; color: #4b4543; }
+.trasferta .esito.v { background: var(--birra); color: var(--inchiostro); }
+.trasferta .esito.p { background: transparent; color: #b93512; box-shadow: inset 0 0 0 2px #b93512; }
+
+/* La fascia ambra è l'unica occasione, oltre alle vittorie, in cui il sito "versa la birra". */
+.prossima { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: .6rem clamp(1.4rem, 3.4vw, 3.4rem); min-height: 112px; padding: .95rem max(var(--margine), 50% - 700px) 1rem; background: var(--birra); color: var(--inchiostro); }
+.kit .prossima:not(.ultima) :focus-visible { outline-color: var(--inchiostro); }
+.prossima h2 { font: 700 1rem/1.2 var(--testo); }
+.prossima-avversario { display: block; margin-top: .12em; font: 400 clamp(2.3rem, 4.2vw, 3.9rem)/.92 var(--stretto); text-transform: uppercase; text-wrap: balance; text-decoration: none; }
+.prossima-avversario:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
+.prossima-info { font-weight: 700; line-height: 1.4; }
+.prossima-info strong { display: block; font: 400 clamp(1.45rem, 2vw, 1.85rem)/1.1 var(--stretto); text-transform: uppercase; }
+.prossima-azioni { display: flex; flex-wrap: wrap; gap: .6rem; }
+.prossima .bottone { background: var(--inchiostro); } .prossima .bottone:hover { background: #000; }
+.prossima .bottone.vuoto { background: transparent; box-shadow: inset 0 0 0 2px var(--inchiostro); }
+.prossima.ultima { min-height: 0; background: var(--telo-2); color: var(--schiuma); } .prossima.ultima :focus-visible { outline-color: var(--ciano); }
+
+/* ---------- Le righe della maglia bianca: solo dietro ai loghi dei partner e agli anni in Azzurri ---------- */
+.gessato { background: repeating-linear-gradient(90deg, rgba(21, 120, 214, .16) 0 1px, transparent 1px 24px), var(--trasferta); }
+
+/* ---------- Foto ---------- */
+.foto { position: relative; display: block; overflow: hidden; background: var(--telo-3); }
+.foto > img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--scatto); }
+.foto > img.alta { object-position: 50% var(--fuoco, 40%); }   /* foto verticali in un riquadro largo: il punto da tenere è scelto foto per foto (kit/media.js) */
+:is(a:hover, a:focus-visible) .foto > img, a.foto:hover > img { transform: scale(1.03); }
+.ritratto { display: block; background: #000; }
+.ritratto > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+
+/* ---------- Tabelle ---------- */
+.lista-tab { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--cobalto) transparent; position: relative; }
+.kit table.tab { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.tab caption { text-align: left; }
+.tab :is(th, td) { padding: .72rem .56rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--cucitura); }
+.tab thead th { padding-block: .3rem; font-weight: 700; font-size: .86rem; color: var(--grigio); border-bottom-width: 2px; }
+.tab thead button { min-width: 24px; min-height: 44px; padding: 0 .1rem; border: 0; background: none; color: inherit; font: inherit; }
+.tab thead button:hover { color: var(--schiuma); }
+.trasferta .tab thead button:hover { color: #000; }
+.tab [aria-sort='ascending'], .tab [aria-sort='descending'] { color: var(--cobalto-chiaro); }
+/* il triangolo dice che la colonna si può riordinare e, su quella scelta, in che verso */
+.tab thead button::after { content: ''; display: block; width: 0; margin: 3px 0 0 auto; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; opacity: .45; } .tab th:first-child button::after { margin-left: 0; }
+.tab:has(tbody tr:only-child) thead button::after { content: none; }   /* una riga sola: non c'è niente da riordinare */
+.tab :is([aria-sort='ascending'], [aria-sort='descending']) button::after, .tab thead button:hover::after { opacity: 1; } .tab [aria-sort='ascending'] button::after { transform: rotate(180deg); }
+.tab :is(th, td):first-child { text-align: left; position: sticky; left: 0; z-index: 1; background: var(--fondo-tab, var(--telo)); padding-left: 0; }
+.tab tbody th { font-weight: 700; }
+.tab tbody tr { transition: background .15s; }
+.tab tbody tr:hover :is(th, td) { background: var(--telo-2); }
+.nera .tab { --fondo-tab: #000; }
+.trasferta .tab { --fondo-tab: var(--trasferta); }
+.trasferta .tab tbody tr:hover :is(th, td) { background: #e4edf5; }
+.tab a { text-decoration: none; }
+.tab a:hover { text-decoration: underline; text-decoration-color: var(--cobalto-chiaro); text-underline-offset: .25em; }
+.tab td.in-testa { color: var(--cobalto-chiaro); font-weight: 800; }
+.tab .maglia { color: var(--grigio); font-weight: 500; font-size: .86em; margin-left: .3em; }
+.parziale { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: .25em; cursor: help; }
+.bolla { position: absolute; z-index: 60; max-width: min(18rem, calc(100vw - 16px)); padding: .5rem .8rem; border-radius: var(--raggio); background: var(--inchiostro); color: #fff; font-size: .92rem; font-weight: 600; line-height: 1.35; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+
+/* ---------- Stati ---------- */
+.vuoto-stato { padding: 1.6rem 0; color: var(--grigio); max-width: 60ch; }
+.vuoto-stato .bottone { margin-top: 1rem; } .vuoto-stato h2 { color: var(--schiuma); margin-bottom: .5rem; }
+.trasferta .vuoto-stato h2 { color: inherit; }
+.fonte { color: var(--grigio); font-size: .9rem; }
+.carica { display: grid; place-items: center; background: var(--telo-2); min-height: 6rem; }
+.carica[data-testo]::before { content: attr(data-testo); color: var(--grigio); font-weight: 600; }
+.trasferta .carica { background: #e3ebf2; }
+.nera .carica { background: #0c0a0a; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  @view-transition { navigation: none; }
+}
+@media (max-width: 1100px) { .prossima { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(258px - 9.4vw); } .prossima-azioni { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  :root { --testata: 60px; }
+  html { scroll-padding-bottom: calc(62px + env(safe-area-inset-bottom) + 1rem); }
+  body.kit { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .prossima { grid-template-columns: minmax(0, 1fr); gap: .35rem; min-height: 242px; padding-block: .8rem .9rem; } .prossima-avversario { font-size: clamp(2rem, 9.6vw, 2.6rem); }
+  .prossima .bottone { min-height: 44px; padding-inline: 1.1rem; } .prossima-azioni { margin-top: .35rem; }
+  .striscia { position: static; } .comandi { gap: .7rem; padding-block: .9rem; } .comandi > :last-child:not(:first-child) { margin-left: 0; }
+  /* sul telefono contano le colonne: il nome occupa un terzo della riga, il numero di maglia sta sotto */
+  .kit table.tab { font-size: .92rem; }
+  .tab :is(th, td) { padding: .5rem .42rem; }
+  .tab :is(th, td):first-child { --nome: clamp(6.6rem, 35.5vw, 8.6rem); width: var(--nome); min-width: var(--nome); max-width: var(--nome); padding-right: .5rem; white-space: normal; line-height: 1.2; box-shadow: 8px 0 8px -8px rgba(0, 0, 0, .7); }
+  .tab .maglia { display: block; margin: .1rem 0 0; }
+}
+/* schermi bassi (telefono in orizzontale, zoom alto): niente barre incollate che mangiano la pagina */
+@media (max-height: 480px) { .striscia { position: static; } }
+@media (max-height: 480px) and (max-width: 1100px) { :root { --testata: 48px; } html { scroll-padding-bottom: 1rem; } body.kit { padding-bottom: 0; } }
+@media print {
+  #header-container, #footer-container, .barra-dito, .striscia, .brewers-privacy { display: none !important; }
+  html, body.kit { background: #fff; color: #000; }
+  body.kit * { color: #000 !important; background-image: none !important; text-shadow: none !important; }
+  body.kit :is(section, header, article, div, th, td, li, a, button) { background-color: transparent !important; }
+  .lista-tab { overflow: visible; } .tab :is(th, td) { padding: .2rem .25rem; font-size: 8pt; position: static !important; }
+}
