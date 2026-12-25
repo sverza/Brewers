@@ -30,7 +30,7 @@
     id('roster-players').hidden = storia || !giocatori.length; id('roster-staff').hidden = storia || !staff.length; id('roster-history').hidden = !storia || !membri.length; id('ordine-host').hidden = storia || !giocatori.length;
     stato.hidden = !!(giocatori.length || staff.length || membri.length); stato.textContent = 'Nessun nominativo disponibile per questa selezione.';
   }
-  K.roster().then(r => {
+  K.roster(corretto => { R = corretto; disegna(); }).then(r => {
     R = r;
     const voci = [...R.seasons].sort((a, b) => b.seasonId.localeCompare(a.seasonId)).map(({seasonId}, i) => ({id: seasonId, label: seasonId.replace('-', '/'), order: (i + 1) * 10})).concat(R.categories.filter(c => c.kind === 'recognition')).sort((a, b) => a.order - b.order);
     menu.replaceChildren(...voci.map(v => new Option(v.label, v.id)));

@@ -63,7 +63,7 @@
       K.roster().then(r => {
         const ultima = new Map(); for (const m of [...r.memberships].sort((a, b) => a.seasonId.localeCompare(b.seasonId))) ultima.set(m.personId, m);
         for (const m of r.recognitions) if (!ultima.has(m.personId)) ultima.set(m.personId, m);
-        passo([...ultima].map(([id, m]) => { const p = r.people.get(id); if (!p) return null; const staff = p.profilePage === 'staff_details.html', ruolo = m.roleId === 'coach' ? 'Coach' : m.roleId === 'assistant-coach' ? 'Assistente' : r.ruolo(p); return {gruppo: 'Giocatori', t: p.name, s: [ruolo, m.seasonId ? 'Stagione ' + A.label(m.seasonId) : 'Membro storico'].filter(Boolean).join(' · '), d: Number.isInteger(m.jerseyNumber) ? '#' + m.jerseyNumber : '', u: `${staff ? 'staff_details' : 'roster_details'}.html?giocatore=${encodeURIComponent(p.profileSlug)}`, img: p.imagePath ? K.foto(p.imagePath, 120) : null, ico: 'maglia', persona: p, k: norm(`${p.name} ${ruolo} ${Number.isInteger(m.jerseyNumber) ? '#' + m.jerseyNumber + ' ' + m.jerseyNumber : ''}`)}; }).filter(Boolean));
+        passo([...ultima].map(([id, m]) => { const p = r.people.get(id); if (!p) return null; const staff = p.profilePage === 'staff_details.html', ruolo = m.roleId === 'coach' ? 'Coach' : m.roleId === 'assistant-coach' ? 'Assistente' : r.ruolo(p); return {gruppo: 'Giocatori', t: p.name, s: [ruolo, m.seasonId ? 'Stagione ' + A.label(m.seasonId) : 'Membro storico'].filter(Boolean).join(' · '), d: Number.isInteger(m.jerseyNumber) ? '#' + m.jerseyNumber : '', u: `${staff ? 'staff_details' : 'roster_details'}.html?giocatore=${encodeURIComponent(p.profileSlug)}`, img: p.imagePath ? K.foto(p.imagePath, 120) : null, ico: 'maglia', persona: p.personId, k: norm(`${p.name} ${ruolo} ${Number.isInteger(m.jerseyNumber) ? '#' + m.jerseyNumber + ' ' + m.jerseyNumber : ''}`)}; }).filter(Boolean));
       }),
       K.carica().then(d => {
         passo([...d.players.values()].filter(p => p.identitaAmbigua).map(p => ({
@@ -78,8 +78,9 @@
     mancano = esiti.some(e => e.status === 'rejected');
     // Alcune persone hanno nelle statistiche un nome più lungo: si mostra quello del roster, ma si trovano con entrambi.
     try {
-      const [r, d] = await Promise.all([K.roster(), K.carica()]), altro = new Map();
-      for (const [pid, x] of d.players) { const p = r.perGiocatore.get(pid); if (p && x.nomeNeiDati && norm(p.name) !== norm(x.nomeNeiDati)) altro.set(p, x.nomeNeiDati); }
+      const r = await K.roster(); voci = voci.filter(v => !v.persona || r.people.has(v.persona));   // se nel frattempo il confronto con i dati sportivi ha trovato un'ambiguità
+      const d = await K.carica(), altro = new Map();
+      for (const [pid, x] of d.players) { const p = r.perGiocatore.get(pid); if (p && x.nomeNeiDati && norm(p.name) !== norm(x.nomeNeiDati)) altro.set(p.personId, x.nomeNeiDati); }
       for (const v of voci) if (altro.has(v.persona)) v.k += ' ' + norm(altro.get(v.persona));
     } catch (_) { /* bastano i nomi del roster */ }
     pronto = true; if (dlg.open) disegna();

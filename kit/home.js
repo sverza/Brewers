@@ -54,16 +54,15 @@
     K.copertineRecap(id('bobine')); id('video').hidden = false;
   }
 
-  async function schieramento() {
-    const r = await K.roster(), st = r.currentSeasonId;
+  function schieramento(r) {
+    const st = r.currentSeasonId;
     const righe = r.memberships.filter(m => m.seasonId === st && m.categoryId === 'player').sort((a, b) => (a.jerseyNumber ?? 999) - (b.jerseyNumber ?? 999));
     id('fila').innerHTML = righe.map(m => { const p = r.people.get(m.personId); return p ? `<a href="${h(K.pagina('roster_details.html', {giocatore: p.profileSlug, stagione: st}))}"><span class="ritratto">${K.ritratto(p, 340)}</span><span class="fila-nome">${Number.isInteger(m.jerseyNumber) ? `<b>${K.maglia(m.jerseyNumber)}</b>` : ''}<span>${h(p.name)}</span></span></a>` : ''; }).join('');
     id('fila-conta').textContent = `${righe.length} ${righe.length === 1 ? 'giocatore' : 'giocatori'}, stagione ${st.replace('-', '/')}`;
-    return r;
   }
 
   id('insegne').innerHTML = Object.values(window.BrewersPartner || {}).map(p => `<a href="./sponsor.html#${h(p.id)}" data-sponsor-id="${h(p.id)}"><img src="${h(K.foto(p.logo, 512))}" alt="${h(p.name)}" loading="lazy"></a>`).join('');
-  schieramento().catch(e => { console.error('Roster:', e); id('fila').innerHTML = '<p class="vuoto-stato">Roster temporaneamente non disponibile.</p>'; });
+  K.roster(schieramento).then(schieramento).catch(e => { console.error('Roster:', e); id('fila').innerHTML = '<p class="vuoto-stato">Roster temporaneamente non disponibile.</p>'; });
   id('orlo').innerHTML = '<div class="carica" data-testo="Sto caricando la stagione"></div>';
   const inCorso = d => d.schedule(d.current.currentSeasonId).slice().sort(K.ordine);
   const prossima = d => { const t = inCorso(d); K.fasciaProssima(id('prossima'), t.find(x => K.stato(x) === 'programma'), t.filter(x => x.result).pop()); };

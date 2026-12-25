@@ -5,32 +5,30 @@
   const K = Kit, S = BrewersSafe, A = window.BrewersSportsSite, D = window.Dati, {h} = K, id = x => document.getElementById(x);
   const staff = document.body.hasAttribute('data-staff'), q = new URLSearchParams(location.search), chiesto = q.get('giocatore');
   const collegati = K.collegati;
-  const registro = () => staff ? K.roster().catch(() => null) : K.rosterSubito();
-
+  // La scheda si legge una volta sola, anche se la chiedono prima il roster e poi i numeri. null: non c'è un file per questa persona.
+  const schede = new Map();
+  const scheda = slug => { if (!schede.has(slug)) schede.set(slug, fetch('roster/stats/' + S.file(slug) + '.json').then(r => { if (r.ok) return r.json(); if (r.status === 404) return null; throw Error('Scheda non disponibile'); }).catch(e => { schede.delete(slug); throw e; })); return schede.get(slug); };
   async function leggiBio(slug, R) {
     if (!slug || R?.ambiguo(slug) || /^[ph]_[a-f0-9]{24}$/.test(slug) || A?.isDemoProfile(slug)) return null;
     try {
-      const r = await fetch('roster/stats/' + S.file(slug) + '.json');
-      if (r.ok) return await r.json();
-      if (r.status !== 404) return null;
-      const p = R?.daSlug(slug);
-      return p ? {nome: p.name, immagine: p.imagePath} : null;
+      const j = await scheda(slug), p = R?.daSlug(slug);
+      return j || (p ? {nome: p.name, immagine: p.imagePath} : null);
     } catch (_) { return null; }
   }
-  function mostra(p, bio, numero, ruolo) {
+  function mostra(p, bio, numero, ruolo, inArrivo = false) {
     // Come sul retro della maglia: cognome e, sotto, il numero. Il corpo si regola sulla parola più lunga.
     const nome = bio ? [bio.nome, bio.cognome].filter(Boolean).join(' ') : p?.displayName || 'Profilo sportivo', parti = bio?.cognome ? [bio.nome, bio.cognome] : [nome.split(' ')[0], nome.split(' ').slice(1).join(' ')];
     id('player-name').innerHTML = `<span class="nome">${h(parti[0])}</span> <span class="cognome">${h(parti[1])}</span>`; document.title = `${nome} · Brewers Basket`;
     id('player-name').style.setProperty('--em', (Math.max(...parti[1].split(' ').map(x => x.length), 6) * .8).toFixed(2));
     id('numero').innerHTML = numero != null && numero !== '' ? K.maglia(numero) : ''; id('ruolo').innerHTML = h(ruolo || '') + (numero != null && numero !== '' ? `<span class="solo-lettore">, numero ${h(numero)}</span>` : '');
-    const testo = bio ? bio.bio || '' : p ? 'Profilo editoriale non disponibile.' : ''; id('player-bio').textContent = testo; id('player-bio').hidden = !testo;
+    const testo = bio ? bio.bio || '' : p && !inArrivo ? 'Profilo editoriale non disponibile.' : ''; id('player-bio').textContent = testo; id('player-bio').hidden = !testo;
     const img = bio?.immagine || (!p?.identitaAmbigua && p?.imageUrl) || 'images/logo_brewers_trimmed.png', el = id('player-img'), pulito = String(img).replace(/^(\.\.?\/)+/, '');
     const src = S.resource(K.foto(pulito, 800)), versioni = window.BrewersMedia?.versioni(pulito) || []; if (src) { if (versioni.length > 1) { el.sizes = '(max-width: 760px) 100vw, 60vw'; el.srcset = versioni.map(([w, f]) => `${f} ${w}w`).join(', '); } else el.removeAttribute('srcset'); el.src = src; el.alt = 'Ritratto di ' + nome; el.hidden = false; el.classList.toggle('segnaposto', /logo_brewers/.test(img)); }
     const video = (Array.isArray(bio?.video) ? bio.video : []).map(v => S.link(v)).filter(Boolean);
     id('video-section').hidden = !video.length; id('video-carousel').innerHTML = video.map((v, i) => `<a class="bottone" href="${h(v)}" target="_blank" rel="noopener noreferrer">${K.icona('youtube')}Guarda ${video.length > 1 ? 'il video ' + (i + 1) : 'il video'} su YouTube</a>`).join('');
   }
-  async function vicini(slug, stagione) {
-    const R = await registro(); if (!R) return;
+  function vicini(slug, stagione, R) {
+    if (!R) return;
     const io = R.daSlug(slug), s = R.memberships.some(m => m.personId === io?.personId && m.seasonId === stagione) ? stagione : [...R.memberships].reverse().find(m => m.personId === io?.personId)?.seasonId;
     const righe = R.memberships.filter(m => m.seasonId === s && m.categoryId === (staff ? 'staff' : 'player')).sort((a, b) => (a.jerseyNumber ?? 999) - (b.jerseyNumber ?? 999)), i = righe.findIndex(m => m.personId === io?.personId);
     const voce = (m, t, c) => { const p = m && R.people.get(m.personId); return p && p !== io ? `<a class="${c}" href="${h(K.pagina(p.profilePage === 'staff_details.html' ? 'staff_details.html' : 'roster_details.html', {giocatore: p.profileSlug, stagione: s}))}"><span>${t}${Number.isInteger(m.jerseyNumber) ? ', #' + m.jerseyNumber : ''}</span><strong>${h(p.name)}</strong></a>` : '<span></span>'; };
@@ -41,43 +39,59 @@
   function assente() {
     id('player-name').innerHTML = '<span class="nome">Profilo</span> <span class="cognome">non trovato</span>'; id('player-name').style.setProperty('--em', 8.2); document.title = 'Profilo non trovato · Brewers Basket';
     id('ruolo').innerHTML = 'Questa persona non è nel nostro archivio.<br><a class="bottone" href="./roster.html">Vai al roster</a>'; id('player-img').hidden = true;
-    for (const x of ['stats-section', 'bh-profile-details', 'video-section']) if (id(x)) id(x).hidden = true; K.$('.profilo-bio').hidden = true; if (id('stats-grid')) id('stats-grid').textContent = ''; K.$('.profilo-testa').classList.add('vuota');
+    for (const x of ['stats-section', 'bh-profile-details', 'video-section', 'numero', 'fatti', 'vicini']) if (id(x)) id(x).hidden = true; K.$('.profilo-bio').hidden = true; if (id('stats-grid')) id('stats-grid').textContent = ''; K.$('.profilo-testa').classList.add('vuota');
   }
   if (!chiesto) { assente(); return; }
 
+  let giro = 0;   // vale solo l'ultimo registro ricevuto: una scheda chiesta prima e arrivata dopo non torna in pagina
   if (staff) {
-    (async () => {
-      const R = await registro(), io = R?.daSlug(chiesto), bio = io?.profilePage === 'staff_details.html' ? await leggiBio(chiesto, R) : null;
-      if (!bio) { assente(); return; }
-      mostra(null, bio, null, io ? R.ruolo(io) : ''); await vicini(chiesto, q.get('stagione') || R?.currentSeasonId);
-    })();
+    const tutto = async R => {
+      const mio = ++giro;
+      const io = R?.daSlug(chiesto), bio = io?.profilePage === 'staff_details.html' ? await leggiBio(chiesto, R) : null;
+      if (mio !== giro) return; if (!bio) { assente(); return; }
+      mostra(null, bio, null, R.ruolo(io)); vicini(chiesto, q.get('stagione') || R.currentSeasonId, R);
+    };
+    K.roster(tutto).catch(() => null).then(tutto);
     return;
   }
 
+  // Foto, nome e biografia vengono dal solo roster: si mostrano appena l'identità è certa, senza aspettare i numeri e senza abbinarli.
+  let conNumeri = false, inVista = false;
+  const editoriale = async R => {
+    const mio = ++giro;
+    const io = R.daSlug(chiesto) || (/^[ph]_[a-f0-9]{24}$/.test(chiesto) ? R.perGiocatore.get(chiesto) : null);
+    const bio = io && io.profilePage !== 'staff_details.html' ? await leggiBio(io.profileSlug, R) : null;
+    if (mio !== giro || conNumeri || !(bio || inVista)) return;   // con i numeri in pagina decide `testata`
+    inVista = !!bio; mostra(null, bio, null, bio ? R.ruolo(io) : '');
+  };
+  K.roster(editoriale).then(editoriale).catch(() => { /* il roster non c'è: la pagina va avanti con i dati sportivi */ });
+
   (async () => {
-    const R = await registro();
-    // If the sports release is unavailable the certain editorial profile may
-    // still be shown independently, without pairing it to sporting numbers.
-    if (!R?.sportVerificato && R?.daSlug(chiesto) && R.daSlug(chiesto).profilePage !== 'staff_details.html') {
-      const bio = await leggiBio(chiesto, R); if (bio) mostra(null, bio, null, R.ruolo(R.daSlug(chiesto)));
-    }
-    let canonico = chiesto;
-    await K.sport(['stats-grid'], async dati => {
-      const diretto = dati.player(chiesto), esplicito = collegati.get(chiesto);
-      const arch = R?.daSlug(chiesto);
-      const g = diretto || dati.players.get(esplicito || (R?.sportVerificato || !A.enabled ? arch?.sportsPlayerId : null));
+    let R = null, canonico = chiesto, g = null, manca = false;
+    const verificato = () => R?.sportVerificato || !A.enabled;
+    const giocatore = dati => dati.player(chiesto) || dati.players.get(collegati.get(chiesto) || (verificato() ? R?.daSlug(chiesto)?.sportsPlayerId : null));
+    // Una biografia si abbina ai numeri solo dopo che il roster ha confermato di chi sono. Finché il roster non c'è, i numeri stanno da soli.
+    const testata = async inArrivo => {
       const incerto = !!(R?.ambiguo(chiesto) || g?.identitaAmbigua || (g && R?.ambiguo(g.playerId)));
-      const persona = incerto ? null : g ? (R?.sportVerificato || !A.enabled ? R?.perGiocatore.get(g.playerId) : null) : arch;
-      if (!g && (!persona || persona.profilePage === 'staff_details.html')) { assente(); return; }
+      const persona = incerto ? null : g ? (verificato() ? R?.perGiocatore.get(g.playerId) : null) : R?.daSlug(chiesto);
+      if (!g && (!persona || persona.profilePage === 'staff_details.html')) { assente(); return false; }
       if (g && incerto) canonico = g.playerId;
       else canonico = g?.profileSlug || persona?.profileSlug || (g && [...collegati].find(([, pid]) => pid === g.playerId)?.[0]) || chiesto;
       if (canonico !== chiesto) { const u = new URL(location.href); u.searchParams.set('giocatore', canonico); history.replaceState(null, '', u); }
-      // A bio is only associated after the identity is resolved. An explicit BH
-      // alias remains usable when the roster is merely unavailable, not ambiguous.
       const bio = incerto || (g && !persona) ? null : await leggiBio(canonico, R);
-      const link = document.createElement('link'); link.rel = 'canonical'; link.href = A.href('roster_details.html', {giocatore: canonico}); document.head.append(link);
+      const link = K.$('link[rel=canonical]') || document.head.appendChild(Object.assign(document.createElement('link'), {rel: 'canonical'})); link.href = A.href('roster_details.html', {giocatore: canonico});
       const maglia = persona && R.memberships.find(m => m.personId === persona.personId && m.seasonId === R.currentSeasonId)?.jerseyNumber;
-      mostra(g, bio, D.numero(g) ?? maglia ?? null, persona ? R.ruolo(persona) : ''); id('numero').hidden = !id('numero').textContent;
+      mostra(g, bio, D.numero(g) ?? maglia ?? null, persona ? R.ruolo(persona) : '', inArrivo); id('numero').hidden = !id('numero').textContent;
+      return true;
+    };
+    const intorno = () => { if (!id('stats-section').hidden && !R?.ambiguo(canonico)) vicini(canonico, q.get('stagione') || R?.currentSeasonId, R); };
+    await K.sport(['stats-grid'], async dati => {
+      R = await K.rosterSubito(); g = giocatore(dati);
+      const tardi = !R && A.enabled ? K.rosterTardivo(dati).then(r => { R = r; }) : null; tardi?.catch(() => {});
+      // Senza roster e senza un giocatore con questo nome non si può ancora dire "non trovato": si aspetta il roster.
+      if (!g && tardi) { await tardi.catch(() => {}); g = giocatore(dati); }
+      conNumeri = true; if (!(await testata(!R && !!tardi))) { manca = true; return; }
+      if (!R && tardi) tardi.catch(() => {}).then(() => testata(false)).then(intorno).catch(e => console.error('Profilo:', e));
       let stagione = A.seasonFrom(dati), modo = 'total';
       const m = /^(20\d{2})[/-](?:20)?(\d{2})$/.exec(q.get('stagione') || ''), norm = m && m[1] + '-' + m[2];
       if (!stagione && dati.current.allowedSeasonIds.includes(norm)) stagione = norm;
@@ -111,6 +125,6 @@
       }
       document.documentElement.style.visibility = 'visible'; disegna();
     });
-    if (!id('stats-section').hidden && !R?.ambiguo(canonico)) await vicini(canonico, q.get('stagione') || R?.currentSeasonId);
+    if (!manca) intorno();
   })();
 })();

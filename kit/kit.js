@@ -61,19 +61,39 @@
   const registroLegacy = pub => univoci([...(pub?.players || []), ...(pub?.honorary_members || []), ...(pub?.staff || [])], p => [p?.idpl]);
   // Associazioni editoriali storiche già approvate, assenti dagli alias BH.
   const collegati = new Map([['alessandro_camaiti', 'p_a9151c40413f4be656eff864'], ['giovanni_grasso', 'p_c0b63ad808bb3ecf151e1986'], ['matteo_kushoro', 'p_61313ed169d65b5d5e247051'], ['edoardo_vanetti', 'p_b404347cbaa2aa607c5cf5a5']]);
-  const roster = () => once('roster', async () => {
-    const leggi = async (p, obbligatorio = true) => { const r = await fetch(pagina(p)).catch(() => null); if (!r || !r.ok) { if (obbligatorio) throw new Error('Roster non disponibile'); return null; } return r.json(); };
-    const [ids, rs, cat, pub, dati] = await Promise.all([leggi('roster/multiseason/identities.json'), leggi('roster/multiseason/roster.json'), leggi('roster/multiseason/categories.json'), leggi('roster/brewers_roster.json', false).catch(() => null), A()?.enabled ? A().load().catch(() => null) : null]);
+  const pausa = (ms, esito = null) => new Promise(ok => setTimeout(ok, ms, esito));
+  // I file del roster. Un errore momentaneo si ritenta una volta; un file che non esiste no.
+  const fonti = () => once('fonti', async () => {
+    const chiedi = async p => { const r = await fetch(pagina(p), {signal: AbortSignal.timeout?.(30000)}); if (!r.ok) throw Object.assign(new Error('Roster non disponibile'), {stato: r.status}); return r.json(); };
+    const leggi = p => chiedi(p).catch(async e => { if (e.stato === 404) throw e; await pausa(300); return chiedi(p); });
+    const [ids, rs, cat, pub] = await Promise.all([leggi('roster/multiseason/identities.json'), leggi('roster/multiseason/roster.json'), leggi('roster/multiseason/categories.json'), leggi('roster/brewers_roster.json').catch(() => null)]);
     if ([ids, rs, cat].some(d => d.schemaVersion !== 1)) throw new Error('Versione Roster non supportata');
+    return {ids, rs, cat, pub};
+  });
+  // Chi non ha ancora sportsPlayerId riceve quello del giocatore che Brewers Hub dichiara con lo stesso profileSlug. Lo slug in quei dati viene
+  // da una tabella di corrispondenze approvata, non dal nome: è un legame scritto, non una somiglianza. Vale solo in memoria e passa poi per
+  // tutti i controlli qui sotto: se quell'ID è già di un altro, o qualcosa non torna, restano esclusi entrambi. Per lo staff non si deduce nulla.
+  const conId = (p, dati) => {
+    if (p?.sportsPlayerId || !p?.profileSlug || p.profilePage === 'staff_details.html') return p;
+    const g = dati.player(p.profileSlug) || dati.players.get(collegati.get(p.profileSlug));
+    return g && g.playerId !== p.profileSlug && (!g.profileSlug || g.profileSlug === p.profileSlug) ? {...p, sportsPlayerId: g.playerId} : p;
+  };
+  // Il registro delle persone. `dati` sono i giocatori sportivi con cui confrontarlo, null se non sono (ancora) disponibili.
+  let avviso = '';
+  function componi({ids, rs, cat, pub}, dati) {
+    const persone = dati ? ids.people.map(p => conId(p, dati)) : ids.people;
     const chiaviDi = p => [p?.personId, p?.profileSlug, p?.sportsPlayerId];
-    const chiavi = univoci(ids.people, chiaviDi), legacy = registroLegacy(pub), bloccati = new Set();
+    const chiavi = univoci(persone, chiaviDi), legacy = registroLegacy(pub), bloccati = new Set();
     const certa = p => p?.personId && p?.profileSlug && chiaviDi(p).filter(Boolean).every(k => chiavi.get(k) === p);
     const blocca = p => chiaviDi(p).filter(Boolean).forEach(k => bloccati.add(k));
-    for (const p of ids.people) {
+    for (const p of persone) {
       if (!certa(p)) { blocca(p); continue; }
       // Il riferimento BH, se disponibile, deve essere coerente in entrambe le direzioni.
       if (dati) {
         const sport = dati.players.get(p.sportsPlayerId), daSlug = dati.player(p.profileSlug) || dati.players.get(collegati.get(p.profileSlug)), daId = dati.player(p.personId) || dati.players.get(collegati.get(p.personId));
+        // Uno dello staff senza ID, il cui slug compare fra i giocatori: potrebbe essere la stessa persona o no. La scheda dello staff resta,
+        // il giocatore tiene il nome dei dati sportivi, e nessuno dei due prende qualcosa dall'altro.
+        if (!p.sportsPlayerId && p.profilePage === 'staff_details.html' && [daSlug, daId].every(g => !g || !chiavi.has(g.playerId))) { for (const g of [daSlug, daId]) if (g) bloccati.add(g.playerId); continue; }
         if ((daSlug && daSlug.playerId !== p.sportsPlayerId) || (daId && daId.playerId !== p.sportsPlayerId) || (sport && p.profilePage === 'staff_details.html') ||
             (sport?.profileSlug && sport.profileSlug !== p.profileSlug) ||
             (sport && collegati.has(p.profileSlug) && collegati.get(p.profileSlug) !== sport.playerId) ||
@@ -86,21 +106,37 @@
     let precedenti;
     do {
       precedenti = bloccati.size;
-      for (const p of ids.people) if (chiaviDi(p).some(k => k && bloccati.has(k))) blocca(p);
+      for (const p of persone) if (chiaviDi(p).some(k => k && bloccati.has(k))) blocca(p);
     } while (bloccati.size !== precedenti);
-    const people = new Map(ids.people.filter(p => certa(p) && !chiaviDi(p).some(k => k && bloccati.has(k))).map(p => [p.personId, p]));
+    const people = new Map(persone.filter(p => certa(p) && !chiaviDi(p).some(k => k && bloccati.has(k))).map(p => [p.personId, p]));
     const indice = new Map([...chiavi].filter(([, p]) => p && people.get(p.personId) === p)); const perGiocatore = dati || !A()?.enabled ? indice : new Map();
     const nota = r => people.has(r.personId);
-    if (bloccati.size) console.warn('Roster, identità ambigue ignorate:', [...bloccati].join(', '));
+    const testo = [...bloccati].sort().join(', '); if (testo && testo !== avviso) console.warn('Roster, identità ambigue ignorate:', avviso = testo);
     return {people, sportVerificato: !!dati, seasons: rs.seasons, memberships: rs.memberships.filter(nota), recognitions: (rs.recognitions || []).filter(nota), categories: cat.categories, currentSeasonId: cat.currentSeasonId,
       ambiguo: k => bloccati.has(k), ruolo: p => {
         if (!p || people.get(p.personId) !== p || [p.profileSlug, p.personId].some(k => legacy.has(k) && !legacy.get(k))) return '';
         const ruoli = [...new Set([legacy.get(p.profileSlug)?.role, legacy.get(p.personId)?.role].filter(Boolean))]; return ruoli.length === 1 ? ruoli[0] : '';
       },
       perGiocatore, daSlug: k => { const p = indice.get(k); return p?.profileSlug === k ? p : undefined; }};
-  });
+  }
+  // Il roster per chi non mostra numeri. Aspetta il confronto con i nomi dei dati sportivi (tre file piccoli, non tutta la pubblicazione), ma
+  // non più di 1,2 secondi dopo l'arrivo dei propri file: poi si mostra da solo, come quando i dati sportivi non ci sono. Se il confronto
+  // arriva più tardi e trova qualcuno di incerto, `cambiato` riceve il registro corretto.
+  const verificato = () => once('verificato', async () => { const nomi = A().identities ? A().identities() : A().load(); nomi.catch(() => {}); const f = await fonti(); return componi(f, await nomi); });
+  const roster = async cambiato => {
+    if (!A()?.enabled) return once('roster', async () => componi(await fonti(), null));
+    const v = verificato().catch(() => null), f = await fonti(), certo = await Promise.race([v, pausa(1200)]); if (certo) return certo;
+    const r = componi(f, null), chi = x => [...x.people.keys()].join();
+    if (cambiato) pausa(0).then(() => v).then(x => { if (x && chi(x) !== chi(r)) cambiato(x); }).catch(e => console.error('Roster:', e));
+    return r;
+  };
   // Per le pagine con le statistiche: il roster dà nomi e foto, ma i numeri non lo aspettano più di due secondi e mezzo dopo essere arrivati.
-  const rosterSubito = () => once('rosterSubito', async () => { const r = roster().catch(() => null); if (!A().enabled) return r; await A().load().catch(() => null); return Promise.race([r, new Promise(ok => setTimeout(ok, 2500, null))]); });
+  const rosterSubito = () => once('rosterSubito', async () => {
+    const f = fonti(); f.catch(() => {}); if (!A().enabled) return roster().catch(() => null);
+    const d = await A().load().catch(() => null); return Promise.race([(d ? f.then(x => componi(x, d)) : roster()).catch(() => null), pausa(2500)]);
+  });
+  // E se arriva dopo: lo stesso registro, appena c'è, confrontato con gli stessi dati già in pagina.
+  const rosterTardivo = async d => { const r = componi(await fonti(), d); conNomi(d, r); return r; };
   // Le due (o più) grandezze già pronte di una foto: sceglie il browser.
   const taglie = (p, sizes) => { const v = g.BrewersMedia?.versioni(p) || []; return v.length > 1 ? ` srcset="${v.map(([w, f]) => `${h(f)} ${w}w`).join(', ')}" sizes="${sizes}"` : ''; };
   // I titoli della redazione aprono spesso con un'emoji: resta, ma non più grande delle lettere.
@@ -216,7 +252,7 @@
   // in identities.json, mai la somiglianza, e vale solo se è di una persona sola e non contraddice i dati sportivi. In ogni altro caso, o se
   // il roster non si carica, resta il nome delle statistiche: i numeri non dipendono da questo.
   const conNomi = (d, r) => { for (const [id, p] of d.players) {
-    p.nomeNeiDati = p.displayName;
+    p.nomeNeiDati ??= p.displayName;
     const q = r?.perGiocatore.get(id);
     p.identitaAmbigua = !!(r?.ambiguo(id) || r?.ambiguo(p.profileSlug));
     if (q && r.sportVerificato && !p.identitaAmbigua) p.displayName = q.name || p.displayName;
@@ -275,7 +311,7 @@
   const sagoma = root => $$('.foto > img', root).forEach(i => { const d = misuraDi(i.getAttribute('src')); if (d) { i.width = d[0]; i.height = d[1]; i.classList.toggle('alta', alta(d)); const f = g.BrewersMedia?.fuoco(i.getAttribute('src')); if (f != null) i.style.setProperty('--fuoco', f + '%'); } });
   document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.parentElement?.classList.contains('foto')) i.classList.toggle('alta', alta([i.naturalWidth, i.naturalHeight])); }, true);
 
-  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, rosterSubito, registroLegacy, collegati, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
+  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, rosterSubito, rosterTardivo, registroLegacy, collegati, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
   // Le pagine fatte di dati (<script src="kit/kit.js" data-dati>) li chiedono subito, mentre il resto si carica.
   if (sorgente.dataset.dati !== undefined) carica().catch(() => {});
 })(window);
