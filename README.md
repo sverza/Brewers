@@ -77,7 +77,9 @@ In sintesi: per aggiungere una partita o una news è sufficiente aggiungere il f
 
 Se ci sono differenze, il workflow fa commit automatico dei manifest e delle foto leggere (`kit/media/`, da non modificare a mano). Una foto si aggiunge o si sostituisce caricando solo l'originale, anche con lo stesso nome. Questo significa che, dopo aver aggiunto una partita o un articolo, i manifest si aggiornano da soli entro pochi minuti senza bisogno di intervento manuale.
 
-A ogni esecuzione il workflow controlla anche che GitHub Pages abbia pubblicato l'ultimo commit di `main` e, se serve, chiede la build mancante: basta rilanciarlo, senza un commit nuovo. Risulta fallito, con il motivo nel registro, se la build non parte, se le foto non si aggiornano, se una pagina mostra una foto il cui originale è stato eliminato o se due foto non si distinguono; un originale illeggibile dà solo un avviso. In tutti i casi manifest e articoli si pubblicano comunque.
+A ogni esecuzione il workflow riconcilia la build Pages con lo SHA controllato di main. PAGES_CONFIRMED indica che l'API riporta built per quello SHA; PAGES_ACCEPTED indica una richiesta accettata o una build in attesa/in corso. Il contenuto effettivamente servito va verificato. PAGES_DEFERRED indica che main è avanzato: rilanciare per rigenerare dalla nuova punta. PAGES_ERROR indica un errore persistente o uno stato non verificabile: il giro non risulta riuscito. Il recupero non necessita di un commit artificiale. Un errore di foto può lasciare pubblicabili i manifest validi, ma non garantisce che Pages li abbia già distribuiti.
+
+I file kit/media/fonti.json e kit/media/fonti-proof.json sono entrambi generati: i rispettivi hash, insieme al percorso e al contenuto dell'originale, verificano l'associazione dei derivati. Non editarli a mano. In caso di registro incoerente si rigenera dall'originale, oppure il workflow segnala l'errore; le foto originali restano intatte.
 
 ## Altro
 
