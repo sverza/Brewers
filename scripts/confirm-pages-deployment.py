@@ -137,13 +137,33 @@ def latest_success(root, target):
     dep = deployments[0]
     require(dep["sha"] == target and dep["environment"] == "github-pages"
             and dep["ref"] == "main" and dep["task"] == "deploy"
-            and dep["creator"]["login"] == "github-pages[bot]"
             and isinstance(dep["id"], int), "latest Pages deployment does not match")
     statuses = api(root + f"/deployments/{dep['id']}/statuses?per_page=1")
     require(len(statuses) == 1 and statuses[0]["state"] == "success"
-            and statuses[0]["creator"]["login"] == "github-pages[bot]",
+            and statuses[0]["environment"] == "github-pages"
+            and isinstance(statuses[0]["id"], int),
             "latest deployment status is not success")
-    return dep["id"]
+    return dep["id"], statuses[0]["id"], statuses[0]["target_url"]
+
+
+def verify_pages_job(root, repo, target, url):
+    # Pages may attribute human pushes to the user rather than to github-pages[bot].
+    # Verify the actual platform-generated workflow and deploy job instead.
+    match = re.fullmatch(r"https://github\.com/" + re.escape(repo) + r"/actions/runs/(\d+)/job/(\d+)", url)
+    require(match, "unexpected Pages deployment job URL")
+    run_id, job_id = map(int, match.groups())
+    run = api(root + f"/actions/runs/{run_id}")
+    require(run["id"] == run_id and run["head_sha"] == target
+            and run["head_branch"] == "main"
+            and run["path"] == "dynamic/pages/pages-build-deployment"
+            and run["event"] == "dynamic"
+            and (run["status"], run["conclusion"]) in (("completed", "success"), ("in_progress", None)),
+            "Pages workflow not verified")
+    job = api(root + f"/actions/jobs/{job_id}")
+    require(job["id"] == job_id and job["run_id"] == run_id and job["head_sha"] == target
+            and job["name"] == "deploy" and job["status"] == "completed"
+            and job["conclusion"] == "success", "Pages deploy job not verified")
+    return run_id
 
 
 def confirm(repo, target):
@@ -151,13 +171,14 @@ def confirm(repo, target):
             and re.fullmatch(r"[a-f0-9]{40}", target), "invalid repository or SHA")
     root = f"repos/{repo}"
     deployment = latest_success(root, target)
+    run_id = verify_pages_job(root, repo, target, deployment[2])
     pages = api(root + "/pages")
     require(pages["build_type"] == "legacy" and pages["source"] == {"branch": "main", "path": "/"},
             "unexpected Pages source")
     present, absent = probes(target, api(root + f"/commits/{target}?per_page=100"))
     count = verify_bytes(pages["html_url"], target, present, absent)
     require(latest_success(root, target) == deployment, "deployment changed during verification")
-    print(f"Pages deployment {deployment} verified, {count} public paths checked")
+    print(f"Pages deployment {deployment[0]}, run {run_id} verified, {count} public paths checked")
 
 
 def main():
