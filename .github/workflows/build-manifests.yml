@@ -25,6 +25,7 @@ on:
       - 'partite/**'
       - 'articoli_per_news/**'
       - 'scripts/build_manifests.py'
+      - 'scripts/confirm-pages-deployment.py'
       # Foto di cui il sito usa una versione leggera. kit/media non è in
       # elenco: è ciò che questo workflow scrive.
       - 'roster/images/**'
@@ -45,6 +46,7 @@ on:
 permissions:
   contents: write
   pages: write
+  deployments: read
 
 concurrency:
   group: public-static-publication
@@ -143,6 +145,12 @@ jobs:
               case "$stato" in
                 built) echo "PAGES_CONFIRMED: API Pages indica built per $target";;
                 building|queued) echo "PAGES_ACCEPTED: build già $stato per $target; contenuto servito da verificare";;
+                errored)
+                  # L'API legacy può essere incoerente con un deployment riuscito.
+                  # Una prova incompleta lascia invariato il normale recupero.
+                  if ! timeout 45 python3 scripts/confirm-pages-deployment.py "$target"; then return 1; fi
+                  controlla_testa || return 1
+                  echo "PAGES_CONFIRMED: deployment e contenuto servito verificati per $target (legacy errored)";;
                 *) return 1;;
               esac
             }
