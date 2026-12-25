@@ -63,7 +63,7 @@
     const [manifest, calendario, rosa] = await Promise.all([leggi(D.url('partite/manifest.json')), leggi(D.calendarUrl), leggi(D.url('roster/brewers_roster.json')).catch(() => ({}))]);
     const files = D.matchFiles(manifest).filter(f => stagioneId(f.season) && /^\d{8}/.test(f.name)), letti = new Map(); let i = 0;
     await Promise.all(Array.from({length: 6}, async () => { while (i < files.length) { const f = files[i++]; try { const r = await leggi(D.url(f.download_url)); if (Array.isArray(r)) letti.set(f, referto(r)); } catch (e) { console.warn('Archivio partite:', f.name, e.message); } } }));
-    const nomi = new Map([...(rosa.staff || []), ...(rosa.players || []), ...(rosa.honorary_members || [])].filter(p => p?.idpl).map((p, _, tutti) => [p.idpl, tutti.some(q => q.idpl === p.idpl && q.name !== p.name) ? '' : p.name]));   // due nomi per un codice: nessuno dei due
+    const nomi = Kit.registroLegacy(rosa);
     const giorno = f => `${f.name.slice(0, 4)}-${f.name.slice(4, 6)}-${f.name.slice(6, 8)}`, perData = new Map(files.map(f => [giorno(f), f])), usati = new Set(), box = new Map(), games = new Map();
     const oggi = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Rome'}), stagioneDi = iso => { const [y, m] = iso.split('-').map(Number), a = m >= 7 ? y : y - 1; return a + '-' + String(a + 1).slice(-2); };
     function aggiungi(id, dati, r) {
@@ -85,7 +85,7 @@
     }
     const stagioni = [...new Set([...games.values()].map(x => x.seasonId))].sort(), maglie = new Map(), players = new Map();
     for (const b of box.values()) for (const p of b.players) { if (!maglie.has(p.playerId)) maglie.set(p.playerId, new Map()); if (p.jerseyNumber && p.played) { const n = maglie.get(p.playerId); n.set(p.jerseyNumber, (n.get(p.jerseyNumber) || 0) + 1); } }
-    for (const [id, n] of maglie) players.set(id, Object.freeze({playerId: id, profileSlug: id, displayName: nomi.get(id) || TITOLI(id.replace(/_/g, ' ')), imageUrl: null, jerseyNumber: [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null}));
+    for (const [id, n] of maglie) players.set(id, Object.freeze({playerId: id, profileSlug: id, displayName: nomi.get(id)?.name || TITOLI(id.replace(/_/g, ' ')), imageUrl: null, jerseyNumber: [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null}));
     const elenco = s => s === 'all' ? [...games.values()] : [...games.values()].filter(x => x.seasonId === s), memo = new Map();
     const una = (tipo, s, fn) => { if (s !== 'all' && !stagioni.includes(s)) return null; const k = tipo + s; if (!memo.has(k)) memo.set(k, fn(elenco(s), box)); return memo.get(k); };
     return Object.freeze({ripiego: true, current: {releaseId: 'archivio', currentSeasonId: stagioni.at(-1), allowedSeasonIds: stagioni, completeness: 'partial'}, docs: {}, players, games,

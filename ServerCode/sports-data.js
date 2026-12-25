@@ -15,17 +15,40 @@
   }
   // current.json is always read fresh. Release files are immutable (their path carries the content hash),
   // so they may come from the browser cache.
-  async function request(path,cache='no-store',signal){const r=await fetch(confined(path),signal?{cache,signal}:{cache});if(!r.ok)fail('SPORTS_UNAVAILABLE');const text=await r.text();if(new TextEncoder().encode(text).length>4*1024*1024)fail('SPORTS_SIZE');return text;}
+  async function request(path,cache='no-store'){
+    // A worker owns the entire request, not just its headers. Put a bounded
+    // deadline on a stalled transfer; the slot is released only after the
+    // fetch/body promise has settled (including an aborted connection).
+    const controller=typeof AbortController==='function'&&typeof setTimeout==='function'?new AbortController():null;
+    const timeout=controller?setTimeout(()=>controller.abort(),30000):null;
+    try{
+      const r=await fetch(confined(path),controller?{cache,signal:controller.signal}:{cache});
+      if(!r.ok){
+        if(r.body?.getReader){
+          const reader=r.body.getReader();
+          try{while(!(await reader.read()).done){ /* discard error bytes */ }}
+          finally{reader.releaseLock();}
+        }else if(r.text)await r.text();
+        fail('SPORTS_UNAVAILABLE');
+      }
+      const text=await r.text();if(new TextEncoder().encode(text).length>4*1024*1024)fail('SPORTS_SIZE');return text;
+    }finally{
+      if(timeout!==null)clearTimeout(timeout);
+      // Give a canceled transport a task to process its close before retrying.
+      if(controller?.signal.aborted)await new Promise(resolve=>setTimeout(resolve,0));
+    }
+  }
   // One pool for the whole release: never more than 24 requests in flight, retries included. A file that does not arrive, or whose
   // bytes do not match its SHA-256, is asked again alone and past the browser cache, up to three times in all. When one gives up
-  // the others stop, and the failure is reported only after every request of the pool has ended.
+  // the others stop scheduling requests. Let in-flight responses settle before rejecting, including
+  // their bodies, so a subsequent load cannot overlap the failed one.
   async function pool(entries,mount,known){
-    const files={},stop=typeof AbortController==='function'?new AbortController():null;let cursor=0,failure=null;
+    const files={};let cursor=0,failure=null;
     async function one(entry){for(let attempt=1;;attempt++)try{
-      const text=await request(mount+entry.path,attempt===1?'force-cache':'reload',stop?.signal),hash=await sha(text);
+      const text=await request(mount+entry.path,attempt===1?'force-cache':'reload'),hash=await sha(text);
       if(hash!==entry.sha256)fail('SPORTS_HASH');known.set(text,hash);files[entry.path]=text;return;
     }catch(e){if(failure||attempt===3)throw e;}}
-    await Promise.all(Array.from({length:Math.min(24,entries.length)},async()=>{while(!failure&&cursor<entries.length)try{await one(entries[cursor++]);}catch(e){failure||=e;stop?.abort();}}));
+    await Promise.all(Array.from({length:Math.min(24,entries.length)},async()=>{while(!failure&&cursor<entries.length)try{await one(entries[cursor++]);}catch(e){failure||=e;}}));
     if(failure)throw failure;return files;
   }
   async function validate(artifact,known=new Map()){
@@ -70,7 +93,7 @@
   const label=season=>season==='all'?'Tutte le stagioni':String(season).replace('-','/');
   function href(page,params){const u=new URL(page,root);for(const [k,v]of Object.entries(params))if(v!==null&&v!==undefined)u.searchParams.set(k,v);return u.pathname+u.search;}
   const gameHref=g=>href('risultati_partite.html',{partita:g.gameId,stagione:g.seasonId});
-  const playerHref=(p,season)=>href('roster_details.html',{giocatore:p.profileSlug||p.playerId,stagione:season});
+  const playerHref=(p,season)=>href('roster_details.html',{giocatore:p.identitaAmbigua?p.playerId:p.profileSlug||p.playerId,stagione:season});
   const fmt=value=>value===null||value===undefined?'—':Number(value).toLocaleString('it-IT',{maximumFractionDigits:1});
   const isDemoProfile=slug=>config.preview===true&&Array.isArray(config.previewProfiles)&&config.previewProfiles.includes(slug);
   global.BrewersSportsSite=Object.freeze({enabled,preview:config.preview===true,previewLabel:local&&config.preview===true&&typeof config.previewLabel==='string'?config.previewLabel.slice(0,200):null,isDemoProfile,load,validate:artifact=>validate(artifact),seasonFrom,label,href,gameHref,playerHref,fmt});

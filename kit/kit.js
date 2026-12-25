@@ -51,20 +51,53 @@
   const categoria = c => c === 'report_partita' ? 'Report' : c === 'mercato' ? 'Mercato' : 'Generale';
 
   /* ---------- roster ---------- */
+  // Un solo registro per tutti i consumatori. Una collisione su una chiave rende
+  // incerta l'intera identità, anche quando le altre chiavi sembrano univoche.
+  const univoci = (righe, chiavi) => {
+    const m = new Map();
+    for (const p of righe) for (const k of new Set(chiavi(p).filter(Boolean))) m.set(k, m.has(k) ? null : p);
+    return m;
+  };
+  const registroLegacy = pub => univoci([...(pub?.players || []), ...(pub?.honorary_members || []), ...(pub?.staff || [])], p => [p?.idpl]);
+  // Associazioni editoriali storiche già approvate, assenti dagli alias BH.
+  const collegati = new Map([['alessandro_camaiti', 'p_a9151c40413f4be656eff864'], ['giovanni_grasso', 'p_c0b63ad808bb3ecf151e1986'], ['matteo_kushoro', 'p_61313ed169d65b5d5e247051'], ['edoardo_vanetti', 'p_b404347cbaa2aa607c5cf5a5']]);
   const roster = () => once('roster', async () => {
     const leggi = async (p, obbligatorio = true) => { const r = await fetch(pagina(p)).catch(() => null); if (!r || !r.ok) { if (obbligatorio) throw new Error('Roster non disponibile'); return null; } return r.json(); };
-    const [ids, rs, cat, pub] = await Promise.all([leggi('roster/multiseason/identities.json'), leggi('roster/multiseason/roster.json'), leggi('roster/multiseason/categories.json'), leggi('roster/brewers_roster.json', false).catch(() => null)]);
+    const [ids, rs, cat, pub, dati] = await Promise.all([leggi('roster/multiseason/identities.json'), leggi('roster/multiseason/roster.json'), leggi('roster/multiseason/categories.json'), leggi('roster/brewers_roster.json', false).catch(() => null), A()?.enabled ? A().load().catch(() => null) : null]);
     if ([ids, rs, cat].some(d => d.schemaVersion !== 1)) throw new Error('Versione Roster non supportata');
-    // Un identificativo o uno slug scritto per due persone non dice di chi è: non si associa a nessuna delle due. Chi mostra le statistiche
-    // tiene allora il nome dei dati sportivi, senza foto. Una persona registrata due volte resta fuori dagli elenchi finché non si corregge.
-    const chiavi = new Map(), quante = new Map(); for (const p of ids.people) { quante.set(p.personId, (quante.get(p.personId) || 0) + 1); for (const k of new Set([p.sportsPlayerId, p.profileSlug])) if (k) chiavi.set(k, chiavi.has(k) ? null : p); }
-    const certa = p => p && quante.get(p.personId) === 1, people = new Map(ids.people.filter(certa).map(p => [p.personId, p])), nota = r => !(quante.get(r.personId) > 1);
-    const ambigue = [...chiavi].filter(([, p]) => !certa(p)).map(([k]) => k); if (ambigue.length) console.warn('Roster, identità ambigue ignorate:', ambigue.join(', '));
-    const perGiocatore = new Map([...chiavi].filter(([, p]) => certa(p)));
-    const ruoli = new Map([...(pub?.players || []), ...(pub?.honorary_members || []), ...(pub?.staff || [])].map(p => [p.idpl, p.role]).filter(x => x[0]));
-    return {people, seasons: rs.seasons, memberships: rs.memberships.filter(nota), recognitions: (rs.recognitions || []).filter(nota), categories: cat.categories, currentSeasonId: cat.currentSeasonId,
-      ruolo: p => ruoli.get(p.profileSlug) || ruoli.get(p.personId) || '',
-      perGiocatore, daSlug: s => { const p = perGiocatore.get(s); return p?.profileSlug === s ? p : undefined; }};
+    const chiaviDi = p => [p?.personId, p?.profileSlug, p?.sportsPlayerId];
+    const chiavi = univoci(ids.people, chiaviDi), legacy = registroLegacy(pub), bloccati = new Set();
+    const certa = p => p?.personId && p?.profileSlug && chiaviDi(p).filter(Boolean).every(k => chiavi.get(k) === p);
+    const blocca = p => chiaviDi(p).filter(Boolean).forEach(k => bloccati.add(k));
+    for (const p of ids.people) {
+      if (!certa(p)) { blocca(p); continue; }
+      // Il riferimento BH, se disponibile, deve essere coerente in entrambe le direzioni.
+      if (dati) {
+        const sport = dati.players.get(p.sportsPlayerId), daSlug = dati.player(p.profileSlug) || dati.players.get(collegati.get(p.profileSlug)), daId = dati.player(p.personId) || dati.players.get(collegati.get(p.personId));
+        if ((daSlug && daSlug.playerId !== p.sportsPlayerId) || (daId && daId.playerId !== p.sportsPlayerId) || (sport && p.profilePage === 'staff_details.html') ||
+            (sport?.profileSlug && sport.profileSlug !== p.profileSlug) ||
+            (sport && collegati.has(p.profileSlug) && collegati.get(p.profileSlug) !== sport.playerId) ||
+            (sport && [...collegati].some(([slug, id]) => id === sport.playerId && slug !== p.profileSlug))) {
+          blocca(p); if (daSlug) bloccati.add(daSlug.playerId); if (daId) bloccati.add(daId.playerId); if (sport) bloccati.add(sport.playerId);
+        }
+      }
+    }
+    // Propaga l'ambiguità fra tutte le chiavi della stessa persona.
+    let precedenti;
+    do {
+      precedenti = bloccati.size;
+      for (const p of ids.people) if (chiaviDi(p).some(k => k && bloccati.has(k))) blocca(p);
+    } while (bloccati.size !== precedenti);
+    const people = new Map(ids.people.filter(p => certa(p) && !chiaviDi(p).some(k => k && bloccati.has(k))).map(p => [p.personId, p]));
+    const indice = new Map([...chiavi].filter(([, p]) => p && people.get(p.personId) === p)); const perGiocatore = dati || !A()?.enabled ? indice : new Map();
+    const nota = r => people.has(r.personId);
+    if (bloccati.size) console.warn('Roster, identità ambigue ignorate:', [...bloccati].join(', '));
+    return {people, sportVerificato: !!dati, seasons: rs.seasons, memberships: rs.memberships.filter(nota), recognitions: (rs.recognitions || []).filter(nota), categories: cat.categories, currentSeasonId: cat.currentSeasonId,
+      ambiguo: k => bloccati.has(k), ruolo: p => {
+        if (!p || people.get(p.personId) !== p || [p.profileSlug, p.personId].some(k => legacy.has(k) && !legacy.get(k))) return '';
+        const ruoli = [...new Set([legacy.get(p.profileSlug)?.role, legacy.get(p.personId)?.role].filter(Boolean))]; return ruoli.length === 1 ? ruoli[0] : '';
+      },
+      perGiocatore, daSlug: k => { const p = indice.get(k); return p?.profileSlug === k ? p : undefined; }};
   });
   // Per le pagine con le statistiche: il roster dà nomi e foto, ma i numeri non lo aspettano più di due secondi e mezzo dopo essere arrivati.
   const rosterSubito = () => once('rosterSubito', async () => { const r = roster().catch(() => null); if (!A().enabled) return r; await A().load().catch(() => null); return Promise.race([r, new Promise(ok => setTimeout(ok, 2500, null))]); });
@@ -182,7 +215,12 @@
   // Alcuni giocatori hanno nelle statistiche il nome anagrafico completo: si mostra quello del roster. Il legame è l'identificativo scritto
   // in identities.json, mai la somiglianza, e vale solo se è di una persona sola e non contraddice i dati sportivi. In ogni altro caso, o se
   // il roster non si carica, resta il nome delle statistiche: i numeri non dipendono da questo.
-  const conNomi = (d, r) => { for (const [id, p] of d.players) { p.nomeNeiDati = p.displayName; const q = r?.perGiocatore.get(id); if (!q) continue; if (p.profileSlug && p.profileSlug !== q.profileSlug) r.perGiocatore.delete(id); else p.displayName = q.name || p.displayName; } return d; };
+  const conNomi = (d, r) => { for (const [id, p] of d.players) {
+    p.nomeNeiDati = p.displayName;
+    const q = r?.perGiocatore.get(id);
+    p.identitaAmbigua = !!(r?.ambiguo(id) || r?.ambiguo(p.profileSlug));
+    if (q && r.sportVerificato && !p.identitaAmbigua) p.displayName = q.name || p.displayName;
+  } return d; };
   // enabled:false in sports-source.js è una riduzione temporanea: si leggono i soli file storici di partite/ e roster/, quindi
   // le gare che esistono soltanto nell'export ufficiale non ci sono. Per tornare alla grafica precedente si annulla il commit, non si usa questo.
   // Con enabled:true c'è un solo lettore, sports-data.js: scarica l'intera pubblicazione e la convalida con contract.js
@@ -237,7 +275,7 @@
   const sagoma = root => $$('.foto > img', root).forEach(i => { const d = misuraDi(i.getAttribute('src')); if (d) { i.width = d[0]; i.height = d[1]; i.classList.toggle('alta', alta(d)); const f = g.BrewersMedia?.fuoco(i.getAttribute('src')); if (f != null) i.style.setProperty('--fuoco', f + '%'); } });
   document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.parentElement?.classList.contains('foto')) i.classList.toggle('alta', alta([i.naturalWidth, i.naturalHeight])); }, true);
 
-  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, rosterSubito, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
+  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, rosterSubito, registroLegacy, collegati, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
   // Le pagine fatte di dati (<script src="kit/kit.js" data-dati>) li chiedono subito, mentre il resto si carica.
   if (sorgente.dataset.dati !== undefined) carica().catch(() => {});
 })(window);

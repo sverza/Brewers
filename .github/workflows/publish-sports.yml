@@ -25,6 +25,7 @@ permissions:
 concurrency:
   group: public-static-publication
   cancel-in-progress: false
+  queue: max
 
 jobs:
   publish:

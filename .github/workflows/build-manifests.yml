@@ -93,41 +93,86 @@ jobs:
             timeout 480 node kit/strumenti/genera-media.mjs
           }
 
-          # Stato e commit dell'ultima build di Pages, per esempio "built 1a2b…".
-          ultima_build() {
-            gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '(.status // "") + " " + (.commit // "")'
+          # Qualunque esito riguarda lo SHA esatto del checkout. Se main cambia,
+          # il nuovo contenuto richiede un giro completo di manifest/foto.
+          testa_main() {
+            local r
+            r=$(git ls-remote --exit-code origin refs/heads/main) || return 1
+            r=${r%%[[:space:]]*}
+            [[ "$r" =~ ^[0-9a-f]{40}$ ]] || return 1
+            printf '%s\n' "$r"
           }
-          # Vero se l'ultimo commit di main è già pubblicato, o sta per esserlo.
-          gia_pubblicato() {
-            local stato commit
-            read -r stato commit <<< "$(ultima_build)" || return 1
-            [ "$commit" = "$1" ] && [[ "$stato" =~ ^(built|building|queued)$ ]]
+          stato_pages() {
+            local r
+            if r=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '(.status // "") + " " + (.commit // "")' 2>&1); then
+              printf '%s\n' "$r"
+            elif grep -q 'HTTP 404' <<< "$r"; then
+              printf 'missing -\n'
+            else
+              return 1
+            fi
           }
           riconcilia_pages() {
-            local testa prova
-            testa=$(git ls-remote --exit-code origin refs/heads/main | cut -f1) || return 1
-            if [ "$testa" != "$(git rev-parse HEAD)" ]; then
-              echo "Nel frattempo main è andato avanti: la build la fa partire quel push."
-              return 0
-            fi
-            # Il push di una persona fa partire la build da solo: le si dà il tempo di comparire.
-            # Quello di un workflow, fatto con GITHUB_TOKEN, no.
-            if [ "$(git log -1 --format=%ce)" != "github-actions[bot]@users.noreply.github.com" ]; then
+            local target testa info stato commit prova
+            target=$(git rev-parse HEAD)
+            # Un risultato verde non deve promettere la pubblicazione di uno
+            # SHA diverso. Un rinvio richiede un nuovo giro sulla punta corrente.
+            controlla_testa() {
+              testa=$(testa_main) || { echo "::error::PAGES_ERROR: impossibile leggere main"; return 1; }
+              if [ "$testa" != "$target" ]; then
+                echo "::warning::PAGES_DEFERRED: main è passato da $target a $testa; rilanciare per rigenerare e riconciliare"
+                return 1
+              fi
+            }
+            leggi_stato() {
               for prova in 1 2 3; do
-                gia_pubblicato "$testa" && break
+                controlla_testa || return 1
+                if info=$(stato_pages); then
+                  read -r stato commit <<< "$info"
+                  controlla_testa || return 1
+                  if [[ "$stato" =~ ^(built|building|queued|errored)$ ]] && [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then return 0; fi
+                  if [ "$stato" = missing ] && [ "$commit" = '-' ]; then return 0; fi
+                fi
+                [ "$prova" -eq 3 ] || sleep 15
+              done
+              echo "::error::PAGES_ERROR: stato della build non verificabile"
+              return 1
+            }
+            esito_verificato() {
+              [ "$commit" = "$target" ] || return 1
+              case "$stato" in
+                built) echo "PAGES_CONFIRMED: API Pages indica built per $target";;
+                building|queued) echo "PAGES_ACCEPTED: build già $stato per $target; contenuto servito da verificare";;
+                *) return 1;;
+              esac
+            }
+
+            leggi_stato || return 1
+            esito_verificato && return 0
+            # Lascia il tempo alla build automatica di un push umano.
+            if [ "$(git log -1 --format=%ce)" != "github-actions[bot]@users.noreply.github.com" ]; then
+              for attesa in 1 2 3; do
                 sleep 20
+                leggi_stato || return 1
+                esito_verificato && return 0
               done
             fi
-            if gia_pubblicato "$testa"; then
-              echo "Pages è già aggiornato, o lo sta facendo, al commit $testa."
+            controlla_testa || return 1
+            if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+              controlla_testa || return 1
+              echo "PAGES_ACCEPTED: richiesta API accettata per $target; contenuto servito da verificare"
               return 0
             fi
-            for prova in 1 2 3 4; do
-              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" && return 0
-              [ "$prova" -lt 4 ] || return 1
-              sleep $((prova * 15))
-              gia_pubblicato "$testa" && return 0   # la richiesta può essere arrivata anche se la risposta no
+            # Una risposta persa potrebbe nascondere una richiesta accettata.
+            # Non fare una seconda POST senza poterlo distinguere: osserva lo
+            # stato, poi lascia il recupero a un nuovo run se resta incerto.
+            for attesa in 1 2 3; do
+              sleep 15
+              leggi_stato || return 1
+              esito_verificato && return 0
             done
+            echo "::error::PAGES_ERROR: richiesta non confermata per $target; rilanciare la riconciliazione"
+            return 1
           }
 
           errore_foto=no
@@ -165,7 +210,7 @@ jobs:
           done
           fallito=no
           if ! riconcilia_pages; then
-            echo "::error::Il commit è su main ma la build di Pages non è partita: rilanciare il workflow"
+            echo "::error::Riconciliazione Pages incompleta: vedere PAGES_DEFERRED o PAGES_ERROR; rilanciare il workflow"
             fallito=si
           fi
           if [ "$errore_foto" = si ]; then

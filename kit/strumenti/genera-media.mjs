@@ -22,12 +22,26 @@ import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), verifica = process.argv.includes('--verifica');
-const FROZEN_BEFORE = '20261001', FONTI = path.join(root, 'kit/media/fonti.json');
+const FROZEN_BEFORE = '20261001', FONTI = path.join(root, 'kit/media/fonti.json'), PROVE = path.join(root, 'kit/media/fonti-proof.json');
 const sha = b => createHash('sha256').update(b).digest('hex'), memo = {}, unix = t => t.replace(/\r\n/g, '\n');
 // Git può cambiare i fine riga dei file di testo tra Windows e Linux: un SVG è lo stesso in entrambi i casi.
 const impronta = src => memo[src] ||= sha(/\.svg$/i.test(src) ? unix(readFileSync(path.join(root, src), 'utf8')) : readFileSync(path.join(root, src)));
 // Ciò che si sa già di ogni originale: impronta h, misure d, ritaglio c. Vale solo finché l'impronta è la stessa.
-const prima = existsSync(FONTI) ? JSON.parse(readFileSync(FONTI, 'utf8')) : {}, noto = src => prima[src]?.h === impronta(src) ? prima[src] : null;
+// A derived hash only has meaning together with its source path, source
+// fingerprint and generation metadata. An edited or incomplete record must
+// be regenerated, not treated as an authoritative hash of an arbitrary WebP.
+const legame = (src, f) => sha(JSON.stringify([src, f.h, f.d || null, f.c || null, f.x || null, Object.entries(f.v || {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)]));
+const registro = existsSync(FONTI) ? JSON.parse(readFileSync(FONTI, 'utf8')) : {};
+const prove = existsSync(PROVE) ? JSON.parse(readFileSync(PROVE, 'utf8')) : {};
+const confinata = src => typeof src === 'string' && !src.startsWith('/') && !src.includes('\\') && !src.includes(':') && !src.split('/').some(s => !s || s === '.' || s === '..');
+const prima = Object.create(null);
+for (const [src, f] of Object.entries(registro)) {
+  if (confinata(src) && f && /^[a-f0-9]{64}$/.test(f.h) && prove[src] === legame(src, f)
+      && Object.entries(f.v || {}).every(([nome, hash]) => /^[a-z0-9-]+\.webp$/.test(nome) && /^[a-f0-9]{64}$/.test(hash))) {
+    prima[src] = f;
+  } else console.log('::warning::Registro foto non verificabile, rigenero dall’originale: ' + src);
+}
+const noto = src => prima[src]?.h === impronta(src) ? prima[src] : null;
 // Larghezza e altezza scritte nel file (JPEG, PNG, WebP), senza bisogno di ffmpeg; null se non è un'immagine leggibile.
 function dimensioni(b) {
   let v = null;
@@ -94,6 +108,7 @@ const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[
 const identita = src => sha(src).slice(0, 8), nomeLeggero = (src, group, w, ricetta) => `kit/media/${group}/${clean(path.basename(src).replace(/\.[^.]+$/, ''))}-${w}-${identita(src)}-${sha(impronta(src) + '|' + ricetta).slice(0, 10)}.webp`;
 const qualita = w => w <= 640 ? '74' : '78';
 const add = (src, group, sizes, extra = {}) => {
+  if (!confinata(src)) throw Error('Percorso foto non valido: ' + src);
   if (!existsSync(path.join(root, src)) || jobs.has(src)) return;
   let icc = null; try { icc = profilo(src); } catch { /* intestazione rovinata: lo dirà la conversione */ }
   if (icc === 'non RGB') { nonRgb.push(src); illeggibili.set(src, 'quadricromia'); icc = null; }   // resta la foto originale
@@ -148,8 +163,10 @@ for (const src of [...jobs.keys(), ...soloMisura]) if (!/\.svg$/i.test(src) && !
 const esiste = f => existsSync(path.join(root, f)), improntaFile = f => sha(readFileSync(path.join(root, f)));
 const tutte = [...jobs].flatMap(([src, list]) => list.map(x => ({src, ...x}))), saltate = [];
 // Una versione è buona solo se è quella che questo programma ha creato, byte per byte.
-const registrate = {}; for (const [src, f] of Object.entries(prima)) for (const [nome, v] of Object.entries(f.v || {})) registrate[nome] = {src, v};
-const buona = x => !illeggibili.has(x.src) && esiste(x.out) && registrate[path.basename(x.out)]?.v === improntaFile(x.out), buone = new Set(tutte.filter(buona).map(x => x.out));
+const registrate = Object.create(null); for (const [src, f] of Object.entries(prima)) for (const [nome, v] of Object.entries(f.v || {})) {
+  if (Object.hasOwn(registrate, nome)) registrate[nome] = null; else registrate[nome] = {src, v};
+}
+const buona = x => !illeggibili.has(x.src) && !!noto(x.src) && esiste(x.out) && registrate[path.basename(x.out)]?.src === x.src && registrate[path.basename(x.out)]?.v === improntaFile(x.out), buone = new Set(tutte.filter(buona).map(x => x.out));
 const rovinate = tutte.filter(x => esiste(x.out) && !buone.has(x.out) && !illeggibili.has(x.src)).map(x => x.out), daFare = tutte.filter(x => !buone.has(x.out) && !x.aMano && !illeggibili.has(x.src));
 let i = 0;
 if (!verifica) await Promise.all(Array.from({length: Math.max(2, cpus().length - 2)}, async () => {
@@ -207,6 +224,9 @@ scrivi('kit/media.js', `/* Generato da kit/strumenti/genera-media.mjs — non mo
 })(window);
 `);
 scrivi('kit/media/fonti.json', JSON.stringify(fonti, null, 1) + '\n');
+// Separate generated witness: a manually edited registry cannot attest to
+// its own derived hashes. Missing or inconsistent proofs force regeneration.
+scrivi('kit/media/fonti-proof.json', JSON.stringify(Object.fromEntries(Object.entries(fonti).map(([src, f]) => [src, legame(src, f)])), null, 1) + '\n');
 // Le foto scritte direttamente nelle pagine seguono l'originale come le altre. L'originale si riconosce dall'identità; se nel
 // frattempo è stato solo rinominato, dal suo contenuto. Un nome scritto a mano senza identità ("foto-800.webp") vale se è di una sola foto.
 const attuali = new Map(tutte.map(x => [identita(x.src) + '|' + x.w, x])), perNome = new Map(); for (const x of tutte) { const n = x.out.replace(/-[0-9a-f]{8}-[0-9a-f]{10}\.webp$/, ''); perNome.set(n, [...perNome.get(n) || [], x]); }

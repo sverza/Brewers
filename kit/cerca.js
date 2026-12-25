@@ -66,6 +66,9 @@
         passo([...ultima].map(([id, m]) => { const p = r.people.get(id); if (!p) return null; const staff = p.profilePage === 'staff_details.html', ruolo = m.roleId === 'coach' ? 'Coach' : m.roleId === 'assistant-coach' ? 'Assistente' : r.ruolo(p); return {gruppo: 'Giocatori', t: p.name, s: [ruolo, m.seasonId ? 'Stagione ' + A.label(m.seasonId) : 'Membro storico'].filter(Boolean).join(' · '), d: Number.isInteger(m.jerseyNumber) ? '#' + m.jerseyNumber : '', u: `${staff ? 'staff_details' : 'roster_details'}.html?giocatore=${encodeURIComponent(p.profileSlug)}`, img: p.imagePath ? K.foto(p.imagePath, 120) : null, ico: 'maglia', persona: p, k: norm(`${p.name} ${ruolo} ${Number.isInteger(m.jerseyNumber) ? '#' + m.jerseyNumber + ' ' + m.jerseyNumber : ''}`)}; }).filter(Boolean));
       }),
       K.carica().then(d => {
+        passo([...d.players.values()].filter(p => p.identitaAmbigua).map(p => ({
+          gruppo: 'Giocatori', t: p.nomeNeiDati || p.displayName, s: 'Statistiche', u: A.playerHref(p, 'all'), ico: 'maglia', k: norm(p.nomeNeiDati || p.displayName)
+        })));
         const gare = d.schedule('all').slice().sort(K.ordine).reverse(), att = d.current.currentSeasonId, prossima = gare.filter(x => K.stato(x) === 'programma' && x.seasonId === att).pop(), ultima = gare.find(x => x.result);
         passo(gare.map(x => ({gruppo: 'Partite', t: 'Brewers · ' + x.opponent, s: [K.giorno(x.date), x.venue?.name].filter(Boolean).join(' · '), d: x.result ? K.punteggio(x) : x.time || '', u: A.gameHref(x), esito: K.esito(x), ico: 'calendario', primo: x === prossima || x === ultima, k: norm(`${x.opponent} ${x.nomeNeiDati || ''} ${K.giorno(x.date)} ${x.date} ${x.venue?.name || ''} ${x.roundLabel || ''} ${A.label(x.seasonId)} ${x.result ? K.esitoTesto[K.esito(x)] : 'in programma da giocare'}${x === prossima ? ' prossima partita gara' : x === ultima ? ' ultima partita gara' : ''}`)})));
         return d;

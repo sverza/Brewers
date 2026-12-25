@@ -33,7 +33,7 @@
     const host = id('banco');
     if (!vie.length) { host.innerHTML = '<p class="vuoto-stato">Servono almeno tre presenze per entrare in classifica: ancora nessuno le ha.</p>'; return; }
     const pl = i => dati.players.get(i), st = dati.current.currentSeasonId, largo = matchMedia('(min-width: 1001px)');
-    const volto = i => { const persona = roster?.perGiocatore.get(i), p = pl(i); return persona ? K.ritratto(persona, 760) : p.imageUrl ? `<img src="${BrewersSafe.imageAttr(p.imageUrl)}" alt="">` : ''; };
+    const volto = i => { const persona = roster?.perGiocatore.get(i), p = pl(i); return persona ? K.ritratto(persona, 760) : !p.identitaAmbigua && p.imageUrl ? `<img src="${BrewersSafe.imageAttr(p.imageUrl)}" alt="">` : ''; };
     // Pari merito: chi divide il primo posto compare insieme, non solo il primo in ordine di archivio.
     host.innerHTML = vie.map((v, i) => {
       const primi = v.righe.filter(r => r.value === v.righe[0].value), altri = v.righe.filter(r => r.value !== v.righe[0].value).slice(0, 3), nomi = primi.map(r => pl(r.playerId).displayName).join(', ');
