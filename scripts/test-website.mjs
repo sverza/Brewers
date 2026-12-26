@@ -64,6 +64,12 @@ test('palestra di casa: l’appuntamento in agenda ha nome pubblico e mappa', ()
   assert.match(testo, /\r\nLOCATION:PalaBrewers\r\n/); assert.match(testo, /Mappa: https:\/\/maps\.app\.goo\.gl\/939WWCAd5C2aFDgE9/); assert.doesNotMatch(testo, /Pertini/);
 });
 
+/* ---------- versione di script e stili ---------- */
+test('pagine: chiedono tutti gli script e gli stili di kit con lo stesso numero di versione', () => {
+  const numeri = new Set(); for (const f of fs.readdirSync(root).filter(f => f.endsWith('.html'))) for (const [, file, v] of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/(?:src|href)="(?:\.\/)?(kit\/[\w-]+\.(?:js|css))([^"]*)"/g)) { assert.match(v, /^\?v=[\w.]+$/, `${f}: ${file}`); numeri.add(v); }
+  assert.equal(numeri.size, 1, `numeri diversi: ${[...numeri].join(' ')}`);
+});
+
 /* ---------- statistiche degli avversari ---------- */
 test('avversari: il file è quello che lo strumento ricava dall’archivio, e torna con i risultati ufficiali', () => {
   assert.equal(fs.readFileSync(path.join(root, FILE), 'utf8'), componi(root).testo, `${FILE} va rigenerato: node kit/strumenti/genera-avversari.mjs`);

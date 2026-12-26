@@ -112,6 +112,10 @@ Il comando misura i volti nuovi con MediaPipe, rigenera le versioni leggere e pr
 - **Campionato o Coppa.** Una partita è di Coppa se la parola «coppa» compare nel girone o nella giornata pubblicati da Brewers Hub. Per le prossime gare di Coppa va quindi scritta in uno dei due campi. Tutto il resto è campionato, playoff compresi.
 - **Statistiche di squadra degli avversari.** Lo scontrino confronta le due squadre quando i dati ci sono. Arrivano da `kit/avversari.json`, ricavato dall'archivio `partite/` con `node kit/strumenti/genera-avversari.mjs`: si rilancia solo se si aggiunge o si corregge un file dell'archivio. `null` è un dato mai rilevato, `0` uno zero vero. Se un giorno l'export pubblicherà `opponentTeam`, avrà la precedenza.
 
+## Aggiornare script e stili
+
+Il browser conserva i file del sito per dieci minuti. Perché chi sta navigando durante una pubblicazione non mescoli file vecchi e nuovi, le pagine chiedono gli script e gli stili di `kit/` con un numero: `?v=2.0.1`. **Quando se ne cambia uno, si aggiorna il numero in tutte le pagine `.html`** (le prove automatiche controllano che sia uguale ovunque). Per le foto non serve: `kit/media.js` lo rigenera il workflow.
+
 ## Prove automatiche
 
 ```
