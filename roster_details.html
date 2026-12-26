@@ -1,390 +1,76 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <link rel="shortcut icon" type="image/x-icon" href="../images/logo_brewers_trimmed.png">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dettaglio Giocatore</title>
-
-  <!-- Redirect immediata se manca il parametro giocatore -->
-  <script>
-    (function () {
-      const p = new URLSearchParams(location.search).get("giocatore");
-      if (!p) {
-        document.documentElement.style.visibility = "hidden";
-        window.location.replace("/404.html");
-      }
-    })();
-  </script>
-
-  <style>
-    @font-face {
-      font-family: 'Strike Fighter Laser';
-      src: url('Font/strikefighterlaser.ttf') format('truetype');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profilo giocatore · Brewers Basket</title>
+<meta name="description" content="Biografia, medie, partite e carriera del giocatore dei Brewers Basket.">
+<meta property="og:title" content="Profilo giocatore · Brewers Basket">
+<meta property="og:description" content="Biografia, medie, partite e carriera del giocatore dei Brewers Basket.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<script>
+  (function () {
+    const p = new URLSearchParams(location.search).get("giocatore");
+    if (!p) {
+      document.documentElement.style.visibility = "hidden";
+      window.location.replace("/404.html");
     }
-
-    body { margin:0; font-family: Arial, sans-serif; background:#0a0a0a; color:#fff; }
-    #header-container { position: sticky; top: 0; z-index: 1000; background:#090909; width:100%; }
-
-    .container { max-width: 900px; margin: 0 auto; padding: 1rem; }
-
-    .player-image { width: 100%; border-radius: 20px; object-fit: cover; max-height: 800px; background:#222; transform: translateY(10px); }
-
-    .section { margin-top: 2rem; }
-    .section h2 { font-family:'Strike Fighter Laser', sans-serif; font-size:1.6rem; border-bottom:2px solid #007BFF; padding-bottom:.5rem; margin-bottom:1rem; }
-    #player-name { font-family:'Strike Fighter Laser', sans-serif; font-size:2rem; margin-bottom:.5rem; }
-    .bio { line-height:1.6; font-size:1rem; }
-
-    .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap:1rem; }
-    .stat-card { background:#1a1a1a; border-radius:12px; padding:1rem; text-align:center; box-shadow:0 0 10px rgba(0,0,0,.5); }
-    .stat-card h3 { margin:0; font-size:1.2rem; color:#00aaff; }
-    .stat-card p { margin:.5rem 0 0; font-size:1rem; font-weight:bold; }
-
-    .carousel { display:flex; overflow-x:auto; gap:1rem; scroll-snap-type:x mandatory; padding-bottom:1rem; }
-    .carousel iframe { flex:0 0 300px; height:170px; border-radius:12px; scroll-snap-align:start; border:none; }
-    .carousel::-webkit-scrollbar { display:none; }
-    @media (max-width: 400px) { .carousel iframe { flex:0 0 250px; height:140px; } }
-
-    .games-badge { display:inline-block; background:#0b3a5c; border:1px solid #0b6ea8; color:#cbe9ff; padding:4px 8px; border-radius:8px; font-size:.85rem; margin-left:8px; vertical-align:middle; }
-    .muted { color:#b7b7b7; font-size:.9rem; }
-  </style>
+  })();
+</script>
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/dati.css">
+<link rel="stylesheet" href="./kit/partita.css">
+<link rel="stylesheet" href="./kit/persone.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
 <script src="ServerCode/site-data.js"></script>
-  <script src="ServerCode/content-safety.js"></script>
+<script src="ServerCode/content-safety.js"></script>
 <script src="ServerCode/sports-source.js"></script>
 <script src="ServerCode/sports/contract.js"></script>
 <script src="ServerCode/sports-data.js"></script>
-<script src="ServerCode/sports-pages.js"></script>
-<link rel="stylesheet" href="ServerCode/sports.css">
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js" data-dati></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/dati.js"></script>
+<script defer src="kit/profilo.js"></script>
+<script defer src="ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
-  <div id="header-container"></div>
-
-  <div class="container">
-    <img id="player-img" class="player-image" src="" alt="Immagine giocatore" />
-
-    <div class="section bio">
-      <h2 id="player-name">Nome Giocatore</h2>
-      <p id="player-bio"></p>
+<body class="kit pagina-profilo">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div id="header-container"></div>
+<main id="contenuto">
+  <section class="nera fascia profilo-testa" aria-labelledby="player-name"><div class="campo">
+    <div class="profilo-foto"><img id="player-img" alt="" fetchpriority="high" hidden></div>
+    <div class="profilo-schiena">
+      <h1 class="profilo-nome" id="player-name"><span class="nome">Profilo</span></h1>
+      <p class="profilo-numero" id="numero" aria-hidden="true"></p>
+      <p class="profilo-ruolo" id="ruolo"></p>
+      <dl class="profilo-cifre" id="cifre" aria-label="In breve"></dl>
     </div>
+  </div></section>
+  <section class="fascia profilo-bio" aria-label="Biografia"><div class="campo"><p id="player-bio" hidden></p><div class="profilo-fatti" id="fatti"></div></div></section>
 
-    <div class="section stats" id="stats-section">
-      <h2>
-        <span id="stats-title">Medie Stagionali</span>
-        <span id="games-badge" class="games-badge" title="Partite conteggiate">0 gare</span>
-      </h2>
-      <div class="stats-grid" id="stats-grid"></div>
-    </div>
+  <section class="sezione trasferta" id="stats-section" aria-labelledby="stats-title"><div class="campo">
+    <div class="testata-sezione"><h2 class="titolo" id="stats-title">Medie stagionali</h2><p class="sommario" id="games-badge"></p><div id="season-host"></div></div>
+    <dl class="medie" id="stats-grid"><div class="carica" data-testo="Sto caricando le statistiche" style="min-height:180px"></div></dl>
+    <div id="partite-giocatore"></div>
+  </div></section>
+  <div id="bh-profile-details"></div>
 
-    <div class="section video" id="video-section">
-      <h2>Video Highlights</h2>
-      <div class="carousel" id="video-carousel"></div>
-    </div>
-  </div>
-
-  <div id="footer-container"></div>
-
-  <script>
-    // Carica footer da file esterno
-    fetch('widget/brewers_footer.html')
-      .then(r => { if(!r.ok) throw new Error('footer'); return r.text(); })
-      .then(html => { document.getElementById('footer-container').innerHTML = html; })
-      .catch(console.warn);
-
-    // Carica header da file esterno
-    fetch('widget/brewers_header.html')
-      .then(r => { if(!r.ok) throw new Error('header'); return r.text(); })
-      .then(html => {
-        document.getElementById('header-container').innerHTML = html;
-        const script = document.createElement("script");
-        script.src = "ServerCode/brewers_header.js?v=phase1";
-        document.body.appendChild(script);
-        const icon = document.getElementById("menu-icon");
-        const iconFixed = document.getElementById("menu-icon-fixed");
-        const menu = document.getElementById("brewers-menu");
-        const overlay = document.getElementById("menu-overlay");
-        function toggleMenu() {
-          const isOpening = !menu.classList.contains("open");
-          menu.classList.toggle("open");
-          overlay.classList.toggle("active");
-          icon.classList.add("bounce"); iconFixed.classList.add("bounce");
-          setTimeout(() => { icon.classList.remove("bounce"); iconFixed.classList.remove("bounce"); }, 500);
-          iconFixed.style.display = isOpening ? "block" : "none";
-        }
-        icon.addEventListener("click", toggleMenu);
-        iconFixed.addEventListener("click", toggleMenu);
-        overlay.addEventListener("click", () => { menu.classList.remove("open"); overlay.classList.remove("active"); iconFixed.style.display = "none"; });
-      })
-      .catch(console.warn);
-
-    // ---------- Utility ----------
-    function getParam(name) {
-      const url = new URL(window.location.href);
-      return url.searchParams.get(name);
-    }
-
-    // Normalizza ID per il match: minuscolo, senza accenti, rimuove tutto ciò che non è [a-z0-9]
-    function normalizeId(s) {
-      return (s || '')
-        .toLowerCase()
-        .normalize('NFD').replace(/\p{Diacritic}/gu, '')
-        .replace(/[^a-z0-9]/g, ''); // niente underscore nel confronto
-    }
-
-    // Slug per fallback (per creare un id a partire da nome/cognome)
-    function slugifyName(nome, cognome) {
-      return (nome + '_' + cognome)
-        .toLowerCase()
-        .normalize('NFD').replace(/\p{Diacritic}/gu, '')
-        .replace(/[^a-z0-9_ ]/g, '')
-        .replace(/\s+/g, '_');
-    }
-
-    // min come numero (minuti) o "HH:MM:SS" -> minuti
-    function parseMinutes(value) {
-      if (value === null || value === undefined) return null;
-      if (typeof value === 'number') return isNaN(value) ? null : value;
-      if (typeof value === 'string') {
-        const v = value.trim(); if (v === '-' || v === '—' || v === '') return null;
-        const m = v.match(/^(\d{2}):(\d{2}):(\d{2})$/);
-        if (m) { const hh=+m[1], mm=+m[2], ss=+m[3]; return hh*60 + mm + ss/60; }
-        const asNum = Number(v); return isNaN(asNum) ? null : asNum;
-      }
-      return null;
-    }
-
-    function safeNumber(v) {
-      if (v === '-' || v === '—' || v === null || v === undefined) return null;
-      const n = Number(v);
-      return isNaN(n) ? null : n;
-    }
-
-    function accumulate(stats, row) {
-      const get = k => safeNumber(row[k]);
-      const oreb = get('oreb'), dreb = get('dreb');
-      const reb = (oreb ?? 0) + (dreb ?? 0);
-      const pts = get('pts'), asst = get('asst'), stl = get('stl'), blk = get('blk');
-      const foul = get('foul'), tov = get('to');
-      const min = parseMinutes(row['min']);
-      const hasAnyStat = [oreb,dreb,pts,asst,stl,blk,foul,tov].some(v => v !== null);
-      const played = (min !== null && min > 0) || hasAnyStat;
-      if (!played) return;
-      stats.games += 1;
-      stats.sum_pts += (pts ?? 0);
-      stats.sum_reb += reb;
-      stats.sum_ast += (asst ?? 0);
-      stats.sum_stl += (stl ?? 0);
-      stats.sum_blk += (blk ?? 0);
-      stats.sum_foul += (foul ?? 0);
-      stats.sum_tov += (tov ?? 0);
-      stats.sum_min += (min ?? 0);
-    }
-
-    /* ======== Cache leggera in sessionStorage (condivisa con le altre pagine statistiche) ======== */
-    const CACHE_TTL_MS = 7 * 60 * 1000; // 7 minuti
-    function cacheGet(key){
-      try{
-        const raw = sessionStorage.getItem(key);
-        if(!raw) return null;
-        const parsed = JSON.parse(raw);
-        if(Date.now() - parsed.ts > CACHE_TTL_MS){ sessionStorage.removeItem(key); return null; }
-        return parsed.data;
-      }catch(e){ return null; }
-    }
-    function cacheSet(key, data){
-      try{ sessionStorage.setItem(key, JSON.stringify({ts:Date.now(), data})); }catch(e){ /* storage non disponibile */ }
-    }
-
-    /* ---- Stagione: etichettatura e ordinamento (stesso schema delle altre pagine) ---- */
-    // Convenzione: la stagione cestistica va da luglio (incluso) a giugno dell'anno dopo.
-    function seasonFromDate(dateLike){
-      const d = (dateLike instanceof Date) ? dateLike : new Date(dateLike);
-      if(isNaN(d.getTime())) return null;
-      const y = d.getFullYear();
-      const m = d.getMonth() + 1;
-      const startYear = (m >= 7) ? y : y - 1;
-      return `${startYear}/${String(startYear + 1).slice(-2)}`;
-    }
-    function seasonFromFolderName(folderName){
-      const m = String(folderName||'').match(/(\d{4})[_-](\d{2,4})/);
-      if(m){
-        const startYear = m[1];
-        let endPart = m[2];
-        if(endPart.length === 4) endPart = endPart.slice(-2);
-        return `${startYear}/${endPart}`;
-      }
-      return folderName;
-    }
-    function dateFromFilename(fileName){
-      const m = String(fileName||'').match(/^(\d{4})(\d{2})(\d{2})/);
-      if(!m) return null;
-      return new Date(parseInt(m[1],10), parseInt(m[2],10)-1, parseInt(m[3],10));
-    }
-    function seasonFromFilename(fileName){
-      const d = dateFromFilename(fileName);
-      return d ? seasonFromDate(d) : null;
-    }
-    function compareSeasonsDesc(a, b){
-      const ya = parseInt(String(a).slice(0,4), 10) || 0;
-      const yb = parseInt(String(b).slice(0,4), 10) || 0;
-      return yb - ya;
-    }
-
-    // Elenco delle partite: letto da un manifest statico (partite/manifest.json)
-    // generato automaticamente da una GitHub Action ad ogni push su /partite,
-    // invece di scansionare le cartelle dal vivo con l'API Contents di GitHub
-    // (limitata a 60 richieste/ora per IP non autenticato e causa dei
-    // "Rate limit exceeded" con più pagine del sito che la usavano insieme).
-    const PARTITE_MANIFEST_URL = 'partite/manifest.json';
-
-    let _partiteFilesPromise = null;
-    async function getPartiteFiles(){
-      const cached = cacheGet('statsPage_partiteFiles_v2');
-      if(cached) return cached;
-      if(!_partiteFilesPromise){
-        _partiteFilesPromise = fetch(PARTITE_MANIFEST_URL)
-          .then(res => { if(!res.ok) throw new Error('manifest partite ' + res.status); return res.json(); })
-          .then(files => { cacheSet('statsPage_partiteFiles_v2', files); return files; })
-          .catch(e => { _partiteFilesPromise = null; throw e; });
-      }
-      return _partiteFilesPromise;
-    }
-
-    // Tutti i file di /partite, filtrati sulla sola stagione più recente
-    // disponibile: le medie stagionali di questa pagina si riferiscono solo a quella.
-    async function getLatestSeasonFiles(){
-      const files = await getPartiteFiles();
-      const seasons = Array.from(new Set(files.map(f=>f.season).filter(Boolean)));
-      if(!seasons.length) return { season:null, files };
-      seasons.sort(compareSeasonsDesc);
-      const latestSeason = seasons[0];
-      return { season:latestSeason, files: files.filter(f=>f.season===latestSeason) };
-    }
-
-    async function fetchBoxscore(file) {
-      const res = await fetch(BrewersData.url(file.download_url));
-      if (!res.ok) throw new Error('read ' + file.name);
-      return res.json();
-    }
-
-    // Usa normalizzazione su entrambe le parti
-    function findPlayerRow(rows, playerId) {
-      const pidNorm = normalizeId(playerId);
-      return rows.find(r => {
-        const isPlayerRow = typeof r['Number'] === 'number';
-        if (!isPlayerRow) return false;
-        const rowIdNorm = normalizeId(r['Player ID']);
-        return rowIdNorm === pidNorm;
-      }) || null;
-    }
-
-    async function computePlayerAverages(playerId) {
-      let season = null, files = [];
-      try {
-        const latest = await getLatestSeasonFiles();
-        season = latest.season;
-        files = latest.files;
-      } catch(e) {
-        console.warn('Impossibile elencare /partite', e);
-        return { season:null, stats:null }; // nessuna redirect: la sezione verrà semplicemente nascosta
-      }
-      const stats = { games:0, sum_pts:0, sum_reb:0, sum_ast:0, sum_stl:0, sum_blk:0, sum_foul:0, sum_tov:0, sum_min:0 };
-      for (const f of files) {
-        try {
-          const rows = await fetchBoxscore(f);
-          const row = findPlayerRow(rows, playerId);
-          if (row) accumulate(stats, row);
-        } catch(e) {
-          console.warn('Skip file', f.name, e);
-        }
-      }
-      if (stats.games === 0) return { season, stats:null };
-      const g = stats.games;
-      return {
-        season,
-        stats: {
-          games: g,
-          minuti_num: (stats.sum_min / g).toFixed(1),
-          punti: (stats.sum_pts / g).toFixed(1),
-          rimbalzi: (stats.sum_reb / g).toFixed(1),
-          assist: (stats.sum_ast / g).toFixed(1),
-          rubate: (stats.sum_stl / g).toFixed(1),
-          stoppate: (stats.sum_blk / g).toFixed(1),
-          perse: (stats.sum_tov / g).toFixed(1),
-          falli: (stats.sum_foul / g).toFixed(1),
-        }
-      };
-    }
-
-    async function loadPlayerData() {
-      if(BrewersSportsSite.enabled)return BrewersSportsPages.profile();
-      const key = getParam("giocatore") || "marco-rossi";
-      try {
-        // 1) profilo: se manca, redirect (quello lo consideriamo errore reale)
-        const resp = await fetch(`roster/stats/${BrewersSafe.file(key)}.json`);
-        if (!resp.ok) throw new Error("profilo mancante");
-        const data = await resp.json();
-
-        // Mostra pagina (param presente + profilo ok)
-        document.documentElement.style.visibility = "visible";
-
-        // Popola base
-        document.getElementById("player-img").src = BrewersSafe.resource(data.immagine);
-        document.getElementById("player-name").textContent = `${data.nome} ${data.cognome}`;
-        document.getElementById("player-bio").textContent = data.bio || '';
-
-        // Player ID: se esiste usa quello, altrimenti fallback slug
-        const playerIdRaw = (typeof data.player_id === 'string' && data.player_id) ? data.player_id : slugifyName(data.nome || '', data.cognome || '');
-
-        // 2) medie da /partite, solo stagione più recente: se il giocatore
-        // non ha statistiche in quella stagione (0 minuti/0 gare), la
-        // sezione "Medie Stagionali" viene nascosta del tutto.
-        const { season, stats: medie } = await computePlayerAverages(playerIdRaw);
-
-        const statsSection = document.getElementById('stats-section');
-        if (!medie) {
-          statsSection.style.display = 'none';
-        } else {
-          statsSection.style.display = '';
-
-          const statsTitle = document.getElementById('stats-title');
-          statsTitle.textContent = season ? `Medie Stagionali · ${season}` : 'Medie Stagionali';
-
-          // griglia stats
-          const statsGrid = document.getElementById("stats-grid");
-          statsGrid.innerHTML = "";
-          const labels = {
-            minuti_num: "Min",
-            punti: "Punti",
-            rimbalzi: "Rimbalzi",
-            assist: "Assist",
-            rubate: "Rubate",
-            stoppate: "Stoppate"
-          };
-
-          // badge partite
-          const badge = document.getElementById('games-badge');
-          badge.textContent = `${medie.games} ${medie.games === 1 ? 'gara' : 'gare'}`;
-
-          for (const k of Object.keys(labels)) {
-            const card = document.createElement("div");
-            card.className = "stat-card";
-            card.innerHTML = `<h3>${labels[k]}</h3><p>${medie[k] ?? '0.0'}</p>`;
-            statsGrid.appendChild(card);
-          }
-        }
-
-        // Sezione Video Highlights: nascosta
-        document.getElementById('video-section').style.display = 'none';
-
-      } catch (error) {
-        // Solo se manca il profilo vado in 404 (param mancante è gestito in <head>)
-        window.location.replace("/404.html");
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", loadPlayerData);
-  </script>
+  <section class="fascia" id="video-section" hidden><div class="campo profilo-video"><h2 class="titolo-2">Video Highlights</h2><p class="azioni" id="video-carousel"></p></div></section>
+  <nav class="vicine fascia" id="vicini" aria-label="Altri profili" hidden></nav>
+</main>
+<div id="footer-container"></div>
 </body>
 </html>

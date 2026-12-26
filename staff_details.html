@@ -1,219 +1,58 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dettaglio Giocatore</title>
-  <style>
-    /* FONT CUSTOM (sostituisci con il tuo font reale se disponibile) */
-    @font-face {
-      font-family: 'Strike Fighter Laser';
-      src: url('Font/strikefighterlaser.ttf') format('truetype');
-    }
-
-    body {
-      margin: 0;
-      font-family: 'Arial', sans-serif;
-      background-color: #0a0a0a;
-      color: #fff;
-    }
-
-    #header-container { position: sticky; top: 0; z-index: 1000; background:#090909; width:100%; }
-    
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 1rem;
-    }
-
-    .player-image {
-      width: 100%;
-      border-radius: 20px;
-      object-fit: cover;
-      max-height: 800px;
-      background-color: #222;
-      transform: translateY(10px);
-    }
-
-    .section {
-      margin-top: 2rem;
-    }
-
-    .section h2 {
-      font-family:  'Strike Fighter Laser', sans-serif;
-      font-size: 1.6rem;
-      border-bottom: 2px solid #007BFF;
-      padding-bottom: 0.5rem;
-      margin-bottom: 1rem;
-    }
-
-    #player-name {
-      font-family:  'Strike Fighter Laser', sans-serif;
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .bio {
-      line-height: 1.6;
-      font-size: 1rem;
-    }
-
-    .carousel {
-      display: flex;
-      overflow-x: auto;
-      gap: 1rem;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 1rem;
-    }
-
-    .carousel iframe {
-      flex: 0 0 300px;
-      height: 170px;
-      border-radius: 12px;
-      scroll-snap-align: start;
-      border: none;
-    }
-
-    .carousel::-webkit-scrollbar {
-      display: none;
-    }
-
-    @media (max-width: 400px) {
-      .carousel iframe {
-        flex: 0 0 250px;
-        height: 140px;
-      }
-    }
-  </style>
-  <script src="ServerCode/content-safety.js"></script>
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff · Brewers Basket</title>
+<meta name="description" content="Profilo dello staff dei Brewers Basket.">
+<meta property="og:title" content="Staff · Brewers Basket">
+<meta property="og:description" content="Profilo dello staff dei Brewers Basket.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/dati.css">
+<link rel="stylesheet" href="./kit/partita.css">
+<link rel="stylesheet" href="./kit/persone.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+<script src="ServerCode/site-data.js"></script>
+<script src="ServerCode/content-safety.js"></script>
+<script src="kit/media.js"></script>
+<script src="ServerCode/sports-source.js"></script>
+<script src="ServerCode/sports/contract.js"></script>
+<script src="ServerCode/sports-data.js"></script>
+<script src="kit/kit.js"></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/profilo.js"></script>
+<script defer src="ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
-  <div id="header-container"></div>
-  <div class="container">
-    <img id="player-img" class="player-image" src="" alt="Immagine giocatore" />
-
-    <div class="section bio">
-      <h2 id="player-name">Nome Giocatore</h2>
-      <p id="player-bio"></p>
+<body class="kit pagina-profilo" data-staff>
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div id="header-container"></div>
+<main id="contenuto">
+  <section class="nera fascia profilo-testa" aria-labelledby="player-name"><div class="campo">
+    <div class="profilo-foto"><img id="player-img" alt="" fetchpriority="high" hidden></div>
+    <div class="profilo-schiena">
+      <h1 class="profilo-nome" id="player-name"><span class="nome">Profilo</span></h1>
+      <p class="profilo-numero" id="numero" aria-hidden="true"></p>
+      <p class="profilo-ruolo" id="ruolo"></p>
     </div>
+  </div></section>
+  <section class="fascia profilo-bio" aria-label="Biografia"><div class="campo"><p id="player-bio" hidden></p><div class="profilo-fatti" id="fatti"></div></div></section>
 
-    <div class="section video">
-      <h2>Video Highlights</h2>
-      <div class="carousel" id="video-carousel"></div>
-    </div>
-  </div>
-
-  <div id="footer-container"></div>
-
-  <script>
-
-// Carica footer da file esterno
-    fetch('widget/brewers_footer.html')
-      .then(response => {
-        if (!response.ok) throw new Error('Errore nel caricamento del footer');
-        return response.text();
-      })
-      .then(data => {
-        document.getElementById('footer-container').innerHTML = data;
-         })
-      .catch(error => {
-        console.error('Errore:', error);
-      });
-  
-  // Carica header da file esterno
-    fetch('widget/brewers_header.html')
-      .then(response => {
-        if (!response.ok) throw new Error('Errore nel caricamento dell header');
-        return response.text();
-      })
-      .then(data => {
-        document.getElementById('header-container').innerHTML = data;
-        const script = document.createElement("script");
-        script.src = "ServerCode/brewers_header.js?v=phase1";
-        document.body.appendChild(script);
-  
-    const icon = document.getElementById("menu-icon");
-    const iconFixed = document.getElementById("menu-icon-fixed");
-    const menu = document.getElementById("brewers-menu");
-    const overlay = document.getElementById("menu-overlay");
-
-    function toggleMenu() {
-  const isOpening = !menu.classList.contains("open");
-
-  menu.classList.toggle("open");
-  overlay.classList.toggle("active");
-
-  icon.classList.add("bounce");
-  iconFixed.classList.add("bounce");
-
-  setTimeout(() => {
-    icon.classList.remove("bounce");
-    iconFixed.classList.remove("bounce");
-  }, 500);
-
-  // Delay di 300ms per mostrare l’icona fissa solo *dopo* l’animazione del menu
-  if (isOpening) {
-    setTimeout(() => {
-      iconFixed.style.display = "block";
-    }, 300); // stesso tempo dell'animazione CSS
-  } else {
-    iconFixed.style.display = "none";
-  }
-}
-
-
-    icon.addEventListener("click", toggleMenu);
-    iconFixed.addEventListener("click", toggleMenu);
-
-    overlay.addEventListener("click", () => {
-      menu.classList.remove("open");
-      overlay.classList.remove("active");
-      iconFixed.style.display = "none";
-    });
-        
-      })
-      .catch(error => {
-        console.error('Errore:', error);
-      });
-    
-    function getParam(name) {
-    const url = new URL(window.location.href);
-    return url.searchParams.get(name);
-  }
-
-  async function loadPlayerData() {
-    const key = getParam("giocatore") || "marco-rossi";
-
-    try {
-      const response = await fetch(`roster/stats/${BrewersSafe.file(key)}.json`);
-      if (!response.ok) throw new Error("Errore nel fetch");
-
-      const data = await response.json();
-
-      // Popola i campi
-      document.getElementById("player-img").src = BrewersSafe.resource(data.immagine);
-      document.getElementById("player-name").textContent = `${data.nome} ${data.cognome}`;
-      document.getElementById("player-bio").textContent = data.bio;
-
-     const carousel = document.getElementById("video-carousel");
-      carousel.innerHTML = "";
-      (Array.isArray(data.video) ? data.video : []).forEach(link => {
-        const safe = BrewersSafe.resource(link);
-        if (!safe) return;
-        const iframe = document.createElement("iframe");
-        iframe.src = safe;
-        iframe.allowFullscreen = true;
-        carousel.appendChild(iframe);
-      });
-
-    } catch (e) {
-        console.error("Errore nel caricamento del giocatore:", e);
-      }
-  }
-
-  window.onload = loadPlayerData;
-  </script>
+  <section class="fascia" id="video-section" hidden><div class="campo profilo-video"><h2 class="titolo-2">Video Highlights</h2><p class="azioni" id="video-carousel"></p></div></section>
+  <nav class="vicine fascia" id="vicini" aria-label="Altri profili" hidden></nav>
+</main>
+<div id="footer-container"></div>
 </body>
 </html>

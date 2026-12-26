@@ -2,149 +2,57 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cronistoria del club — Brewers Basketball Milano</title>
-<link href="./Font/web/google/story.css" rel="stylesheet">
-<style>
-:root{--bg:#0a0e0f;--surface:#12181a;--border:#2a3234;--accent:#2fe4d4;--accent-hi:#57eee1;--text:#c9d3d2;--meta:#7c8887;--meta-dim:#8a9695;--header-h:84px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;padding-top:var(--header-h)}
-#header-container{position:fixed;top:0;left:0;right:0;z-index:10;background:rgba(10,14,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.font-display{font-family:'Black Ops One',cursive;color:#fff;letter-spacing:.01em}
-.font-mono{font-family:'IBM Plex Mono',monospace}
-a{color:var(--accent);text-decoration:none;transition:color .2s ease}
-a:hover{color:var(--accent-hi)}
-.wrap{max-width:800px;margin:0 auto;padding:0 24px}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1)}
-.reveal.in{opacity:1;transform:translateY(0)}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
-.hero{padding:120px 0 64px;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-40% -10% auto -10%;height:420px;background:radial-gradient(ellipse at center, rgba(47,228,212,.10), transparent 65%);pointer-events:none}
-.hero h1{font-size:clamp(34px,6vw,58px);margin:0;position:relative}
-.hero p{color:var(--meta);font-size:16px;max-width:520px;margin:18px auto 0;position:relative}
-.timeline-nav{position:sticky;top:var(--header-h);z-index:20;background:rgba(10,14,15,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:14px 0}
-.timeline-nav .wrap{max-width:960px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.timeline-nav .wrap::-webkit-scrollbar{display:none}
-.tn-item{flex:none;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--meta);background:transparent;border:1px solid transparent;padding:6px 12px;border-radius:20px;cursor:pointer;transition:color .18s ease,border-color .18s ease,background .18s ease}
-.tn-item:hover{color:var(--text);border-color:var(--border)}
-.tn-item.active{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:600}
-.milestone{padding:88px 0;border-bottom:1px solid var(--border);position:relative}
-.milestone:last-of-type{border-bottom:none}
-.m-year{font-family:'Black Ops One',cursive;font-size:clamp(48px,9vw,84px);color:transparent;-webkit-text-stroke:1.5px var(--border);line-height:1;margin:0 0 -6px;user-select:none}
-.m-badge{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--accent);background:rgba(47,228,212,.08);border:1px solid rgba(47,228,212,.35);padding:5px 14px;border-radius:20px;margin-bottom:18px}
-.m-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,228,212,.55)}50%{box-shadow:0 0 0 5px rgba(47,228,212,0)}}
-.m-title{font-size:clamp(24px,4vw,34px);margin:0 0 16px}
-.m-text{font-size:16px;line-height:1.7;color:var(--text);max-width:100%;margin:0 0 28px;text-align:justify}
-.m-media{width:100%;aspect-ratio:16/9;border-radius:8px;border:1px solid var(--border);background:linear-gradient(135deg,#141b1d,#0d1213);display:flex;align-items:center;justify-content:center;color:var(--meta);font-size:13px;font-family:'IBM Plex Mono',monospace;margin-bottom:32px;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .35s ease}
-.m-media:hover{transform:scale(1.015);border-color:rgba(47,228,212,.4)}
-.m-media:not(.has-image)::after{content:"IMMAGINE PLACEHOLDER";position:relative;z-index:1;letter-spacing:.08em}
-.m-media:not(.has-image)::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 12px,transparent 12px 24px)}
-.m-media img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
-.stats-window{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease,border-color .3s ease}
-.stats-window:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4);border-color:#3a4446}
-.sw-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--border);background:#0e1416}
-.sw-dot{width:10px;height:10px;border-radius:50%}
-.sw-dot.r{background:#ff5f57}.sw-dot.y{background:#febc2e}.sw-dot.g{background:#28c840}
-.sw-label{margin-left:8px;font-size:11px;color:var(--meta-dim);font-family:'IBM Plex Mono',monospace}
-.sw-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0}
-.stat{padding:22px 20px;border-right:1px solid var(--border);border-top:1px solid var(--border)}
-.stat:nth-child(-n+3){border-top:none}
-.stat-value{font-family:'IBM Plex Mono',monospace;font-size:32px;font-weight:600;color:var(--accent);line-height:1}
-.stat-label{font-size:11px;color:var(--meta);text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
-.byline{display:flex;align-items:center;gap:12px;margin-top:28px}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--accent);flex:none}
-.byline-name{font-size:14px;font-weight:600;color:var(--text)}
-.byline-role{font-size:12px;color:var(--meta)}
-.m-quote{border-left:3px solid var(--accent);padding:4px 0 4px 20px;margin:28px 0;color:#dfe6e5;font-size:16px;line-height:1.7;font-style:italic}
-.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.pill{font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:rgba(47,228,212,.1);border:1px solid rgba(47,228,212,.35);color:var(--accent)}
-.btn{display:inline-flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px;cursor:pointer;transition:background .2s ease,color .2s ease,box-shadow .25s ease,transform .15s ease;border:1px solid transparent}
-.btn-primary{background:var(--accent);color:#04211e}
-.btn-primary:hover{background:var(--accent-hi);box-shadow:0 0 0 5px rgba(47,228,212,.15),0 0 24px rgba(47,228,212,.35)}
-.btn-secondary{background:transparent;color:var(--accent);border-color:var(--accent)}
-.btn-secondary:hover{background:var(--accent);color:#04211e;box-shadow:0 0 24px rgba(47,228,212,.25)}
-.btn:active{transform:scale(.97)}
-.footer{padding:64px 0 80px;text-align:center;color:var(--meta);font-size:13px}
-.footer .font-display{font-size:20px;display:block;margin-bottom:10px}
-@media (max-width:600px){.hero{padding:80px 0 40px}.milestone{padding:56px 0}.sw-body{grid-template-columns:repeat(2,1fr)}.stat:nth-child(-n+3){border-top:1px solid var(--border)}.stat:nth-child(-n+2){border-top:none}}
-@media (prefers-reduced-motion: reduce){.reveal{opacity:1!important;transform:none!important;transition:none!important}.m-badge .dot{animation:none}.stats-window:hover,.m-media:hover{transform:none}}
-@media (min-width:901px){.timeline-nav{position:fixed;top:var(--header-h);left:0;bottom:0;width:96px;padding:28px 0;display:flex;border-bottom:none;border-right:1px solid var(--border);backdrop-filter:blur(8px)}.timeline-nav .wrap{max-width:none;width:100%;flex-direction:column;justify-content:center;align-items:stretch;overflow-x:visible;overflow-y:auto;padding:0 14px;gap:8px;scrollbar-width:thin}.timeline-nav .wrap::-webkit-scrollbar{display:block;width:4px}.timeline-nav .wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}.tn-item{width:100%;text-align:center}body{margin-left:96px}}
-</style>
-  <link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
-  <script defer src="./ServerCode/privacy-analytics.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronistoria del club · Brewers Basket</title>
+<meta name="description" content="Dai primi passi del 2011 alla fondazione della Brewers Basket ASD: le tappe che hanno costruito la nostra storia.">
+<meta property="og:title" content="Cronistoria del club · Brewers Basket">
+<meta property="og:description" content="Dai primi passi del 2011 alla fondazione della Brewers Basket ASD: le tappe che hanno costruito la nostra storia.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brewers Basket">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://www.brewersbasketball.it/storia.html">
+<meta property="og:image" content="https://www.brewersbasketball.it/kit/condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0b0c">
+<link rel="icon" href="./kit/media/foto/icona-96.png" sizes="96x96">
+<link rel="preload" as="font" type="font/ttf" href="./Font/strikefighterlaser.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./Font/web/google/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./kit/shell.css">
+<link rel="stylesheet" href="./kit/club.css">
+<link rel="stylesheet" href="./ServerCode/privacy-analytics.css">
+<script src="ServerCode/site-data.js"></script>
+<script src="ServerCode/content-safety.js"></script>
+<script src="kit/media.js"></script>
+<script src="kit/kit.js"></script>
+<script defer src="kit/shell.js"></script>
+<script defer src="kit/storia.js"></script>
+<script defer src="ServerCode/privacy-analytics.js"></script>
 </head>
-<body>
+<body class="kit pagina-storia">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
 <div id="header-container"></div>
-<div class="timeline-nav"><div class="wrap" id="timelineNav"></div></div>
-
-<section class="hero">
-<div class="wrap reveal">
-<p class="eyebrow">Brewers Basketball Milano</p>
-<h1 class="font-display">Cronistoria del club</h1>
-<p>Dai primi passi ai traguardi più recenti — le tappe che hanno costruito la nostra storia.</p>
-</div>
-</section>
-
-<div id="milestonesContainer"></div>
-
-<section class="milestone" style="border-bottom:none">
-<div class="wrap reveal" style="text-align:center">
-<h2 class="m-title font-display">La storia continua</h2>
-<p class="m-text" style="margin-left:auto;margin-right:auto;max-width:640px;text-align:center">Nuovi capitoli si scrivono ogni stagione. Segui il club per non perderne nessuno.</p>
-<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-<a class="btn btn-primary" href="./roster.html">Vedi la Squadra</a>
-<a class="btn btn-secondary" href="./calendario.html">Vai al calendario</a>
-</div>
-</div>
-</section>
-
-<div id="footer-container"></div>
-
+<main id="contenuto">
+  <header class="fascia cappello storia-testa"><div class="campo">
+    <h1 class="titolo-pagina" style="--em:7.7">Cronistoria del club</h1>
+    <p class="sommario"><strong>Brewers Basketball Milano.</strong> Dai primi passi ai traguardi più recenti — le tappe che hanno costruito la nostra storia.</p>
+    <ol class="lista-tappe" id="lista-tappe"></ol>
+  </div></header>
+  <div class="storia">
+    <nav class="bicchiere" aria-label="Anni della cronistoria"><div class="vetro" aria-hidden="true"><div class="vetro-dentro"><div class="birra" id="birra"><i class="schiuma"></i></div></div></div><div class="tacche" id="timelineNav"></div></nav>
+    <div id="milestonesContainer"></div>
+  </div>
+  <section class="sezione finale-storia"><div class="campo">
+    <h2 class="titolo">La storia continua</h2>
+    <p class="sommario">Nuovi capitoli si scrivono ogni stagione. Segui il club per non perderne nessuno.</p>
+    <p class="azioni"><a class="bottone" href="./roster.html">Vedi la Squadra</a><a class="bottone vuoto" href="./calendario.html">Vai al calendario</a></p>
+  </div></section>
+</main>
 <script>
-fetch('widget/brewers_header.html')
-.then(r=>{ if(!r.ok) throw new Error('Errore header'); return r.text(); })
-.then(html=>{
-document.getElementById('header-container').innerHTML=html;
-const script = document.createElement("script");
-script.src = "ServerCode/brewers_header.js?v=phase1";
-document.body.appendChild(script);
-const icon = document.getElementById('menu-icon');
-const iconFixed = document.getElementById('menu-icon-fixed');
-const menu = document.getElementById('brewers-menu');
-const overlay = document.getElementById('menu-overlay');
-function toggleMenu(){
-if(!menu||!overlay) return;
-const opening = !menu.classList.contains('open');
-menu.classList.toggle('open');
-overlay.classList.toggle('active');
-if(icon) icon.classList.add('bounce');
-if(iconFixed) iconFixed.classList.add('bounce');
-setTimeout(()=>{ icon&&icon.classList.remove('bounce'); iconFixed&&iconFixed.classList.remove('bounce'); },500);
-if(iconFixed) iconFixed.style.display = opening ? 'block' : 'none';
-}
-icon && icon.addEventListener('click', toggleMenu);
-iconFixed && iconFixed.addEventListener('click', toggleMenu);
-overlay && overlay.addEventListener('click', ()=>{
-menu && menu.classList.remove('open');
-overlay && overlay.classList.remove('active');
-if(iconFixed) iconFixed.style.display='none';
-});
-function updateHeaderHeight(){
-var h = document.querySelector('#header-container .brewers-header');
-if(h){ document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px'); }
-}
-updateHeaderHeight();
-window.addEventListener('resize', updateHeaderHeight);
-var logoImg = document.querySelector('#header-container .brewers-logo-link img');
-if(logoImg){ logoImg.addEventListener('load', updateHeaderHeight); }
-setTimeout(updateHeaderHeight, 300);
-})
-.catch(err=>console.error('Header:',err));
-
-fetch('widget/brewers_footer.html')
-.then(r=>r.text()).then(d=>document.getElementById('footer-container').innerHTML=d);
-
+// Le tappe. Per aggiungerne una basta una nuova voce in fondo all'elenco.
 const DATA = [
 {year:'2011',era:'L\'inizio',title:'La nascita del club',text:'Dopo una vita passata nella Rondinella Basket di Sesto San Giovanni, dal minibasket alla Seconda Divisione FIP, Alessandro Camaiti detto \“Cama\” sbarca agli Azzurri Niguardese nella stagione 2011/2012. Approda in un gruppo già formato ed affiatato, ma nonostante la giovane età riesce ad emergere anno dopo anno nelle vesti di giocatore prima, e di allenatore e dirigente poi.',image:'../images/storia/cama_arrivo.jpeg'},
 {year:'2015',era:'L\'inizio',title:'Il primo rimpasto di governo',text:'Ecco che arriva la seconda aggiunta dell’attuale zoccolo duro, dopo anni di vane chiamate al telefono e messaggi minatori su Facebook: è nell\'estate 2015 che Cama riesce a convincere Andrea Savoldi, ex compagno ai tempi delle giovanili in Rondinella, a togliere le scarpette dal chiodo e riprendere a giocare. Si unisce così anche lui al gruppo squadra nella stagione 2015/2016. Quello stesso anno si assiste ad un primo “rimpasto” del nucleo degli Azzurri: da segnalare anche l’arrivo anche dell’attuale vice capitano ed uno dei membri anziani, Fabio Pappalardo.',image:'../images/storia/fabio_savo.jpeg'},
@@ -159,103 +67,7 @@ const DATA = [
 {year:'2025',era:'I primi passi verso l\'indipendenza',title:'Per Aspera ad Astra',text:'Dopo quasi 15 anni, il gruppo abbandona gli Azzurri Niguardese Basket, per iniziare la collaborazione sportiva con Astra Phoenix per la stagione sportiva 2025/2026. Cambia anche il campo da gioco: si lasciano le strutture di Niguarda per passare a quelle di Cologno Monzese.',image:'../images/storia/annuncio_astra.webp',imageFit:'contain'},
 {year:'2026',era:'Un Nuovo Inizio',title:'La Fondazione',text:'Possiamo dire che questa sia la fine del viaggio, ma probabilmente è solo l’inizio: dopo mesi di chiacchiere, discorsi semi seri e qualche birra di troppo, il 12 maggio 2026 nasce ufficialmente la Brewers Basket ASD. I soci fondatori sono Alessandro Camaiti, Andrea Savoldi, Giovanni Grasso, Riccardo Molina, Andrea Lampignani e Mauro Manca. Il futuro ha quindi inizio.',image:'../images/storia/fondazione_2026.webp',imageFit:'contain'}
 ];
-
-function escapeHtml(str){
-return String(str).replace(/[&<>"']/g, function(c){
-return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-});
-}
-
-const navEl = document.getElementById('timelineNav');
-const container = document.getElementById('milestonesContainer');
-
-DATA.forEach(function(m, i){
-const btn = document.createElement('button');
-btn.className = 'tn-item';
-btn.textContent = m.year;
-btn.setAttribute('aria-label', m.year + ' · ' + m.era);
-btn.addEventListener('click', function(){
-const target = document.getElementById('m-' + i);
-if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-});
-navEl.appendChild(btn);
-
-const section = document.createElement('section');
-section.className = 'milestone';
-section.id = 'm-' + i;
-section.setAttribute('data-milestone', i);
-
-const tagsHtml = (m.tags || []).map(function(t){ return '<span class="pill">' + escapeHtml(t) + '</span>'; }).join('');
-const quoteHtml = m.quoteValidated === true && m.attributionValidated === true && m.author && m.quote ? '<blockquote class="m-quote reveal">"' + escapeHtml(m.quote) + '"</blockquote>' : '';
-const statsHtml = (m.stats || []).filter(function(s){
-return s && s.validated === true && typeof s.value === 'number' && Number.isFinite(s.value) && s.label;
-}).map(function(s){
-return '<div class="stat"><div class="stat-value" data-count-to="' + s.value + '" data-suffix="' + escapeHtml(s.suffix || '') + '">0' + escapeHtml(s.suffix || '') + '</div><div class="stat-label">' + escapeHtml(s.label) + '</div></div>';
-}).join('');
-const mediaHtml = m.image ? ('<div class="m-media has-image reveal"><img src="' + escapeHtml(m.image) + '" alt="' + escapeHtml(m.title) + '" loading="lazy"' + (m.imageFit === 'contain' ? ' style="object-fit:contain"' : '') + '></div>') : '';
-
-section.innerHTML =
-'<div class="wrap">' +
-'<div class="m-year reveal">' + m.year + '</div>' +
-'<div class="m-badge reveal"><span class="dot"></span>' + m.year + ' · ' + escapeHtml(m.era) + '</div>' +
-'<h2 class="m-title font-display reveal">' + escapeHtml(m.title) + '</h2>' +
-(tagsHtml ? '<div class="tag-row reveal">' + tagsHtml + '</div>' : '') +
-mediaHtml +
-'<p class="m-text reveal">' + escapeHtml(m.text) + '</p>' +
-quoteHtml +
-(statsHtml ? '<div class="stats-window reveal" data-stat-block>' +
-'<div class="sw-bar"><span class="sw-dot r"></span><span class="sw-dot y"></span><span class="sw-dot g"></span><span class="sw-label">stagione_' + m.year + '.stats</span></div>' +
-'<div class="sw-body">' + statsHtml + '</div>' +
-'</div>' : '') +
-(m.attributionValidated === true && m.author ? '<div class="byline reveal"><div class="avatar">' + escapeHtml(m.initials || '') + '</div><div><div class="byline-name">' + escapeHtml(m.author) + '</div><div class="byline-role">' + escapeHtml(m.role || '') + '</div></div></div>' : '') +
-'</div>';
-
-container.appendChild(section);
-});
-
-const navItems = navEl.querySelectorAll('.tn-item');
-let activeIdx = -1;
-function setActive(i){
-if(i === activeIdx) return;
-activeIdx = i;
-navItems.forEach(function(el, idx){ el.classList.toggle('active', idx === i); });
-}
-
-function runCountUp(el){
-const target = parseFloat(el.getAttribute('data-count-to'));
-const suffix = el.getAttribute('data-suffix') || '';
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduceMotion){ el.textContent = target + suffix; return; }
-const dur = 1100, start = performance.now();
-function step(now){
-const p = Math.min((now - start) / dur, 1);
-const eased = 1 - Math.pow(1 - p, 3);
-const isDecimal = target < 20 && target % 1 !== 0;
-const val = isDecimal ? (target * eased).toFixed(1) : Math.round(target * eased);
-el.textContent = val + suffix;
-if(p < 1) requestAnimationFrame(step);
-}
-requestAnimationFrame(step);
-}
-
-const observer = new IntersectionObserver(function(entries){
-entries.forEach(function(entry){
-if(entry.isIntersecting){
-entry.target.classList.add('in');
-if(entry.target.hasAttribute('data-stat-block') && !entry.target.dataset.counted){
-entry.target.dataset.counted = '1';
-entry.target.querySelectorAll('[data-count-to]').forEach(runCountUp);
-}
-}
-const milestoneEl = entry.target.closest('[data-milestone]');
-if(milestoneEl && entry.isIntersecting && entry.intersectionRatio > 0.4){
-setActive(parseInt(milestoneEl.getAttribute('data-milestone'), 10));
-}
-});
-}, { threshold: [0, 0.4, 0.6], rootMargin: '0px 0px -10% 0px' });
-
-document.querySelectorAll('.reveal').forEach(function(el){ observer.observe(el); });
-document.querySelectorAll('[data-milestone]').forEach(function(el){ observer.observe(el); });
 </script>
+<div id="footer-container"></div>
 </body>
 </html>

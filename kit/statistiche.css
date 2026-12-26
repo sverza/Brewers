@@ -1,0 +1,108 @@
+/* ---------- Apertura: chi guida le classifiche, una volta sola a testa ---------- */
+.cappello-statistiche { padding: clamp(1.5rem, 3vw, 2.6rem) var(--margine) 0; }
+.cappello-statistiche .titolo-pagina { --em: 12.6; }
+.cappello-statistiche .sommario { margin-top: .5rem; }
+.vette { margin-top: clamp(1.2rem, 2.4vw, 2rem); } .vette.attesa { min-height: 455px; } .vette:empty:not(.attesa) { margin-top: clamp(1.2rem, 2.4vw, 2rem); } /* spazio tenuto solo finché i leader non arrivano */
+.angolo .segnaposto { object-fit: contain; opacity: .5; padding: 1.2rem; }
+
+/* ---------- Comandi e indice della pagina ---------- */
+.pagina-statistiche .striscia { display: flex; align-items: center; justify-content: space-between; gap: 0 2rem; }
+.pagina-statistiche .comandi { width: auto; max-width: none; margin: 0; flex: none; }
+.indice { position: relative; display: flex; gap: 0 1.5rem; font-weight: 700; font-size: .98rem; }
+.indice a { flex: none; display: inline-flex; align-items: center; min-height: 66px; border-block: 4px solid transparent; color: #c9c4c2; text-decoration: none; } .indice a:hover { color: #fff; }
+.indice a[aria-current] { color: #fff; border-bottom-color: var(--ciano); }
+.pagina-statistiche .sezione { scroll-margin-top: calc(var(--testata) + 66px); }
+.modi-tabella { display: none; }
+
+/* ---------- Classifiche ---------- */
+.graduatorie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.4rem) clamp(1.6rem, 4vw, 4rem); }
+.graduatorie > :is(.carica, .vuoto-stato) { grid-column: 1 / -1; }
+.graduatoria h2 { font: 400 1.75rem/1 var(--stretto); text-transform: uppercase; padding-bottom: .5rem; border-bottom: 2px solid var(--cucitura); }
+.graduatoria ol { padding: 0; list-style: none; }
+.graduatoria li { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .6rem 0 .85rem; font-weight: 600; }
+.graduatoria li b { font: 400 1.4rem/1.1 var(--stretto); font-variant-numeric: tabular-nums; }
+.graduatoria li i { position: absolute; left: 0; bottom: 3px; height: 7px; width: calc(var(--v) * 100%); background: repeating-linear-gradient(108deg, var(--cobalto) 0 5px, transparent 5px 7px); }
+.graduatoria li.primo i { background: var(--cobalto); }
+.graduatoria a { text-decoration: none; } .graduatoria a:hover { text-decoration: underline; text-underline-offset: .25em; }
+#mode-toggle-note { margin-top: 1.8rem; }
+
+/* ---------- Migliori prestazioni: il titolo di fianco, sei primati in due colonne ---------- */
+.prestazioni { display: grid; grid-template-columns: minmax(0, 3.4fr) minmax(0, 8.6fr); gap: 1.4rem clamp(2rem, 5vw, 5rem); align-items: start; }
+.prestazioni-testa { position: sticky; top: calc(var(--testata) + 96px); } .prestazioni-testa .titolo { font-size: clamp(2.6rem, 5.2vw, 4.7rem); line-height: .9; } .prestazioni-testa .sommario { margin-top: .9rem; color: var(--grigio); }
+.primati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.4rem, 3vw, 3rem); border-top: 2px solid var(--inchiostro); } .primati > .carica { grid-column: 1 / -1; }
+.primato { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 1rem; align-items: start; padding: 1.3rem 0 1rem; border-bottom: 1px solid var(--cucitura); }
+.primato > strong { font: 400 5rem/.8 var(--stretto); color: var(--cobalto); font-variant-numeric: tabular-nums; }
+.primato h3 { font-weight: 600; font-size: 1rem; line-height: 1.1; color: var(--grigio); }
+.primato-chi { margin-top: .3rem !important; font-weight: 700; font-size: 1.12rem; line-height: 1.3; } .primato :is(.primato-chi, .nota) a { text-decoration: none; } .primato :is(.primato-chi, .nota) a:hover { text-decoration: underline; text-underline-offset: .25em; }
+
+/* ---------- Squadra: i boccali a sinistra, titolo e numeri accanto ---------- */
+.banco-squadra { display: grid; grid-template: auto 1fr / minmax(0, 7fr) minmax(0, 5fr); gap: 1.4rem clamp(2rem, 6vw, 6rem); }
+.squadra-testa { grid-column: 2; } .squadra-testa .sommario { margin-top: .5rem; color: var(--grigio); } .banco-squadra .pinte { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+.pinte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.numeri-squadra { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.4rem; }
+.numeri-squadra > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--cucitura); }
+.numeri-squadra dt { color: var(--grigio); font-weight: 600; } .numeri-squadra dd { font: 400 1.9rem/1 var(--stretto); font-variant-numeric: tabular-nums; }
+
+/* ---------- Testa a testa: il titolo sta in mezzo ai due ---------- */
+.confronto-testa .sommario { margin-top: .5rem; color: var(--grigio); }
+@media (min-width: 1001px) {
+  .confronto { display: grid; grid-template: auto 1fr / minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr); gap: 1.6rem clamp(1.5rem, 3.4vw, 3.4rem); align-items: end; }
+  .confronto-testa { grid-area: 1 / 2; text-align: center; } .confronto-testa .sommario { margin-inline: auto; }
+  .confronto > .duello { display: contents; } .angolo.a { grid-area: 1 / 1 / 3 / 2; } .angolo.b { grid-area: 1 / 3 / 3 / 4; } .duello > :is(.bilancia, .vuoto-stato) { grid-area: 2 / 2; }
+}
+.duello { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr); gap: 2rem clamp(1.5rem, 3.4vw, 3.4rem); align-items: end; }
+.angolo { display: grid; gap: .8rem; } .angolo .ritratto { aspect-ratio: 4 / 5; background: none; -webkit-mask: linear-gradient(#000 76%, transparent); mask: linear-gradient(#000 76%, transparent); } .angolo .ritratto img { mix-blend-mode: lighten; }
+.angolo select { width: 100%; }
+.bilancia { width: 100%; border-collapse: collapse; } .bilancia tr { border-bottom: 1px solid var(--cucitura); }
+.bilancia th { width: 7.4rem; padding: .8rem .4rem; font-weight: 600; font-size: .98rem; color: var(--grigio); text-align: center; }
+.bilancia td { position: relative; padding: .8rem 0; font: 400 1.8rem/1 var(--stretto); font-variant-numeric: tabular-nums; color: #cbc6c5; } .bilancia td:first-child { text-align: right; } .bilancia td.meglio { color: #fff; }
+.bilancia i { position: absolute; bottom: 0; height: 7px; width: calc(var(--v) * 100%); background: #4c4446; } .bilancia td:first-child i { right: 0; } .bilancia td:last-child i { left: 0; } .bilancia .meglio i { background: var(--cobalto); }
+
+/* ---------- Rilancio alla storia ---------- */
+.rilancio { border-top: 1px solid var(--cucitura); }
+.rilancio .campo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; align-items: center; padding-block: clamp(2rem, 4vw, 3.2rem); }
+.rilancio p { max-width: 62ch; margin-top: .6rem; color: #cfcac9; } .rilancio .fonte { grid-column: 1 / -1; margin: 0; color: var(--grigio); }
+
+/* ---------- Top 10: il primo posto è la foto d'apertura, gli altri una lista fitta ---------- */
+.pagina-top .titolo-pagina { --em: var(--em-riga, 13.9); display: grid; align-content: end; min-height: calc(.96 * 5.6rem); } /* il nome della statistica arriva con lo script: lo spazio c'è già */
+.podio-corpo { padding-block: 0 var(--aria); }
+.classifica { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; list-style: none; } .classifica > :is(.carica, .vuoto-stato) { grid-column: 1 / -1; }
+.posto { grid-column: 1 / -1; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) minmax(0, 32%) 4.6rem; align-items: center; gap: 1.2rem; min-height: 78px; border-bottom: 1px solid var(--cucitura); }
+.posto-n { font: 400 2.1rem/1 var(--stretto); color: var(--grigio); }
+.posto-chi { display: grid; gap: .1rem; padding-block: .7rem; } .posto-chi strong { font: 400 clamp(1.45rem, 2vw, 1.85rem)/1.05 var(--stretto); text-transform: uppercase; } .posto-chi a { text-decoration: none; } .posto-chi a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.posto-barra { height: 16px; width: calc(var(--v) * 100%); background: repeating-linear-gradient(108deg, var(--cobalto) 0 6px, transparent 6px 8.5px); }
+.posto-v { text-align: right; font: 400 2.7rem/.9 var(--stretto); font-variant-numeric: tabular-nums; }
+.posto.primo { position: relative; isolation: isolate; grid-column: span calc(6 / var(--pari)); grid-template: auto auto 1fr / minmax(0, 1fr); align-content: end; gap: .3rem; min-height: clamp(300px, 46svh, 430px); padding: 1.6rem 46% 1.6rem 0; border-bottom: 2px solid var(--cucitura); }
+.posto.primo .ritratto { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 50%; background: none; -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); } .posto.primo .segnaposto { object-fit: contain; opacity: .5; padding: 1.6rem; }
+.posto.primo .posto-n { order: 1; font: 700 1.05rem/1.2 var(--testo); color: inherit; margin-bottom: .5rem; } .posto.primo .posto-v { order: 2; text-align: left; font-size: clamp(8rem, 19vw, 15rem); line-height: .78; margin: 0 0 .06em -.03em; } .posto.primo .posto-chi { order: 3; align-self: end; padding: 0; } .posto.primo .posto-barra { display: none; }
+.posto.primo .posto-chi strong { font: 400 clamp(1.05rem, 2.2vw, 1.9rem)/1.12 var(--laser); color: var(--cobalto-chiaro); }
+.classifica[data-pari='2'] .primo, .classifica[data-pari='3'] .primo { min-height: 340px; } .classifica[data-pari='3'] .primo { padding-right: 34%; }
+#copertura { margin-top: 1.6rem; }
+
+@media (max-width: 77.5em) { .pagina-statistiche .striscia { flex-wrap: wrap; } .indice a { min-height: 48px; } .pagina-statistiche .sezione { scroll-margin-top: calc(var(--testata) + 114px); } }
+@media (max-width: 1000px) {
+  .graduatorie { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prestazioni { grid-template-columns: minmax(0, 1fr); } .prestazioni-testa { position: static; } .numeri-squadra { gap: 0 3rem; }
+  .banco-squadra { grid-template: none / minmax(0, 1fr); } .squadra-testa, .banco-squadra .pinte { grid-area: auto; } .confronto-testa { margin-bottom: 1.4rem; }
+  .modi-tabella { display: inline-flex; align-self: end; }
+  .duello { gap: 1.4rem; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); } .bilancia th { width: 6rem; }
+}
+@media (max-width: 760px) {
+  /* indice incollato sotto la testata; i filtri restano dove servono: qui in alto e sopra la tabella */
+  .pagina-statistiche .striscia { display: contents; } .pagina-statistiche .comandi { padding: .9rem var(--margine) .5rem; }
+  .indice { position: sticky; top: var(--testata); z-index: 20; gap: 0 1.4rem; overflow-x: auto; padding-inline: var(--margine); background: var(--telo); border-block: 1px solid var(--cucitura); scrollbar-width: none; } .indice a { min-height: 46px; }
+  .pagina-statistiche .sezione { scroll-margin-top: calc(var(--testata) + 47px); }
+  .cappello-statistiche .titolo-pagina { --em: 7.4; }
+  .vette.attesa { min-height: 520px; }
+  .graduatorie, .primati { grid-template-columns: minmax(0, 1fr); } .graduatoria li { padding: .5rem 0 .8rem; }
+  .primato { grid-template-columns: 4.6rem minmax(0, 1fr); padding: 1.1rem 0 .7rem; } .primato > strong { font-size: 4.2rem; }
+  .pinte { gap: .9rem; } .numeri-squadra { gap: 0 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2rem), 1fr)); } .numeri-squadra dt { font-size: .92rem; }
+  .duello { grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; } .bilancia { grid-column: 1 / -1; grid-row: 2; }
+  .angolo select { font-size: .88rem; padding-inline: .6rem 1.8rem; background-position: right .6rem center; }
+  .rilancio .campo { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .pagina-top #pageSub { min-height: 3.2em; } #statSwitch:empty { width: 100%; height: 44px; }
+  .pagina-top .titolo-pagina { --em: var(--em-parola, 9.6); min-height: calc(2 * .96 * 3.3rem); font-size: min(3.3rem, calc(var(--largo) / var(--em))); }
+  #statSwitch { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 2 * var(--margine)); margin-inline: calc(-1 * var(--margine)); padding-inline: var(--margine); scrollbar-width: none; } #statSwitch a { flex: none; }
+  .posto { grid-template-columns: 1.7rem minmax(0, 1fr) 3rem; gap: .7rem; min-height: 72px; } .posto:not(.primo) .posto-barra { display: none; } .posto-n { font-size: 1.6rem; } .posto-v { font-size: 2.2rem; }
+  .posto.primo { min-height: 300px; padding: 1.1rem 44% 1.1rem 0; } .classifica[data-pari='2'] .primo, .classifica[data-pari='3'] .primo { grid-column: 1 / -1; min-height: 230px; } .classifica[data-pari='3'] .primo { padding-right: 44%; } .classifica[data-pari] .primo .posto-v { font-size: 7.4rem; }
+  .classifica[data-pari='1'] .primo .posto-v { font-size: 9.4rem; }
+}

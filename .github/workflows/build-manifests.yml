@@ -7,6 +7,16 @@ name: Rigenera manifest partite/articoli
 # file presenti nel repo, così aggiungere/modificare una partita o un
 # articolo non richiede alcun passaggio manuale: basta fare il commit
 # dei file come sempre.
+#
+# Tiene aggiornate anche le versioni leggere delle foto (kit/media), nuove
+# o sostituite con lo stesso nome. Gli originali vengono solo letti. Se le
+# foto danno problemi i manifest si pubblicano lo stesso e il workflow, alla
+# fine, risulta fallito per farsi notare.
+#
+# A ogni esecuzione, anche senza cambiamenti, controlla che GitHub Pages abbia
+# pubblicato l'ultimo commit di main e, se serve, chiede la build mancante. Un
+# push riuscito seguito da una richiesta fallita si recupera quindi da solo
+# alla prima esecuzione utile, o rilanciando questa.
 
 on:
   push:
@@ -15,6 +25,15 @@ on:
       - 'partite/**'
       - 'articoli_per_news/**'
       - 'scripts/build_manifests.py'
+      - 'scripts/confirm-pages-deployment.py'
+      # Foto di cui il sito usa una versione leggera. kit/media non è in
+      # elenco: è ciò che questo workflow scrive.
+      - 'roster/images/**'
+      - 'roster/stats/**'
+      - 'roster/brewers_roster.json'
+      - 'roster/multiseason/identities.json'
+      - 'images/**'
+      - 'kit/strumenti/**'
       - '.github/workflows/build-manifests.yml'
       - '!partite/manifest.json'
       - '!articoli_per_news/manifest.json'
@@ -27,39 +46,188 @@ on:
 permissions:
   contents: write
   pages: write
+  deployments: read
+  actions: read
 
 concurrency:
   group: public-static-publication
   cancel-in-progress: false
+  # In coda si aspetta il proprio turno. Senza questa riga un push annullerebbe
+  # la pubblicazione sportiva o del roster già in attesa nello stesso gruppo.
+  queue: max
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
+      # Lo stato di adesso, non quello del push: mentre si aspettava in coda
+      # può essere già passato un altro workflow.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Genera i manifest
-        run: python3 scripts/build_manifests.py
-
-      - name: Commit se ci sono cambiamenti
+      - name: Aggiorna manifest e foto leggere, commit se ci sono cambiamenti
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- partite/manifest.json articoli_per_news/manifest.json; then
-            echo "Nessun cambiamento, manifest già aggiornati."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add partite/manifest.json articoli_per_news/manifest.json
-          git commit -m "chore: aggiorna manifest partite/articoli [skip ci]"
-          git push
-          # GITHUB_TOKEN pushes do not trigger a Pages build automatically.
-          gh api --method POST "repos/${{ github.repository }}/pages/builds"
+          manifest=(partite/manifest.json articoli_per_news/manifest.json)
+          foto=(kit/media kit/media.js ':(glob)**/*.html')
+
+          # ffmpeg si installa solo se c'è davvero una foto da convertire.
+          # Se manca o una foto è illeggibile, la pagina usa l'originale.
+          aggiorna_foto() {
+            local stato
+            stato=$(node kit/strumenti/genera-media.mjs --verifica) && { grep '^::' <<< "$stato" || true; return 0; }
+            if grep -qE '^da (convertire|misurare)' <<< "$stato" && ! command -v ffmpeg > /dev/null; then
+              { sudo timeout 120 apt-get update -qq && sudo timeout 300 apt-get install -y -qq --no-install-recommends ffmpeg; } > /dev/null ||
+                echo "::warning::ffmpeg non installato: per ora le foto nuove restano quelle originali"
+            fi
+            timeout 480 node kit/strumenti/genera-media.mjs
+          }
+
+          # Qualunque esito riguarda lo SHA esatto del checkout. Se main cambia,
+          # il nuovo contenuto richiede un giro completo di manifest/foto.
+          testa_main() {
+            local r
+            r=$(git ls-remote --exit-code origin refs/heads/main) || return 1
+            r=${r%%[[:space:]]*}
+            [[ "$r" =~ ^[0-9a-f]{40}$ ]] || return 1
+            printf '%s\n' "$r"
+          }
+          stato_pages() {
+            local r
+            if r=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '(.status // "") + " " + (.commit // "")' 2>&1); then
+              printf '%s\n' "$r"
+            elif grep -q 'HTTP 404' <<< "$r"; then
+              printf 'missing -\n'
+            else
+              return 1
+            fi
+          }
+          riconcilia_pages() {
+            local target testa info stato commit prova
+            target=$(git rev-parse HEAD)
+            # Un risultato verde non deve promettere la pubblicazione di uno
+            # SHA diverso. Un rinvio richiede un nuovo giro sulla punta corrente.
+            controlla_testa() {
+              testa=$(testa_main) || { echo "::error::PAGES_ERROR: impossibile leggere main"; return 1; }
+              if [ "$testa" != "$target" ]; then
+                echo "::warning::PAGES_DEFERRED: main è passato da $target a $testa; rilanciare per rigenerare e riconciliare"
+                return 1
+              fi
+            }
+            leggi_stato() {
+              for prova in 1 2 3; do
+                controlla_testa || return 1
+                if info=$(stato_pages); then
+                  read -r stato commit <<< "$info"
+                  controlla_testa || return 1
+                  if [[ "$stato" =~ ^(built|building|queued|errored)$ ]] && [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then return 0; fi
+                  if [ "$stato" = missing ] && [ "$commit" = '-' ]; then return 0; fi
+                fi
+                [ "$prova" -eq 3 ] || sleep 15
+              done
+              echo "::error::PAGES_ERROR: stato della build non verificabile"
+              return 1
+            }
+            esito_verificato() {
+              [ "$commit" = "$target" ] || return 1
+              case "$stato" in
+                built) echo "PAGES_CONFIRMED: API Pages indica built per $target";;
+                building|queued) echo "PAGES_ACCEPTED: build già $stato per $target; contenuto servito da verificare";;
+                errored)
+                  # L'API legacy può essere incoerente con un deployment riuscito.
+                  # Una prova incompleta lascia invariato il normale recupero.
+                  if ! timeout 45 python3 scripts/confirm-pages-deployment.py "$target"; then return 1; fi
+                  controlla_testa || return 1
+                  echo "PAGES_CONFIRMED: deployment e contenuto servito verificati per $target (legacy errored)";;
+                *) return 1;;
+              esac
+            }
+
+            leggi_stato || return 1
+            esito_verificato && return 0
+            # Lascia il tempo alla build automatica di un push umano.
+            if [ "$(git log -1 --format=%ce)" != "github-actions[bot]@users.noreply.github.com" ]; then
+              for attesa in 1 2 3; do
+                sleep 20
+                leggi_stato || return 1
+                esito_verificato && return 0
+              done
+            fi
+            controlla_testa || return 1
+            if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+              controlla_testa || return 1
+              echo "PAGES_ACCEPTED: richiesta API accettata per $target; contenuto servito da verificare"
+              return 0
+            fi
+            # Una risposta persa potrebbe nascondere una richiesta accettata.
+            # Non fare una seconda POST senza poterlo distinguere: osserva lo
+            # stato, poi lascia il recupero a un nuovo run se resta incerto.
+            for attesa in 1 2 3; do
+              sleep 15
+              leggi_stato || return 1
+              esito_verificato && return 0
+            done
+            echo "::error::PAGES_ERROR: richiesta non confermata per $target; rilanciare la riconciliazione"
+            return 1
+          }
+
+          errore_foto=no
+          pagine_da_correggere=no
+          for tentativo in 1 2 3; do
+            python3 scripts/build_manifests.py
+            git add -- "${manifest[@]}"
+            if [ -f kit/strumenti/genera-media.mjs ]; then
+              esito=0
+              aggiorna_foto || esito=$?
+              if [ "$esito" -eq 0 ] || [ "$esito" -eq 3 ]; then
+                errore_foto=no
+                # 3: tutto fatto, ma una pagina cita una foto che non c'è più
+                [ "$esito" -eq 0 ] && pagine_da_correggere=no || pagine_da_correggere=si
+                git add -A -- "${foto[@]}"
+              else
+                errore_foto=si   # niente lavori a metà: le foto restano com'erano
+                git checkout -q -- "${foto[@]}"
+                git clean -fdq -- kit/media
+              fi
+            fi
+            if git diff --cached --quiet; then
+              echo "Nessun cambiamento, manifest e foto già aggiornati."
+              break
+            fi
+            messaggio="chore: aggiorna manifest partite/articoli [skip ci]"
+            git diff --cached --quiet -- "${foto[@]}" || messaggio="chore: aggiorna manifest e foto leggere [skip ci]"
+            git commit -q -m "$messaggio"
+            if git push origin HEAD:main; then break; fi
+            # Qualcuno ha pubblicato nel frattempo: mai forzare, si riparte dal nuovo main.
+            [ "$tentativo" -lt 3 ] || { echo "::error::main continua a cambiare: rilanciare il workflow"; exit 1; }
+            sleep $((tentativo * 5))
+            git fetch -q --no-tags --depth=1 origin main
+            git reset -q --hard FETCH_HEAD
+          done
+          fallito=no
+          if ! riconcilia_pages; then
+            echo "::error::Riconciliazione Pages incompleta: vedere PAGES_DEFERRED o PAGES_ERROR; rilanciare il workflow"
+            fallito=si
+          fi
+          if [ "$errore_foto" = si ]; then
+            echo "::error::Foto leggere non aggiornate (i manifest sì): vedere il messaggio qui sopra"
+            fallito=si
+          fi
+          if [ "$pagine_da_correggere" = si ]; then
+            echo "::error::Una pagina mostra una foto eliminata: correggere la pagina indicata qui sopra"
+            fallito=si
+          fi
+          [ "$fallito" = no ]

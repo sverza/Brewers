@@ -19,7 +19,7 @@ Per modificare il sito basta modificare i file interessati e fare commit/push su
 | --- | --- | --- |
 | `index.html` | Home page: hero, prossima partita/evento (da `partite/calendario.json`), ultime news (da `articoli_per_news/manifest.json`), risultati recenti (da `partite/manifest.json`). | Testi/hero direttamente nell'HTML; i contenuti dinamici si aggiornano automaticamente aggiungendo articoli/partite (vedi sezione dati), non serve toccare questo file. |
 | `article_list.html` | Elenco di tutte le news/articoli del club, letto da `articoli_per_news/manifest.json`. | Non richiede modifiche dirette: basta aggiungere un nuovo file in `articoli_per_news/` (vedi sotto). |
-| `article_view.html` / `article_view_v2.html` | Pagina di dettaglio di un singolo articolo (titolo, corpo, immagini), aperta con un parametro in query string che indica quale file JSON caricare da `articoli_per_news/`. `v2` è una versione più recente/alternativa del template. | Per cambiare il layout dell'articolo si modifica il template HTML; il contenuto testuale si modifica nel JSON dell'articolo, non qui. |
+| `article_view.html` | Pagina di dettaglio di un singolo articolo (titolo, corpo, immagini), aperta con un parametro in query string che indica quale file JSON caricare da `articoli_per_news/`. | Per cambiare il layout dell'articolo si modifica il template HTML; il contenuto testuale si modifica nel JSON dell'articolo, non qui. |
 | `calendario.html` | Calendario partite ed eventi del club, letto da `partite/calendario.json`, `partite/eventi.json` e dai manifest partite/articoli. | Aggiungere/modificare eventi in `partite/eventi.json` o partite in `partite/calendario.json`; l'HTML gestisce solo la visualizzazione. |
 | `risultati_partite.html` | Dettaglio di una partita (tabellino, statistiche giocatori), letto dal file JSON della singola partita dentro `partite/Stagione_*/`. | Il contenuto viene dal JSON della partita; l'HTML va toccato solo per cambiare il layout del tabellino. |
 | `roster.html` | Elenco giocatori e staff della squadra, letto da `roster/brewers_roster.json`. | Aggiungere/rimuovere/modificare giocatori e staff in `roster/brewers_roster.json` (vedi sotto). |
@@ -37,7 +37,6 @@ Per modificare il sito basta modificare i file interessati e fare commit/push su
 | `contattaci.html` | Form/pagina di contatto per il pubblico. | Testo e (se presente) configurazione del form nell'HTML. |
 | `404.html` | Pagina di errore 404 personalizzata. | Testo statico nell'HTML. |
 | `test_homepage.html`, `testpage.html` | Pagine di prova/prototipo (non collegate alla navigazione principale). | Sperimentare liberamente; non sono pagine di produzione. |
-| `widget/basketball_court.html` | Widget grafico del campo da basket (usato per mostrare shot chart o simili). | Modificare l'SVG/HTML del campo direttamente nel file. |
 
 ## Componenti condivisi (header/footer)
 
@@ -53,6 +52,7 @@ La maggior parte dei contenuti "editoriali" (news, partite, roster) non è scrit
 
 - **Roster** — `roster/brewers_roster.json`: elenco `staff` e `players` (nome, ruolo, immagine, `idpl`/id usato per collegare le statistiche). Aggiungere/rimuovere un giocatore da qui aggiorna automaticamente `roster.html`, `stats.html` e `top_prestazioni.html`.
 - **Statistiche giocatore** — `roster/stats/<idpl>.json`: dati anagrafici e statistiche del singolo giocatore/staff (l'`idpl` deve corrispondere a quello in `brewers_roster.json`). Usato da `roster_details.html` e `staff_details.html`.
+- **Identità del roster** — `roster/multiseason/identities.json`: chi è chi. `sportsPlayerId` collega una persona ai dati di Brewers Hub e l'importatore da Excel non lo compila. Se manca, il sito usa da solo il giocatore che Brewers Hub pubblica con lo stesso `profileSlug`, che nei dati sportivi viene da una tabella di corrispondenze approvata. Non lo fa se quell'ID è già di un'altra persona, se i dati si contraddicono o se la persona è dello staff, e non guarda mai la somiglianza dei nomi. Non serve alcun passaggio in più; se l'ID è scritto nel file, vale quello.
 - **Partite** — `partite/Stagione_AAAA_AA/<data>_<AVVERSARIO>_BREWERS.json`: tabellino statistiche della singola partita (una riga per giocatore: tiri, rimbalzi, assist, punti, ecc.). Per aggiungere una partita basta creare un nuovo file JSON in questo formato dentro la cartella della stagione corretta.
 - **Calendario/eventi** — `partite/calendario.json` (partite in programma) e `partite/eventi.json` (altri eventi del club), usati da `calendario.html`, `index.html`, `stats.html`, `top_prestazioni.html`.
 - **Articoli/news** — `articoli_per_news/<data>_<titolo>.json`: contenuto di un articolo (`title`, `short_description`, `body`, ecc.), con eventuale immagine associata in `articoli_per_news/images/`. Per pubblicare una news basta aggiungere un nuovo file JSON (+ immagine) qui.
@@ -70,13 +70,17 @@ In sintesi: per aggiungere una partita o una news è sufficiente aggiungere il f
 
 ## Automazioni (GitHub Actions)
 
-`.github/workflows/build-manifests.yml` esegue `scripts/build_manifests.py` automaticamente:
+`.github/workflows/build-manifests.yml` esegue `scripts/build_manifests.py` e aggiorna le versioni leggere delle foto (`kit/strumenti/genera-media.mjs`) automaticamente:
 
-- ad ogni push su `main` che modifica qualcosa dentro `partite/` o `articoli_per_news/` (escludendo i manifest stessi, per evitare loop);
+- ad ogni push su `main` che modifica qualcosa dentro `partite/`, `articoli_per_news/`, `images/`, `roster/images/` o `roster/stats/` (escludendo ciò che scrive il workflow stesso, per evitare loop);
 - manualmente, tramite `workflow_dispatch`;
 - settimanalmente (`cron: '17 3 * * 1'`) come rete di sicurezza.
 
-Se ci sono differenze, il workflow fa commit automatico dei manifest aggiornati. Questo significa che, dopo aver aggiunto una partita o un articolo, i manifest si aggiornano da soli entro pochi minuti senza bisogno di intervento manuale.
+Se ci sono differenze, il workflow fa commit automatico dei manifest e delle foto leggere (`kit/media/`, da non modificare a mano). Una foto si aggiunge o si sostituisce caricando solo l'originale, anche con lo stesso nome. Questo significa che, dopo aver aggiunto una partita o un articolo, i manifest si aggiornano da soli entro pochi minuti senza bisogno di intervento manuale.
+
+A ogni esecuzione il workflow riconcilia la build Pages con lo SHA controllato di main. PAGES_CONFIRMED indica che l'API riporta built per quello SHA; PAGES_ACCEPTED indica una richiesta accettata o una build in attesa/in corso. Il contenuto effettivamente servito va verificato. PAGES_DEFERRED indica che main è avanzato: rilanciare per rigenerare dalla nuova punta. PAGES_ERROR indica un errore persistente o uno stato non verificabile: il giro non risulta riuscito. Il recupero non necessita di un commit artificiale. Un errore di foto può lasciare pubblicabili i manifest validi, ma non garantisce che Pages li abbia già distribuiti.
+
+I file kit/media/fonti.json e kit/media/fonti-proof.json sono entrambi generati: i rispettivi hash, insieme al percorso e al contenuto dell'originale, verificano l'associazione dei derivati. Non editarli a mano. In caso di registro incoerente si rigenera dall'originale, oppure il workflow segnala l'errore; le foto originali restano intatte.
 
 ## Altro
 
