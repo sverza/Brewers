@@ -1,7 +1,8 @@
 /* Calendario: elenco per mese, griglia con i tappi e dettaglio della gara. */
 (function () {
   'use strict';
-  const K = Kit, D = Dati, A = BrewersSportsSite, {h} = K, id = x => document.getElementById(x);
+  // Nei minuti dopo una pubblicazione il browser può avere ancora il kit.js di prima: se una funzione nuova manca, vale il bilancio unico di allora.
+  const K = {coppa: () => false, perCompetizione: gare => gare.length ? [{nome: '', gare}] : [], ...Kit}, D = Dati, A = BrewersSportsSite, {h} = K, id = x => document.getElementById(x);
   let dati, stagione, gare = [], filtro = 'tutte', mese = null;
   const maiusc = s => s.charAt(0).toUpperCase() + s.slice(1);
   const classe = x => K.esito(x) || (K.stato(x) === 'programma' ? 'f' : 'n'), segno = x => D.tappo(classe(x), K.coppa(x));

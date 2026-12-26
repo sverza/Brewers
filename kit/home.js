@@ -1,7 +1,8 @@
 /* Homepage: prossima gara, stagione partita per partita, leader, recap, squadra e partner. */
 (function () {
   'use strict';
-  const K = Kit, {$, h} = K, A = BrewersSportsSite;
+  // Nei minuti dopo una pubblicazione il browser può avere ancora il kit.js di prima: se una funzione nuova manca, vale il bilancio unico di allora.
+  const K = {coppa: () => false, bilanci: r => r.length ? [Kit.bilancioTesto(Kit.bilancio(r))] : [], ...Kit}, {$, h} = K, A = BrewersSportsSite;
   const id = x => document.getElementById(x);
   let gare = null;
 

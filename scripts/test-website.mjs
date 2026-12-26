@@ -70,6 +70,13 @@ test('pagine: chiedono tutti gli script e gli stili di kit con lo stesso numero 
   assert.equal(numeri.size, 1, `numeri diversi: ${[...numeri].join(' ')}`);
 });
 
+test('script di pagina: le funzioni aggiunte a kit.js nella 2.0.1 hanno un ripiego, per chi ha ancora in memoria il kit.js di prima', () => {
+  for (const f of fs.readdirSync(path.join(root, 'kit')).filter(f => f.endsWith('.js') && f !== 'kit.js')) {
+    const testo = fs.readFileSync(path.join(root, 'kit', f), 'utf8'), ripieghi = testo.match(/const K = \{(.*?), \.\.\.Kit\}/)?.[1] || '';
+    for (const nome of ['bilanci', 'perCompetizione', 'competizione', 'coppa', 'luogo']) if (new RegExp(`\\bK\\.${nome}\\b(?!\\?\\.)`).test(testo)) assert.match(ripieghi, new RegExp(`\\b${nome}: `), `kit/${f}: K.${nome}`);
+  }
+});
+
 /* ---------- statistiche degli avversari ---------- */
 test('avversari: il file è quello che lo strumento ricava dall’archivio, e torna con i risultati ufficiali', () => {
   assert.equal(fs.readFileSync(path.join(root, FILE), 'utf8'), componi(root).testo, `${FILE} va rigenerato: node kit/strumenti/genera-avversari.mjs`);

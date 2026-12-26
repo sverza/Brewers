@@ -116,6 +116,8 @@ Il comando misura i volti nuovi con MediaPipe, rigenera le versioni leggere e pr
 
 Il browser conserva i file del sito per dieci minuti. Perché chi sta navigando durante una pubblicazione non mescoli file vecchi e nuovi, le pagine chiedono gli script e gli stili di `kit/` con un numero: `?v=2.0.1`. **Quando se ne cambia uno, si aggiorna il numero in tutte le pagine `.html`** (le prove automatiche controllano che sia uguale ovunque). Per le foto non serve: `kit/media.js` lo rigenera il workflow.
 
+Il numero non basta per chi ha già in memoria una pagina intera: per qualche minuto può ricevere un file nuovo e uno vecchio insieme. Perciò **da `kit/kit.js` non si toglie una funzione nello stesso aggiornamento che smette di usarla, e uno script di pagina non dà per scontata una funzione appena aggiunta**: la prima riga di `kit/home.js`, `kit/calendario.js` e `kit/partita.js` mostra come prevedere un ripiego.
+
 ## Prove automatiche
 
 ```

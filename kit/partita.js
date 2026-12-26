@@ -1,7 +1,8 @@
 /* Pagina partita: tabellone, andamento, conto, tabellino, cronaca e precedenti. */
 (function () {
   'use strict';
-  const K = Kit, D = Dati, A = BrewersSportsSite, {h} = K, id = x => document.getElementById(x);
+  // Nei minuti dopo una pubblicazione il browser può avere ancora il kit.js di prima: se una funzione nuova manca, vale il bilancio unico di allora.
+  const K = {bilanci: r => r.length ? [Kit.bilancioTesto(Kit.bilancio(r))] : [], ...Kit}, D = Dati, A = BrewersSportsSite, {h} = K, id = x => document.getElementById(x);
   const slug = new URLSearchParams(location.search).get('partita');
   const corpo = id('corpo-partita'), testa = id('tabellone');
   const periodo = n => n <= 4 ? 'Q' + n : 'OT' + (n - 4);
