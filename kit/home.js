@@ -15,10 +15,11 @@
   const quarti = (dati, x) => { try { return dati.box(x.gameId); } catch (e) { console.error('Tabellino:', e); return null; } };
   function stagione(dati, tutte, giocate) {
     const host = id('orlo'), st = dati.current.currentSeasonId, future = tutte.filter(x => K.stato(x) === 'programma').length;
-    const c = K.bilancio(giocate); id('stagione-titolo').innerHTML = `Stagione ${h(A.label(st))}${giocate.length ? ` <span>${h(K.bilancioTesto(c))}</span>` : ''}`;
+    // Il titolo dice il bilancio del campionato; nel grafico le gare di Coppa sono segnate.
+    const [conto] = K.bilanci(giocate); id('stagione-titolo').innerHTML = `Stagione ${h(A.label(st))}${conto ? ` <span>${h(conto)}</span>` : ''}`;
     if (!tutte.length) { host.innerHTML = '<p class="vuoto-stato fascia">Il calendario della stagione non è ancora disponibile.</p>'; id('orlo-legenda').hidden = true; return; }
     const max = Math.max(...giocate.flatMap(x => [x.result.brewers, x.result.opponent]), 60);
-    host.innerHTML = giocate.map((x, i) => `<a class="gara ${K.esito(x)}" href="${h(A.gameHref(x))}" aria-label="${h(`${K.giorno(x.date)}, Brewers ${K.punteggio(x)} ${x.opponent}: ${K.esitoTesto[K.esito(x)]}`)}" style="--g:${i};--fin:${(Math.max(x.result.brewers, x.result.opponent) / max).toFixed(4)}"><span class="gara-colonne">${K.colonnePartita(x, quarti(dati, x), max)}<span class="gara-punti">${h(K.punteggio(x))}</span></span><span class="gara-nome">${K.sillabe(x.opponent)}</span><span class="gara-quando">${K.breve(x.date)}</span></a>`).join('')
+    host.innerHTML = giocate.map((x, i) => `<a class="gara ${K.esito(x)}" href="${h(A.gameHref(x))}" aria-label="${h(`${K.giorno(x.date)}, Brewers ${K.punteggio(x)} ${x.opponent}: ${K.esitoTesto[K.esito(x)]}${K.coppa(x) ? ', Coppa' : ''}`)}" style="--g:${i};--fin:${(Math.max(x.result.brewers, x.result.opponent) / max).toFixed(4)}"><span class="gara-colonne">${K.colonnePartita(x, quarti(dati, x), max)}<span class="gara-punti">${h(K.punteggio(x))}</span></span><span class="gara-nome">${K.sillabe(x.opponent)}</span><span class="gara-quando">${K.breve(x.date)}${K.coppa(x) ? ' <b>Coppa</b>' : ''}</span></a>`).join('')
       + (future ? `<a class="gara future" href="${h(K.pagina('calendario.html', {stagione: st}))}"><span class="gara-colonne" aria-hidden="true">${'<i></i>'.repeat(future)}</span><span class="gara-nome">${future === 1 ? 'Una partita ancora da giocare' : future + ' partite ancora da giocare'}</span></a>` : '');
     host.classList.add('su');
     // si apre sull'ultima gara giocata e ci resta se la finestra cambia, finché nessuno scorre a mano

@@ -11,6 +11,9 @@ Per modificare il sito basta modificare i file interessati e fare commit/push su
 - [Dati (JSON) e come modificarli](#dati-json-e-come-modificarli)
 - [Fogli di stile](#fogli-di-stile)
 - [Automazioni (GitHub Actions)](#automazioni-github-actions)
+- [Ritratti dei giocatori](#ritratti-dei-giocatori)
+- [Partite: palestra, Coppa, statistiche degli avversari](#partite-palestra-coppa-statistiche-degli-avversari)
+- [Prove automatiche](#prove-automatiche)
 - [Altro](#altro)
 
 ## Pagine principali
@@ -52,6 +55,7 @@ La maggior parte dei contenuti "editoriali" (news, partite, roster) non è scrit
 
 - **Roster** — `roster/brewers_roster.json`: elenco `staff` e `players` (nome, ruolo, immagine, `idpl`/id usato per collegare le statistiche). Aggiungere/rimuovere un giocatore da qui aggiorna automaticamente `roster.html`, `stats.html` e `top_prestazioni.html`.
 - **Statistiche giocatore** — `roster/stats/<idpl>.json`: dati anagrafici e statistiche del singolo giocatore/staff (l'`idpl` deve corrispondere a quello in `brewers_roster.json`). Usato da `roster_details.html` e `staff_details.html`.
+- **Chi è in rosa e chi è membro storico** lo decide l'Excel sul branch `roster-source`. Il workflow `publish-roster.yml` riscrive da lì `roster/multiseason/identities.json`, `roster.json` e `categories.json`: una correzione fatta solo in questi file dura fino alla pubblicazione successiva.
 - **Identità del roster** — `roster/multiseason/identities.json`: chi è chi. `sportsPlayerId` collega una persona ai dati di Brewers Hub e l'importatore da Excel non lo compila. Se manca, il sito usa da solo il giocatore che Brewers Hub pubblica con lo stesso `profileSlug`, che nei dati sportivi viene da una tabella di corrispondenze approvata. Non lo fa se quell'ID è già di un'altra persona, se i dati si contraddicono o se la persona è dello staff, e non guarda mai la somiglianza dei nomi. Non serve alcun passaggio in più; se l'ID è scritto nel file, vale quello.
 - **Partite** — `partite/Stagione_AAAA_AA/<data>_<AVVERSARIO>_BREWERS.json`: tabellino statistiche della singola partita (una riga per giocatore: tiri, rimbalzi, assist, punti, ecc.). Per aggiungere una partita basta creare un nuovo file JSON in questo formato dentro la cartella della stagione corretta.
 - **Calendario/eventi** — `partite/calendario.json` (partite in programma) e `partite/eventi.json` (altri eventi del club), usati da `calendario.html`, `index.html`, `stats.html`, `top_prestazioni.html`.
@@ -81,6 +85,41 @@ Se ci sono differenze, il workflow fa commit automatico dei manifest e delle fot
 A ogni esecuzione il workflow riconcilia la build Pages con lo SHA controllato di main. PAGES_CONFIRMED indica che l'API riporta built per quello SHA; PAGES_ACCEPTED indica una richiesta accettata o una build in attesa/in corso. Il contenuto effettivamente servito va verificato. PAGES_DEFERRED indica che main è avanzato: rilanciare per rigenerare dalla nuova punta. PAGES_ERROR indica un errore persistente o uno stato non verificabile: il giro non risulta riuscito. Il recupero non necessita di un commit artificiale. Un errore di foto può lasciare pubblicabili i manifest validi, ma non garantisce che Pages li abbia già distribuiti.
 
 I file kit/media/fonti.json e kit/media/fonti-proof.json sono entrambi generati: i rispettivi hash, insieme al percorso e al contenuto dell'originale, verificano l'associazione dei derivati. Non editarli a mano. In caso di registro incoerente si rigenera dall'originale, oppure il workflow segnala l'errore; le foto originali restano intatte.
+
+## Ritratti dei giocatori
+
+Le foto dei giocatori (`roster/images/new_*.jpg`) hanno tutte la stessa inquadratura: volti della stessa misura, occhi sulla stessa linea. **Gli originali non si toccano mai.** L'inquadratura è solo un riquadro, scritto in `roster/images/inquadrature.json`, che `genera-media.mjs` applica quando crea le versioni leggere. Si sposta e si ridimensiona in proporzione: nessuna deformazione, nessun ritocco.
+
+**Foto nuova o sostituita.** Si carica l'originale in `roster/images/`. Il sito la mostra subito intera. Per allinearla alle altre, sul proprio computer (servono Node, ffmpeg e Python 3.10 o più recente):
+
+```
+node kit/strumenti/ritratti.mjs
+```
+
+Il comando misura i volti nuovi con MediaPipe, rigenera le versioni leggere e prepara una tavola prima/dopo da guardare. Avviene tutto sul computer: le foto non vengono inviate a nessuno. La prima volta scarica MediaPipe e i suoi modelli in una cartella personale, fuori dal sito. Poi basta il commit di `inquadrature.json`: le versioni leggere le rifà il workflow.
+
+**Correzione a mano.** Si scrive in `inquadrature.json`, nella sezione `correzioni`. Nessun programma la cancella, nemmeno rimisurando:
+
+```json
+"roster/images/new_nome_cognome.jpg": {"scala": 1.05, "destra": 2, "basso": -1, "motivo": "capelli raccolti"}
+```
+
+`scala` maggiore di 1 ingrandisce il giocatore; `destra` e `basso` lo spostano, in centesimi del riquadro. `{"originale": true}` lascia la foto intera. La regola uguale per tutti è nella sezione `composizione`.
+
+## Partite: palestra, Coppa, statistiche degli avversari
+
+- **Nome della palestra.** In Brewers Hub la palestra di casa si chiama PalaPertini; il sito la mostra come PalaBrewers dalla stagione 2026/27, con il suo collegamento a Google Maps. Nome, mappa e stagione sono nell'elenco `PALESTRE` di `kit/kit.js`, l'unico posto da modificare. Articoli e stagioni precedenti restano come sono scritti.
+- **Campionato o Coppa.** Una partita è di Coppa se la parola «coppa» compare nel girone o nella giornata pubblicati da Brewers Hub. Per le prossime gare di Coppa va quindi scritta in uno dei due campi. Tutto il resto è campionato, playoff compresi.
+- **Statistiche di squadra degli avversari.** Lo scontrino confronta le due squadre quando i dati ci sono. Arrivano da `kit/avversari.json`, ricavato dall'archivio `partite/` con `node kit/strumenti/genera-avversari.mjs`: si rilancia solo se si aggiunge o si corregge un file dell'archivio. `null` è un dato mai rilevato, `0` uno zero vero. Se un giorno l'export pubblicherà `opponentTeam`, avrà la precedenza.
+
+## Prove automatiche
+
+```
+node --test scripts/test-website.mjs scripts/test-sports-publication.mjs
+python -B scripts/test_import_initial_roster.py
+```
+
+Non usano la rete e non modificano i file del sito.
 
 ## Altro
 

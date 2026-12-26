@@ -157,6 +157,8 @@ body.kit { margin: 0; background: var(--telo); color: var(--schiuma); font: 400 
 .foto > img.alta { object-position: 50% var(--fuoco, 40%); }   /* foto verticali in un riquadro largo: il punto da tenere è scelto foto per foto (kit/media.js) */
 :is(a:hover, a:focus-visible) .foto > img, a.foto:hover > img { transform: scale(1.03); }
 .ritratto { display: block; background: #000; }
+/* Le foto hanno tutte la stessa inquadratura (roster/images/inquadrature.json): occhi al 27% dell'altezza, capelli sopra il 10%.
+   Chi cambia la posizione nel proprio riquadro resti sotto il 25%, o i più alti perdono i capelli. */
 .ritratto > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 
 /* ---------- Tabelle ---------- */
