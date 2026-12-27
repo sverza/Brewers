@@ -65,8 +65,9 @@ test('palestra di casa: l’appuntamento in agenda ha nome pubblico e mappa', ()
 });
 
 /* ---------- versione di script e stili ---------- */
-test('pagine: chiedono tutti gli script e gli stili di kit con lo stesso numero di versione', () => {
-  const numeri = new Set(); for (const f of fs.readdirSync(root).filter(f => f.endsWith('.html'))) for (const [, file, v] of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/(?:src|href)="(?:\.\/)?(kit\/[\w-]+\.(?:js|css))([^"]*)"/g)) { assert.match(v, /^\?v=[\w.]+$/, `${f}: ${file}`); numeri.add(v); }
+test('pagine: chiedono gli script e gli stili di kit, e il contratto dei dati, con lo stesso numero di versione', () => {
+  const numeri = new Set(); for (const f of fs.readdirSync(root).filter(f => f.endsWith('.html'))) for (const [, file, v] of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/(?:src|href)="(?:\.\/)?(kit\/[\w-]+\.(?:js|css)|ServerCode\/sports\/contract\.js)([^"]*)"/g)) { assert.match(v, /^\?v=[\w.]+$/, `${f}: ${file}`); numeri.add(v); }
+  numeri.add(fs.readFileSync(path.join(root, 'kit/cerca.js'), 'utf8').match(/'ServerCode\/sports\/contract\.js([^']*)'/)[1]);
   assert.equal(numeri.size, 1, `numeri diversi: ${[...numeri].join(' ')}`);
 });
 

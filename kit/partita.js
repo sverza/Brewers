@@ -24,9 +24,9 @@
     return `<figure class="andamento"><div class="passi" role="img" aria-label="${h('Punteggio a fine quarto: ' + passi.map(q => `${q.n} ${q.b}–${q.o}`).join(', '))}">${passi.map((q, i) => `<div class="passo${i === passi.length - 1 ? {v: ' vinto', p: ' perso'}[K.esito(x)] || '' : ''}" style="--b:${(q.b / max).toFixed(4)};--o:${(q.o / max).toFixed(4)}"><i class="passo-b"></i><i class="passo-o"></i><span class="passo-s">${q.b}–${q.o}</span><span class="passo-n">${q.n}</span></div>`).join('')}</div><figcaption><span class="noi">Punti Brewers a fine quarto</span><span class="loro">Punti avversari</span></figcaption></figure>`;
   }
 
-  // Le statistiche di squadra dell'avversario: se l'export le pubblica valgono quelle; altrimenti si guardano quelle ricavate dall'archivio, già
-  // agganciate alla partita da kit/strumenti/genera-avversari.mjs. Un null è un dato mai rilevato, uno 0 uno zero vero. Se i punti non sono
-  // quelli del risultato, o il file non si carica, restano le statistiche dei soli Brewers.
+  // Le statistiche di squadra dell'avversario. Dal 2026/27 le pubblica l'export (opponentTeam, dal registratore di Brewers Hub); per le stagioni
+  // precedenti valgono quelle ricavate dall'archivio, già agganciate alla partita da kit/strumenti/genera-avversari.mjs. Un null è un dato mai
+  // rilevato, uno 0 uno zero vero. Se i punti non sono quelli del risultato, o il file non si carica, restano le statistiche dei soli Brewers.
   const chiedi = () => fetch(K.pagina('kit/avversari.json'), {signal: AbortSignal.timeout?.(12000)}).then(r => r.ok ? r.json() : Promise.reject(Error(r.status))), tra = ms => new Promise(ok => setTimeout(ok, ms));
   const archiviati = slug ? chiedi().catch(() => tra(1500).then(chiedi)).then(j => Object.entries(j.partite)).catch(e => { console.error('Statistiche degli avversari:', e); return []; }) : null;
   async function avversari(x, box) {

@@ -110,18 +110,27 @@ Il comando misura i volti nuovi con MediaPipe, rigenera le versioni leggere e pr
 
 - **Nome della palestra.** In Brewers Hub la palestra di casa si chiama PalaPertini; il sito la mostra come PalaBrewers dalla stagione 2026/27, con il suo collegamento a Google Maps. Nome, mappa e stagione sono nell'elenco `PALESTRE` di `kit/kit.js`, l'unico posto da modificare. Articoli e stagioni precedenti restano come sono scritti.
 - **Campionato o Coppa.** Una partita è di Coppa se la parola «coppa» compare nel girone o nella giornata pubblicati da Brewers Hub. Per le prossime gare di Coppa va quindi scritta in uno dei due campi. Tutto il resto è campionato, playoff compresi.
-- **Statistiche di squadra degli avversari.** Lo scontrino confronta le due squadre quando i dati ci sono. Arrivano da `kit/avversari.json`, ricavato dall'archivio `partite/` con `node kit/strumenti/genera-avversari.mjs`: si rilancia solo se si aggiunge o si corregge un file dell'archivio. `null` è un dato mai rilevato, `0` uno zero vero. Se un giorno l'export pubblicherà `opponentTeam`, avrà la precedenza.
+- **Statistiche di squadra degli avversari.** Lo scontrino confronta le due squadre quando i dati ci sono. `null` è un dato mai rilevato, `0` uno zero vero. Arrivano da due posti, e nessuno va compilato a mano:
+  - **dalla stagione 2026/27** dal registratore di Brewers Hub, con l'export sportivo: il campo `opponentTeam` della partita. Sono solo totali di squadra, mai giocatori avversari. Una riga che non torna con il risultato non viene pubblicata; una insolita ma coerente sì;
+  - **per le stagioni precedenti** da `kit/avversari.json`, ricavato dall'archivio `partite/` con `node kit/strumenti/genera-avversari.mjs`: si rilancia solo se si aggiunge o si corregge un file dell'archivio.
 
 ## Aggiornare script e stili
 
-Il browser conserva i file del sito per dieci minuti. Perché chi sta navigando durante una pubblicazione non mescoli file vecchi e nuovi, le pagine chiedono gli script e gli stili di `kit/` con un numero: `?v=2.0.1`. **Quando se ne cambia uno, si aggiorna il numero in tutte le pagine `.html`** (le prove automatiche controllano che sia uguale ovunque). Per le foto non serve: `kit/media.js` lo rigenera il workflow.
+Il browser conserva i file del sito per dieci minuti. Perché chi sta navigando durante una pubblicazione non mescoli file vecchi e nuovi, le pagine chiedono gli script e gli stili di `kit/`, e il contratto dei dati `ServerCode/sports/contract.js`, con un numero: `?v=2.0.1`. **Quando se ne cambia uno, si aggiorna il numero in tutte le pagine `.html` e in `kit/cerca.js`** (le prove automatiche controllano che sia uguale ovunque). Per le foto non serve: `kit/media.js` lo rigenera il workflow.
 
 Il numero non basta per chi ha già in memoria una pagina intera: per qualche minuto può ricevere un file nuovo e uno vecchio insieme. Perciò **da `kit/kit.js` non si toglie una funzione nello stesso aggiornamento che smette di usarla, e uno script di pagina non dà per scontata una funzione appena aggiunta**: la prima riga di `kit/home.js`, `kit/calendario.js` e `kit/partita.js` mostra come prevedere un ripiego.
+
+### Il contratto dei dati sportivi
+
+`ServerCode/sports/contract.js` è la copia esatta, byte per byte, di `Core.js` dell'esportatore: controlla ogni export prima che venga pubblicato e prima che il sito lo mostri. Se il contratto non riconosce un campo, le pagine dicono «I dati non si caricano» e non mostrano numeri. Per questo:
+
+- **prima il sito, poi i dati.** Un contratto nuovo si pubblica prima dell'esportatore che lo usa, e si aspettano almeno dieci minuti;
+- **finché l'export pubblicato contiene `opponentTeam`, non si rimette online il contratto precedente**, nemmeno tornando a una versione vecchia del sito. Prima di pubblicare qualunque ritorno: `node --test scripts/test-opponent-team.mjs scripts/test-sports-publication.mjs`. Se falliscono, quella versione non va messa online.
 
 ## Prove automatiche
 
 ```
-node --test scripts/test-website.mjs scripts/test-sports-publication.mjs
+node --test scripts/test-website.mjs scripts/test-sports-publication.mjs scripts/test-opponent-team.mjs
 python -B scripts/test_import_initial_roster.py
 ```
 

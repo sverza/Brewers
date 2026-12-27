@@ -3,7 +3,7 @@
 (function (g) {
   'use strict';
   const root = new URL('../', document.currentScript.src);
-  const serve = [['BrewersData', 'ServerCode/site-data.js'], ['BrewersSafe', 'ServerCode/content-safety.js'], ['BrewersMedia', 'kit/media.js'], ['BrewersSportsSource', 'ServerCode/sports-source.js'], ['BrewersSports', 'ServerCode/sports/contract.js'], ['BrewersSportsSite', 'ServerCode/sports-data.js'], ['Kit', 'kit/kit.js']];
+  const serve = [['BrewersData', 'ServerCode/site-data.js'], ['BrewersSafe', 'ServerCode/content-safety.js'], ['BrewersMedia', 'kit/media.js'], ['BrewersSportsSource', 'ServerCode/sports-source.js'], ['BrewersSports', 'ServerCode/sports/contract.js?v=2.0.1'], ['BrewersSportsSite', 'ServerCode/sports-data.js'], ['Kit', 'kit/kit.js']];
   const carica = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL(src, root).href; s.onload = ok; s.onerror = no; document.head.append(s); });
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   // Titolo, sottotitolo, indirizzo, icona e le altre parole con cui la gente cerca quella pagina.

@@ -1,6 +1,6 @@
 /* Statistiche di squadra degli avversari per lo scontrino della partita.
 
-   L'export di Brewers Hub pubblica quelle dei soli Brewers. Per le stagioni passate le altre stanno nell'archivio del sito
+   Dal 2026/27 le pubblica l'export di Brewers Hub (opponentTeam). Per le stagioni precedenti stanno nell'archivio del sito
    (partite/Stagione_*): questo comando aggancia ogni tabellino d'archivio alla sua partita ufficiale e scrive kit/avversari.json.
 
      node kit/strumenti/genera-avversari.mjs              riscrive il file
