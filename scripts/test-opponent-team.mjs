@@ -67,3 +67,17 @@ test('totali, medie, classifiche e record si calcolano solo sui Brewers', () => 
   for (const f of Object.keys(documenti).filter(f => !f.startsWith('games/'))) assert.equal(senzaId(nuovo.files[`sports/v1/releases/${nuovo.current.releaseId}/${f}`]), senzaId(files[`sports/v1/releases/${releaseId}/${f}`]), f);
   respinge(d => { box(d, una).opponentTeam = riga(una.result.opponent); d['all-time.json'].team.metrics.pts.total += una.result.opponent; }, 'AGGREGATE_SCHEMA');
 });
+
+// Independent RC4 regressions: the public contract must reject contradictory derived metrics
+// even when all other file hashes and aggregates have been recomputed correctly.
+test('la riga avversaria rispetta i derivati, i conteggi interi e il minutaggio sconosciuto', () => {
+  for (const cambia of [s => s.reb++, s => s.fgm++, s => s.fga++, s => s.ast = 1.5, s => s.min = 1, s => s.oreb = null]) {
+    respinge(d => { const r = riga(una.result.opponent); cambia(r.stats); r.coverage = Object.fromEntries(Object.entries(r.stats).map(([k, v]) => [k, v === null ? 'unknown' : 'known'])); box(d, una).opponentTeam = r; }, 'OPPONENT_CONFLICT');
+  }
+});
+test('la selezione dei nuovi dati avversari inizia dalla stagione 2026/27', () => {
+  const g = {season:'2025/26', source:'recorder', schemaVersion:1, players:[], opponentStats:{pts:50}};
+  assert.equal(C.selectedGame(g).opponentStats, undefined);
+  assert.equal(C.selectedGame({...g, season:'2026/27'}).opponentStats.pts, 50);
+  assert.equal(C.selectedGame({...g, season:'2027/28'}).opponentStats.pts, 50);
+});
