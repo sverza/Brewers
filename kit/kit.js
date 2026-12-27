@@ -174,6 +174,12 @@
   const ordine = (a, b) => a.date.localeCompare(b.date) || (a.time || '24:00').localeCompare(b.time || '24:00') || a.gameId.localeCompare(b.gameId);
   const dove = x => x.homeAway === 'home' ? 'In casa' : x.homeAway === 'away' ? 'In trasferta' : '';
   const turno = x => !x.roundLabel ? '' : /^\d+$/.test(x.roundLabel) ? x.roundLabel + 'ª giornata' : x.roundLabel;
+  // Campionato o Coppa lo dicono i due campi ufficiali della partita, competizione e turno: conta la parola «coppa». I playoff sono campionato,
+  // anche quando le cronache li chiamano National Cup. Se mancano tutti e due i campi (archivio di ripiego) non si tira a indovinare.
+  const competizione = x => { const t = [x.competitionGroup, x.roundLabel].filter(Boolean).join(' '); return !t ? '' : /\bcoppa\b/i.test(t) ? 'Coppa' : 'Campionato'; };
+  const coppa = x => competizione(x) === 'Coppa';
+  // Un bilancio per competizione: una sconfitta in Coppa non è una sconfitta in Campionato.
+  const perCompetizione = gare => ['Campionato', 'Coppa', ''].map(nome => ({nome, gare: gare.filter(x => competizione(x) === nome)})).filter(c => c.gare.length);
   const punteggio = x => x.result ? `${x.result.brewers}–${x.result.opponent}` : '';
   const inizio = x => {                       // istante di gioco nel fuso di Milano, valido da qualunque fuso
     if (!x.time || !/^\d{2}:\d{2}$/.test(x.time)) return null;
@@ -195,6 +201,8 @@
   const quando = (x, o = {weekday: 'long', day: 'numeric', month: 'long'}) => { const t = [giorno(x.date, o), x.time ? 'ore ' + x.time : 'orario da definire'].join(', '); return t.charAt(0).toUpperCase() + t.slice(1); };
   const bilancio = gare => { const c = {v: 0, p: 0, n: 0}; for (const x of gare) { const e = esito(x); if (e) c[e]++; } return c; };
   const bilancioTesto = c => [[c.v, 'vinta', 'vinte'], [c.p, 'persa', 'perse'], [c.n, 'pareggiata', 'pareggiate']].filter(([n]) => n).map(([n, uno, piu]) => `${n} ${n === 1 ? uno : piu}`).join(', ');
+  // «8 vinte, 1 persa in campionato», «1 persa in coppa»: la competizione si dice quando senza potrebbe nascere un dubbio.
+  const bilanci = gare => perCompetizione(gare).map(({nome, gare: r}, _, tutte) => bilancioTesto(bilancio(r)) + (nome && (tutte.length > 1 || nome === 'Coppa') ? ' in ' + nome.toLowerCase() : ''));
   // I numeri della maglia ridisegnati da quelli veri: tratto costante, angoli esterni tondi, interni vivi.
   // Il carattere del lettering ha un 9 che si legge S, quindi vale solo per le parole.
   const CIFRE = ['M15 15H85V125H15Z', 'M12 15H51M51 0V140', 'M0 15H85V70H15V140M0 125H100', 'M0 15H85V125H0M22 70H85', 'M15 0V103M0 88H100M70 0V140', 'M100 15H0M15 0V70H85V125H0', 'M100 15H15V125H85V70H15', 'M0 15H85V140', 'M15 15H85V125H15ZM15 70H85', 'M85 70H15V15H85V125H0'];
@@ -220,7 +228,7 @@
         ...(ms ? [`DTSTART:${ora(ms)}`, `DTEND:${ora(ms + 72e5)}`] : [`DTSTART;VALUE=DATE:${x.date.replace(/-/g, '')}`]),
         `SUMMARY:${esc('Brewers · ' + x.opponent)}`);
       if (x.venue?.name) righe.push(`LOCATION:${esc(x.venue.name)}`);
-      righe.push(`DESCRIPTION:${esc([turno(x), x.competitionGroup, ms && 'Fine indicativa'].filter(Boolean).join(' · '))}`);
+      righe.push(`DESCRIPTION:${esc([turno(x), x.competitionGroup, ms && 'Fine indicativa', x.venue?.mapsUrl && 'Mappa: ' + x.venue.mapsUrl].filter(Boolean).join(' · '))}`);
       righe.push('END:VEVENT');
     }
     return righe.concat('END:VCALENDAR', '').join('\r\n');
@@ -247,7 +255,17 @@
   // Nei tabellini di una volta l'avversario è scritto "@Peacox" o "VS Fortitudo": il segno dice solo dove si giocava, e il campo ha già il suo dato.
   // La stessa Speranza compare nei dati con cinque nomi diversi. La società ha stabilito che la Junior è una squadra a sé e tutte le altre sono la Senior.
   const avversario = nome => { const n = nome.replace(/^\s*(@|vs\b\.?)\s*/i, '') || nome, m = /^(?:u\.?\s?s\.?\s+)?(?:pio\s+xi\s+)?speranza(?:\s+(junior|senior))?$/i.exec(n.trim()); return m ? 'Speranza ' + (/junior/i.test(m[1]) ? 'Junior' : 'Senior') : n; };
-  const pulito = x => { if (typeof x.opponent === 'string') { x.nomeNeiDati = x.opponent; x.opponent = avversario(x.opponent); } return x; };
+  // Le palestre che sul sito hanno un nome pubblico diverso da quello scritto in Brewers Hub, in un posto solo: una riga ciascuna, con il nome da
+  // mostrare, la mappa, la prima stagione in cui vale e il nome da riconoscere nei dati. Tutte le altre, e le stagioni precedenti, restano come sono.
+  const PALESTRE = Object.freeze([
+    {nome: 'PalaBrewers', mappa: 'https://maps.app.goo.gl/939WWCAd5C2aFDgE9', dallaStagione: '2026-27', neiDati: /\bpala[\s-]*(pertini|brewers)\b/i}
+  ]);
+  const luogo = (v, stagione) => { const p = v?.name && PALESTRE.find(p => stagione >= p.dallaStagione && p.neiDati.test(v.name)); return p ? {name: p.nome, mapsUrl: p.mappa} : v; };
+  const pulito = x => {
+    if (typeof x.opponent === 'string') { x.nomeNeiDati = x.opponent; x.opponent = avversario(x.opponent); }
+    const v = luogo(x.venue, x.seasonId); if (v !== x.venue) { x.luogoNeiDati = x.venue.name; x.venue = v; }
+    return x;
+  };
   // Alcuni giocatori hanno nelle statistiche il nome anagrafico completo: si mostra quello del roster. Il legame è l'identificativo scritto
   // in identities.json, mai la somiglianza, e vale solo se è di una persona sola e non contraddice i dati sportivi. In ogni altro caso, o se
   // il roster non si carica, resta il nome delle statistiche: i numeri non dipendono da questo.
@@ -311,7 +329,7 @@
   const sagoma = root => $$('.foto > img', root).forEach(i => { const d = misuraDi(i.getAttribute('src')); if (d) { i.width = d[0]; i.height = d[1]; i.classList.toggle('alta', alta(d)); const f = g.BrewersMedia?.fuoco(i.getAttribute('src')); if (f != null) i.style.setProperty('--fuoco', f + '%'); } });
   document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.parentElement?.classList.contains('foto')) i.classList.toggle('alta', alta([i.naturalWidth, i.naturalHeight])); }, true);
 
-  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, rosterSubito, rosterTardivo, registroLegacy, collegati, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
+  g.Kit = Object.freeze({$, $$, h, root, data, giorno, breve, nf, pagina, foto, icona, dataDaFile, stagioneDi, elencoArticoli, leggiArticolo, articoli, scheda, categoria, roster, rosterSubito, rosterTardivo, registroLegacy, collegati, ritratto, recap, copertineRecap, esito, esitoTesto, esitoSegno, ordine, dove, turno, punteggio, inizio, stato, statoTesto, attesa, iniziata, quando, bilancio, bilancioTesto, bilanci, competizione, coppa, perCompetizione, colonnePartita, maglia, sillabe, ics, scaricaIcs, fasciaProssima, carica, avversario, luogo, gara, sport, fonte, sceltaStagione, misure, forma, verticale, sagoma, taglie, titolo, campo});
   // Le pagine fatte di dati (<script src="kit/kit.js" data-dati>) li chiedono subito, mentre il resto si carica.
   if (sorgente.dataset.dati !== undefined) carica().catch(() => {});
 })(window);

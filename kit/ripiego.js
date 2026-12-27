@@ -27,7 +27,7 @@
     const squadre = oggetti.filter(r => typeof r.Number !== 'number' && r['Player ID'] && !/^#/.test(r['Player ID'])), noi = squadre.find(r => /brewers/i.test(r['Player ID'])), loro = squadre.find(r => r !== noi);
     const minuti = gioc.some(r => (num(r.min) || 0) > 0), noto = loro && ((num(loro.pts) || 0) > 0 || attivo(loro));
     return {minuti, nomeAvversario: loro ? S.text(loro['Player ID']).replace(/^\s*(@|vs\b)\s*/i, '').replace(/\s+\d{1,2}\/\d{1,2}\/\d{2}\s*$/, '').trim() : '',
-      punti: noi ? num(noi.pts) : null, avversario: noto ? num(loro.pts) : null, noi: noi ? valori(noi, false) : null, loro: noto ? valori(loro, false) : null,
+      punti: noi ? num(noi.pts) : null, avversario: noto ? num(loro.pts) : null, noi: noi ? valori(noi, false) : null,
       giocatori: gioc.map(r => ({playerId: S.text(r['Player ID']).trim(), jerseyNumber: num(r.Number) || null, played: minuti ? (num(r.min) || 0) > 0 : attivo(r), stats: valori(r, minuti)}))};
   }
 
@@ -68,7 +68,7 @@
     const oggi = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Rome'}), stagioneDi = iso => { const [y, m] = iso.split('-').map(Number), a = m >= 7 ? y : y - 1; return a + '-' + String(a + 1).slice(-2); };
     function aggiungi(id, dati, r) {
       games.set(id, Object.freeze({gameId: id, status: dati.result || dati.date < oggi ? 'finished' : 'scheduled', boxScoreAvailable: Boolean(r), homeAway: null, roundLabel: null, competitionGroup: null, time: null, venue: null, result: null, ...dati}));
-      if (r) box.set(id, {gameId: id, periodScores: null, players: r.giocatori, team: {stats: {...Object.fromEntries(CHIAVI.map(k => [k, null])), ...(r.noi || {})}}, opponentTeam: r.loro ? {stats: r.loro} : null});
+      if (r) box.set(id, {gameId: id, periodScores: null, players: r.giocatori, team: {stats: {...Object.fromEntries(CHIAVI.map(k => [k, null])), ...(r.noi || {})}}});   // le statistiche degli avversari stanno in kit/avversari.json: qui gli zeri mai rilevati sembrerebbero veri
     }
     for (const m of Array.isArray(calendario) ? calendario : []) {
       const casa = S.text(m?.['Squadra Casa']).trim(), fuori = S.text(m?.['Squadra Trasferta']).trim(), inCasa = casa.toUpperCase() === 'BREWERS', date = /^\d{4}-\d{2}-\d{2}/.exec(String(m?.Data || ''))?.[0];

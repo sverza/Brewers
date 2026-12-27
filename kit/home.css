@@ -14,12 +14,14 @@
 .stagione { padding: clamp(2.4rem, 5vw, 4.4rem) 0 clamp(1.8rem, 3.4vw, 3rem); }
 .stagione .testata-sezione { margin-bottom: .6rem; }
 @media (max-width: 560px) { .stagione .testata-sezione { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .5rem; } }
-.stagione .titolo span { color: var(--grigio); }
-.legenda { display: flex; flex-wrap: wrap; gap: .1rem 1.3rem; font-size: .9rem; line-height: 1.6; color: var(--grigio); }
+.stagione .titolo span { display: inline-block; color: var(--grigio); font-size: min(1em, 8.5vw); }   /* il bilancio va a capo tutto intero */
+.legenda { display: flex; flex-wrap: wrap; gap: .1rem clamp(.6rem, 12vw - 2.1rem, 1.3rem); font-size: .9rem; line-height: 1.6; color: var(--grigio); }
 .legenda span { white-space: nowrap; }
 .legenda span::before { content: ''; display: inline-block; width: 13px; height: 12px; margin-right: .5em; vertical-align: -1px; background: repeating-linear-gradient(162deg, var(--cobalto) 0 3px, transparent 3px 4px); }
 .legenda .l-o::before { height: 3px; vertical-align: 4px; background: #fff; }
-.legenda .l-v::before { background: var(--birra); clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 100%); }
+.legenda .l-b::before { width: 19px; height: 13px; clip-path: polygon(0 72%, 21% 66%, 21% 100%, 26% 100%, 26% 50%, 47% 44%, 47% 100%, 53% 100%, 53% 28%, 74% 22%, 74% 100%, 79% 100%, 79% 6%, 100% 0, 100% 100%, 0 100%); }   /* quattro colonne che salgono */
+.legenda .l-v { color: var(--birra); } .legenda .l-v::before { background: var(--birra); clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 100%); }
+.legenda .l-p { color: var(--arancio); } .legenda .l-p::before { background: var(--arancio); clip-path: polygon(0 0, 100% 35%, 100% 100%, 0 100%); }
 .legenda .l-f::before { background: none; box-shadow: inset 0 0 0 1.5px var(--grigio); }
 .gare { --alta: clamp(150px, 24svh, 230px); display: flex; min-height: calc(var(--alta) + 6.6rem); overflow-x: auto; scrollbar-width: none; --fra: 10px; padding: 0 calc(max(var(--margine), 50% - 700px) - var(--fra)); outline-offset: -3px !important; }
 .gare::-webkit-scrollbar { display: none; }
@@ -29,11 +31,14 @@
 .cp b { position: absolute; inset: auto 0 0; height: calc(var(--b) * 100%); clip-path: polygon(0 9px, 100% 0, 100% 100%, 0 100%); background: repeating-linear-gradient(var(--tratto), var(--c) 0 5px, transparent 5px 7.6px); transition: filter .2s; }
 /* la riga degli avversari ha la stessa pendenza della cima della colonna: una vittoria di un punto resta sopra per tutta la larghezza */
 .cp u { position: absolute; left: 0; right: 0; bottom: calc(var(--o) * 100% - 12px); height: 12px; background: #fff; clip-path: polygon(0 9px, 100% 0, 100% 3px, 0 12px); }
-.gara.v .cp.fine b { background: linear-gradient(var(--birra), var(--birra)) 0 0 / 100% 22px no-repeat, repeating-linear-gradient(var(--tratto), var(--c) 0 5px, transparent 5px 7.6px); }
+/* l'ultima colonna dice com'è finita: punta gialla che sale, vinta; punta arancione che scende, persa. Si distinguono anche senza i colori */
+.gara:is(.v, .p) .cp.fine b { background: linear-gradient(var(--punta), var(--punta)) 0 0 / 100% 22px no-repeat, repeating-linear-gradient(var(--tratto), var(--c) 0 5px, transparent 5px 7.6px); }
+.gara.v { --punta: var(--birra); } .gara.p { --punta: var(--arancio); }
+.gara.p .cp.fine b { clip-path: polygon(0 0, 100% 9px, 100% 100%, 0 100%); } .gara.p .cp.fine u { clip-path: polygon(0 0, 100% 9px, 100% 12px, 0 3px); }
 .gara-punti { position: absolute; right: 0; bottom: calc(var(--fin) * 100% + 8px); font: 400 min(1.65rem, 36cqi)/1 var(--stretto); white-space: nowrap; }
-.gara.v .gara-punti { color: var(--birra); }
+.gara:is(.v, .p) .gara-punti { color: var(--punta); }
 .gara-nome { display: block; margin-top: .75rem; font-weight: 700; font-size: clamp(.74rem, 15cqi, .9rem); line-height: 1.2; hyphens: manual; }
-.gara-quando { display: block; margin-top: .15rem; color: var(--grigio); font-size: clamp(.74rem, 14cqi, .85rem); }
+.gara-quando { display: block; margin-top: .15rem; color: var(--grigio); font-size: clamp(.74rem, 14cqi, .85rem); } .gara-quando b { color: #fff; }
 .gara:is(:hover, :focus-visible) { background: var(--telo-3); }
 .gara:is(:hover, :focus-visible) .cp b { filter: brightness(1.25); }
 .gara:focus-visible { outline-offset: -3px; }
@@ -94,7 +99,7 @@
 .leader-riga:hover { background: var(--telo-2); }
 .leader-riga[aria-expanded='true'] { border-left-color: var(--ciano); background: var(--telo-2); }
 .leader-riga[aria-expanded='true'] .leader-cat { color: var(--schiuma); }
-.leader-volti { display: flex; } .leader-volti .ritratto { flex: 1; min-width: 0; } .leader-volti .ritratto > img { object-position: 50% 60%; } .leader-volti .segnaposto { object-fit: contain; padding: 18%; opacity: .6; }
+.leader-volti { display: flex; } .leader-volti .ritratto { flex: 1; min-width: 0; } .leader-volti .ritratto > img { object-position: 50% 22%; } .leader-volti .segnaposto { object-fit: contain; padding: 18%; opacity: .6; }
 .leader-scheda .laser { font-size: clamp(1.35rem, 2.5vw, 2.3rem); color: var(--cobalto-chiaro); }
 .leader-scheda .laser a { text-decoration: none; } .leader-scheda .laser a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .inseguono { margin-top: .7rem; padding-right: .9rem; } .inseguono li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--cucitura); font-weight: 600; }

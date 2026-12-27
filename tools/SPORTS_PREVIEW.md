@@ -30,8 +30,9 @@ nessun percorso QA; è solo un confronto locale.
 ## Contratto e futura attivazione
 
 `ServerCode/sports/contract.js` è la copia integrale del validatore puro
-`qa/sports-export/Core.js` del repository Hub QA, aggiornato localmente al commit
-`d14b51b30055255d1613fddbd097c2146a2fe838` per le identità storiche approvate.
+`qa/sports-export/Core.js` del repository Hub QA, dalla versione 2.0.1 del sito con il campo
+facoltativo `opponentTeam` (statistiche di squadra dell'avversario, sole partite del registratore).
+Accetta tutti gli export precedenti; il contratto precedente respinge quelli che hanno `opponentTeam`.
 Schema: `brewers-public-sports-v1`. Il frontend riusa aggregati e classifiche esportati;
 il ricalcolo interno al contratto serve esclusivamente a verificarne la coerenza.
 Non mantenere una seconda versione delle formule nel consumer.
