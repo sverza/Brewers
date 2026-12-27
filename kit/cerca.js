@@ -3,7 +3,7 @@
 (function (g) {
   'use strict';
   const root = new URL('../', document.currentScript.src);
-  const serve = [['BrewersData', 'ServerCode/site-data.js'], ['BrewersSafe', 'ServerCode/content-safety.js'], ['BrewersMedia', 'kit/media.js'], ['BrewersSportsSource', 'ServerCode/sports-source.js'], ['BrewersSports', 'ServerCode/sports/contract.js'], ['BrewersSportsSite', 'ServerCode/sports-data.js'], ['Kit', 'kit/kit.js']];
+  const serve = [['BrewersData', 'ServerCode/site-data.js'], ['BrewersSafe', 'ServerCode/content-safety.js'], ['BrewersMedia', 'kit/media.js'], ['BrewersSportsSource', 'ServerCode/sports-source.js'], ['BrewersSports', 'ServerCode/sports/contract.js?v=2.0.1'], ['BrewersSportsSite', 'ServerCode/sports-data.js'], ['Kit', 'kit/kit.js']];
   const carica = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL(src, root).href; s.onload = ok; s.onerror = no; document.head.append(s); });
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   // Titolo, sottotitolo, indirizzo, icona e le altre parole con cui la gente cerca quella pagina.
@@ -75,7 +75,8 @@
           gruppo: 'Giocatori', t: p.nomeNeiDati || p.displayName, s: 'Statistiche', u: A.playerHref(p, 'all'), ico: 'maglia', k: norm(p.nomeNeiDati || p.displayName)
         })));
         const gare = d.schedule('all').slice().sort(K.ordine).reverse(), att = d.current.currentSeasonId, prossima = gare.filter(x => K.stato(x) === 'programma' && x.seasonId === att).pop(), ultima = gare.find(x => x.result);
-        passo(gare.map(x => ({gruppo: 'Partite', t: 'Brewers · ' + x.opponent, s: [K.giorno(x.date), x.venue?.name].filter(Boolean).join(' · '), d: x.result ? K.punteggio(x) : x.time || '', u: A.gameHref(x), esito: K.esito(x), ico: 'calendario', primo: x === prossima || x === ultima, k: norm(`${x.opponent} ${x.nomeNeiDati || ''} ${K.giorno(x.date)} ${x.date} ${x.venue?.name || ''} ${x.roundLabel || ''} ${A.label(x.seasonId)} ${x.result ? K.esitoTesto[K.esito(x)] : 'in programma da giocare'}${x === prossima ? ' prossima partita gara' : x === ultima ? ' ultima partita gara' : ''}`)})));
+        // «?.»: la ricerca arriva quando la si apre, anche in una pagina aperta prima di un aggiornamento, dove kit.js è ancora quello di prima.
+        passo(gare.map(x => ({gruppo: 'Partite', t: 'Brewers · ' + x.opponent, s: [K.giorno(x.date), x.venue?.name].filter(Boolean).join(' · '), d: x.result ? K.punteggio(x) : x.time || '', u: A.gameHref(x), esito: K.esito(x), ico: 'calendario', primo: x === prossima || x === ultima, k: norm(`${x.opponent} ${x.nomeNeiDati || ''} ${K.giorno(x.date)} ${x.date} ${x.venue?.name || ''} ${x.luogoNeiDati || ''} ${x.roundLabel || ''} ${K.competizione?.(x) || ''} ${A.label(x.seasonId)} ${x.result ? K.esitoTesto[K.esito(x)] : 'in programma da giocare'}${x === prossima ? ' prossima partita gara' : x === ultima ? ' ultima partita gara' : ''}`)})));
         return d;
       }),
       K.articoli(K.scheda).then(r => passo(r.map(a => ({gruppo: 'Articoli', t: a.title, s: [K.categoria(a.category), a.iso && K.giorno(a.iso)].filter(Boolean).join(' · '), u: a.link, ico: 'penna', k: norm(`${a.title} ${a.excerpt} ${K.categoria(a.category)} ${a.iso ? K.giorno(a.iso) : ''}`)}))))

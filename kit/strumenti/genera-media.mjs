@@ -13,6 +13,7 @@
 // --verifica, gli dicono se serve installare ffmpeg.
 // Le copertine della stagione in corso restano fuori: le utility le pubblicano già leggere e con l'impronta nel nome. Unica
 // eccezione: le vecchie copertine con una cornice piatta incorporata, di cui si ricava il solo riquadro della foto.
+// I ritratti dei giocatori hanno tutti la stessa inquadratura: vedi ritratti.mjs e roster/images/inquadrature.json.
 import {spawn, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync} from 'node:fs';
@@ -20,6 +21,7 @@ import {cpus} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
+import {DATI as INQUADRATURE, filtro, inquadra, leggi as leggiInquadrature, ritratti} from './ritratti.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), verifica = process.argv.includes('--verifica');
 const FROZEN_BEFORE = '20261001', FONTI = path.join(root, 'kit/media/fonti.json'), PROVE = path.join(root, 'kit/media/fonti-proof.json');
@@ -115,11 +117,14 @@ const add = (src, group, sizes, extra = {}) => {
   jobs.set(src, sizes.map(w => ({w, icc, out: nomeLeggero(src, group, w, [w, qualita(w), !!extra.alpha, Object.values(extra.ritaglio || {}), ...(icc ? ['profilo'] : [])].join('|')), ...extra})));
 };
 
-for (const f of elenca('roster/images'))
-  if (/^new_.*\.jpe?g$/i.test(f)) add('roster/images/' + f, 'roster', [360, 760]);
-// una foto nuova può chiamarsi in qualsiasi modo: vale ciò che scrivono i file del roster
-for (const f of ['roster/multiseason/identities.json', 'roster/brewers_roster.json'].filter(f => existsSync(path.join(root, f))))
-  for (const [, src] of readFileSync(path.join(root, f), 'utf8').matchAll(/"[./]*(roster\/images\/[^"\\]+\.(?:jpe?g|png))"/gi)) add(src, 'roster', [360, 760], {alpha: /png$/i.test(src)});
+// Ritratti dei giocatori, comunque si chiamino i file. Una foto non ancora misurata resta intera, come le altre foto.
+const daMisurare = []; let inquadrature = null;
+try { inquadrature = leggiInquadrature(root); } catch (e) { console.log(`::error::${INQUADRATURE} non è leggibile, le foto restano com’erano: ${motivo(e.message)}`); process.exit(2); }
+for (const src of ritratti(root)) {
+  const {riquadro, avviso} = confinata(src) ? inquadra(inquadrature, src, impronta(src), misura(src)) : {};
+  if (avviso) daMisurare.push(`${src} ${avviso}`);
+  add(src, 'roster', [360, 760], {alpha: /png$/i.test(src), ...(riquadro ? {ritaglio: riquadro} : {})});
+}
 // foto delle biografie: gli originali arrivano a 12 MB l'uno
 for (const f of elenca('roster/stats')) {
   if (!f.endsWith('.json')) continue;
@@ -173,7 +178,7 @@ if (!verifica) await Promise.all(Array.from({length: Math.max(2, cpus().length -
   while (i < daFare.length) {
     const {src, w, out, alpha, icc, ritaglio: c} = daFare[i++], abs = path.join(root, out), bozza = abs + '.tmp';
     mkdirSync(path.dirname(abs), {recursive: true});   // si scrive a parte e si rinomina: un file a metà non passa mai per buono
-    await run(['-i', path.join(root, src), '-frames:v', '1', '-vf', `${c ? `crop=${c.w}:${c.h}:${c.x}:${c.y},` : ''}scale='min(${w},iw)':-2:flags=lanczos,format=${alpha ? 'yuva420p' : 'yuv420p'}`,
+    await run(['-i', path.join(root, src), '-frames:v', '1', '-vf', `${c ? filtro(c, misura(src)) : ''}scale='min(${w},iw)':-2:flags=lanczos,format=${alpha ? 'yuva420p' : 'yuv420p'}`,
       '-c:v', 'libwebp', '-quality', qualita(w), '-compression_level', '6', '-f', 'webp', bozza]).then(() => { if (icc) writeFileSync(bozza, conProfilo(readFileSync(bozza), icc)); if (!dimensioni(readFileSync(bozza))) throw Error('il convertitore ha prodotto un file non valido'); renameSync(bozza, abs); buone.add(out); registrate[path.basename(out)] = {src, v: improntaFile(out)}; })
       .catch(e => { rmSync(bozza, {force: true}); if (e.uscita > 0 && !discoPieno(e.message) && convertitoreSano()) illeggibili.set(src, motivo(e.message)); else saltate.push(`${src} (${w}): ${motivo(e.message)}`); });
   }
@@ -184,7 +189,7 @@ if (!verifica) await Promise.all(Array.from({length: Math.max(2, cpus().length -
 const map = {}, fonti = {};
 for (const src of soloMisura.sort()) { const x = illeggibili.get(src), d = x || daAnalizzare.has(src) ? null : noto(src)?.d || misura(src); if (d) map[src] = {d}; fonti[src] = {h: impronta(src), ...(d ? {d} : {}), ...(x ? {x} : {})}; }
 for (const [src, list] of [...jobs].sort(([a], [b]) => a < b ? -1 : 1)) {
-  const x = illeggibili.get(src), v = x ? [] : list.filter(o => buone.has(o.out)).map(o => [o.w, o.out]), d = v.length === list.length ? noto(src)?.d || misura(v.at(-1)[1]) : null, c = list[0].ritaglio;
+  const x = illeggibili.get(src), v = x ? [] : list.filter(o => buone.has(o.out)).map(o => [o.w, o.out]), d = v.length === list.length ? misura(v.at(-1)[1]) : null, c = list[0].ritaglio;
   map[src] = v.length ? {...(d ? {d} : {}), v} : {i: identita(src)};
   const nomi = list.map(o => path.basename(o.out)).filter(n => registrate[n]?.src === src);   // anche se il file manca: tornando quello di prima, torna buono
   fonti[src] = {h: impronta(src), ...(d ? {d} : {}), ...(c ? {c} : {}), ...(x ? {x} : nomi.length ? {v: Object.fromEntries(nomi.map(n => [n, registrate[n].v]))} : {})};
@@ -244,6 +249,7 @@ if (!verifica) for (const f of vecchie) rmSync(path.join(root, f));
 
 for (const s of saltate) console.log('::warning::Conversione non riuscita, la pagina usa l’originale: ' + s);
 for (const [s, x] of illeggibili) if (!nonRgb.includes(s)) console.log(`::warning::Foto da sostituire, non si riesce a leggere: ${s} (${x})`);
+for (const s of daMisurare) console.log(`::notice::Inquadratura dei ritratti: ${s}. Per ora si usa la foto intera; per allinearla: node kit/strumenti/ritratti.mjs`);
 for (const s of nonRgb) console.log('::warning::Foto in quadricromia (CMYK), la pagina usa l’originale: ' + s);
 for (const x of jobs.values()) if (x[0].aMano && !buone.has(x[0].out)) console.log('::warning::Versione leggera fatta a mano assente o rovinata, la pagina usa l’originale: ' + x[0].out);
 for (const s of orfani) console.log(`::error::Foto senza più originale, ancora scritta in una pagina: ${s}. Togliere o cambiare la foto nella pagina`);

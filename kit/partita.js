@@ -1,7 +1,8 @@
 /* Pagina partita: tabellone, andamento, conto, tabellino, cronaca e precedenti. */
 (function () {
   'use strict';
-  const K = Kit, D = Dati, A = BrewersSportsSite, {h} = K, id = x => document.getElementById(x);
+  // Nei minuti dopo una pubblicazione il browser può avere ancora il kit.js di prima: se una funzione nuova manca, vale il bilancio unico di allora.
+  const K = {bilanci: r => r.length ? [Kit.bilancioTesto(Kit.bilancio(r))] : [], ...Kit}, D = Dati, A = BrewersSportsSite, {h} = K, id = x => document.getElementById(x);
   const slug = new URLSearchParams(location.search).get('partita');
   const corpo = id('corpo-partita'), testa = id('tabellone');
   const periodo = n => n <= 4 ? 'Q' + n : 'OT' + (n - 4);
@@ -20,16 +21,35 @@
   function andamento(x, box) {
     if (!box?.periodScores?.length) return '';
     let b = 0, o = 0; const max = Math.max(x.result.brewers, x.result.opponent), passi = box.periodScores.map(q => ({n: periodo(q.period), b: b += q.brewers, o: o += q.opponent}));
-    return `<figure class="andamento"><div class="passi" role="img" aria-label="${h('Punteggio a fine quarto: ' + passi.map(q => `${q.n} ${q.b}–${q.o}`).join(', '))}">${passi.map((q, i) => `<div class="passo${i === passi.length - 1 && K.esito(x) === 'v' ? ' vinto' : ''}" style="--b:${(q.b / max).toFixed(4)};--o:${(q.o / max).toFixed(4)}"><i class="passo-b"></i><i class="passo-o"></i><span class="passo-s">${q.b}–${q.o}</span><span class="passo-n">${q.n}</span></div>`).join('')}</div><figcaption><span class="noi">Punti Brewers a fine quarto</span><span class="loro">Punti avversari</span></figcaption></figure>`;
+    return `<figure class="andamento"><div class="passi" role="img" aria-label="${h('Punteggio a fine quarto: ' + passi.map(q => `${q.n} ${q.b}–${q.o}`).join(', '))}">${passi.map((q, i) => `<div class="passo${i === passi.length - 1 ? {v: ' vinto', p: ' perso'}[K.esito(x)] || '' : ''}" style="--b:${(q.b / max).toFixed(4)};--o:${(q.o / max).toFixed(4)}"><i class="passo-b"></i><i class="passo-o"></i><span class="passo-s">${q.b}–${q.o}</span><span class="passo-n">${q.n}</span></div>`).join('')}</div><figcaption><span class="noi">Punti Brewers a fine quarto</span><span class="loro">Punti avversari</span></figcaption></figure>`;
   }
 
-  function conto(x, box) {
-    const s = box?.team.stats, loro = box?.opponentTeam?.stats, pz = box?.periodScores;   // i numeri avversari esistono solo nell'archivio di ripiego
-    const tiro = (q, f, t) => q[f] == null || q[t] == null ? '—' : `${q[f]}/${q[t]}${per100(q[f], q[t]) === null ? '' : `  ${K.nf(per100(q[f], q[t]))}%`}`;
-    const r = (n, v) => `<div><dt>${n}</dt><dd>${v(s)}</dd>${loro ? `<dd>${v(loro)}</dd>` : ''}</div>`, voce = k => q => K.nf(q[k]);
-    return `<article class="conto${loro ? ' doppio' : ''}" aria-labelledby="conto-titolo"><h2 id="conto-titolo">Il conto</h2><p>Brewers Basket ASD<br>${h(K.campo(x))}<br>${K.giorno(x.date, {day: '2-digit', month: '2-digit', year: 'numeric'})}${x.time ? ' ore ' + h(x.time) : ''}</p>
+  // Le statistiche di squadra dell'avversario. Dal 2026/27 le pubblica l'export (opponentTeam, dal registratore di Brewers Hub); per le stagioni
+  // precedenti valgono quelle ricavate dall'archivio, già agganciate alla partita da kit/strumenti/genera-avversari.mjs. Un null è un dato mai
+  // rilevato, uno 0 uno zero vero. Se i punti non sono quelli del risultato, o il file non si carica, restano le statistiche dei soli Brewers.
+  const chiedi = () => fetch(K.pagina('kit/avversari.json'), {signal: AbortSignal.timeout?.(12000)}).then(r => r.ok ? r.json() : Promise.reject(Error(r.status))), tra = ms => new Promise(ok => setTimeout(ok, ms));
+  const archiviati = slug ? chiedi().catch(() => tra(1500).then(chiedi)).then(j => Object.entries(j.partite)).catch(e => { console.error('Statistiche degli avversari:', e); return []; }) : null;
+  async function avversari(x, box) {
+    const s = box.opponentTeam?.stats || (await archiviati).find(([id, p]) => id === x.gameId || p.fonte.endsWith(`/${x.gameId}.json`))?.[1].stats;
+    return s && s.pts === x.result?.opponent ? s : null;
+  }
+
+  // Lo scontrino. Le voci che ci sono per tutte e due le squadre si confrontano, con una barra a testa dal centro in fuori: percentuale per i tiri,
+  // quantità per il resto. Quelle rilevate per una squadra sola stanno sotto il suo nome. Non si stampa mai un dato che non c'è.
+  const VOCI = [['Tiri da due', 'twoMade', 'twoAttempted'], ['Triple', 'tpm', 'tpa'], ['Tiri liberi', 'ftm', 'fta'], ['Rimbalzi', 'reb'], ['Assist', 'ast'], ['Recuperi', 'stl'], ['Stoppate', 'blk'], ['Palle perse', 'to'], ['Falli', 'foul']];
+  function conto(x, box, loro) {
+    const s = box.team.stats, pz = box.periodScores, nome = h(x.opponent), c = (q, k) => q != null && q[k] != null;
+    const valore = (q, k, t) => { const p = c(q, t) ? per100(q[k], q[t]) : null; return h(K.nf(q[k])) + (c(q, t) ? '/' + h(K.nf(q[t])) : '') + (p === null ? '' : loro ? ` ${Math.round(p)}%` : `  ${h(K.nf(p))}%`); };
+    const quanto = (q, k, t) => c(s, t) && c(loro, t) ? (per100(q[k], q[t]) || 0) / 100 : q[k] / Math.max(s[k], loro[k], 1);
+    const scelte = (noi, altri) => VOCI.filter(([, k]) => c(s, k) === noi && c(loro, k) === altri), insieme = scelte(true, true), mai = scelte(false, false);
+    const sola = (voci, q) => voci.map(([n, k, t]) => `<div><dt>${n}</dt><dd>${valore(q, k, t)}</dd></div>`).join('');
+    const blocco = (voci, q, chi) => voci.length ? `${insieme.length ? `<p class="conto-solo">Rilevati solo per ${chi}</p>` : ''}<dl>${sola(voci, q)}</dl>` : '';
+    const totale = (a, b) => `<dl class="${b == null ? '' : 'confronto'}"><div class="conto-tot"><dt>${b == null ? 'Totale Brewers' : 'Totale'}</dt><dd>${h(K.nf(a))}</dd>${b == null ? '' : `<dd>${h(K.nf(b))}</dd>`}</div></dl>`;
+    const note = [insieme.some(([, , t]) => t && c(s, t) && !c(loro, t)) && `Di ${nome} si conoscono i tiri segnati, non i tentativi`, mai.length && `Non rilevati: ${mai.map(([n]) => n.toLowerCase()).join(', ')}`, loro ? 'Statistiche individuali disponibili solo per i Brewers' : 'Statistiche dei soli Brewers'];
+    return `<article class="conto" aria-labelledby="conto-titolo"><h2 id="conto-titolo">Il conto</h2><p>Brewers Basket ASD<br>${h(K.campo(x))}<br>${K.giorno(x.date, {day: '2-digit', month: '2-digit', year: 'numeric'})}${x.time ? ' ore ' + h(x.time) : ''}</p>
       ${pz ? `<table><thead><tr><th scope="col">Parziali</th>${pz.map(q => `<th scope="col">${periodo(q.period)}</th>`).join('')}<th scope="col">Tot</th></tr></thead><tbody>${[['Brewers', 'brewers'], [x.opponent, 'opponent']].map(([n, k]) => `<tr><th scope="row">${h(n)}</th>${pz.map(q => `<td>${h(K.nf(q[k]))}</td>`).join('')}<td>${h(K.nf(x.result?.[k]))}</td></tr>`).join('')}</tbody></table>` : '<p>Parziali non disponibili per questa partita.</p>'}
-      ${s ? `<dl>${loro ? `<div class="conto-squadre"><dt><span class="solo-lettore">Voce</span></dt><dd>Brewers</dd><dd>${h(x.opponent)}</dd></div>` : ''}${r('Tiri da due', q => tiro(q, 'twoMade', 'twoAttempted'))}${r('Triple', q => tiro(q, 'tpm', 'tpa'))}${r('Tiri liberi', q => tiro(q, 'ftm', 'fta'))}${r('Rimbalzi', voce('reb'))}${r('Assist', voce('ast'))}${r('Recuperi', voce('stl'))}${r('Stoppate', voce('blk'))}${r('Palle perse', voce('to'))}${r('Falli', voce('foul'))}<div class="conto-tot"><dt>${loro ? 'Totale' : 'Totale Brewers'}</dt><dd>${h(K.nf(x.result?.brewers ?? s.pts))}</dd>${loro ? `<dd>${h(K.nf(x.result?.opponent))}</dd>` : ''}</div></dl><p class="conto-piede">— dato non rilevato${loro ? '' : '<br>Statistiche dei soli Brewers'}</p>` : ''}</article>`;
+      ${insieme.length ? `<dl class="confronto"><div class="conto-squadre"><dt><span class="solo-lettore">Voce</span></dt><dd>Brewers</dd><dd>${nome}</dd></div>${insieme.map(([n, k, t]) => `<div class="voce" style="--n:${quanto(s, k, t).toFixed(3)};--l:${quanto(loro, k, t).toFixed(3)}"><dt>${n}</dt><dd>${valore(s, k, t)}</dd><dd>${valore(loro, k, t)}</dd></div>`).join('')}</dl>` : ''}
+      ${blocco(scelte(true, false), s, 'i Brewers')}${blocco(scelte(false, true), loro, nome)}${totale(x.result?.brewers ?? s.pts, loro ? x.result.opponent : null)}<p class="conto-piede">${note.filter(Boolean).join('<br>')}</p></article>`;
   }
 
   async function racconto(x, dati) {
@@ -54,7 +74,7 @@
   function precedenti(x, dati, classe = '') {
     const r = dati.schedule('all').filter(g => squadra(g.opponent) === squadra(x.opponent) && g.gameId !== x.gameId && g.result).sort(K.ordine).reverse();
     if (!r.length) return '';
-    return `<section class="sezione ${classe}"><div class="campo contro"><div><h2 class="titolo">Contro ${h(x.opponent)}</h2><p class="contro-bilancio">${K.bilancioTesto(K.bilancio(r))}</p><p class="nota">${r.length === 1 ? 'Un’altra partita' : `Altre ${r.length} partite`} in archivio, oltre a questa.</p></div><ul class="precedenti">${r.map(g => `<li><a href="${h(A.gameHref(g))}"><span>${K.giorno(g.date)}</span><strong>${h(K.punteggio(g))}</strong>${K.esitoSegno(g)}<span>${h([K.turno(g), g.competitionGroup].filter(Boolean).join(' · ') || A.label(g.seasonId))}</span></a></li>`).join('')}</ul></div></section>`;
+    return `<section class="sezione ${classe}"><div class="campo contro"><div><h2 class="titolo">Contro ${h(x.opponent)}</h2><p class="contro-bilancio">${K.bilanci(r).map(h).join('<br>')}</p><p class="nota">${r.length === 1 ? 'Un’altra partita' : `Altre ${r.length} partite`} in archivio, oltre a questa.</p></div><ul class="precedenti">${r.map(g => `<li><a href="${h(A.gameHref(g))}"><span>${K.giorno(g.date)}</span><strong>${h(K.punteggio(g))}</strong>${K.esitoSegno(g)}<span>${h([K.turno(g), g.competitionGroup].filter(Boolean).join(' · ') || A.label(g.seasonId))}</span></a></li>`).join('')}</ul></div></section>`;
   }
   function vicine(x, dati) {
     const r = dati.schedule(x.seasonId).slice().sort(K.ordine), i = r.findIndex(g => g.gameId === x.gameId), voce = (g, t, c) => g ? `<a class="${c}" href="${h(A.gameHref(g))}"><span>${t}, <span class="unito">${K.breve(g.date)}</span></span><strong>${h(g.opponent)}${g.result ? ` <span class="unito">${h(K.punteggio(g))}</span>` : ''}</strong></a>` : '<span></span>';
@@ -70,10 +90,13 @@
       [K.campo(x), K.dove(x).toLowerCase()].filter(Boolean).join(', '), [K.turno(x), x.competitionGroup].filter(Boolean).join(' · ')]});
     const mappa = x.venue?.mapsUrl ? `<a class="bottone vuoto" href="${BrewersSafe.linkAttr(x.venue.mapsUrl)}" target="_blank" rel="noopener noreferrer">${K.icona('luogo')}Mappa</a>` : '';
     if (box) {
-      const roster = await K.rosterSubito();
-      corpo.innerHTML = `<section class="sezione nera banco-partita"><div class="campo"><div>${conto(x, box)}</div><div><h2 class="titolo">Migliori in campo</h2>${D.migliori(dati, box, x.seasonId, roster)}</div></div></section>
+      const mancano = box.players.some(p => p.played && Object.values(p.stats).some(v => v === null));
+      // I numeri degli avversari non trattengono la pagina: se tardano, lo scontrino si completa quando arrivano.
+      const inArrivo = avversari(x, box), [roster, loro] = await Promise.all([K.rosterSubito(), Promise.race([inArrivo, tra(1500)])]);
+      if (loro === undefined) inArrivo.then(l => { const c = l && corpo.querySelector('.conto'); if (c) c.outerHTML = conto(x, box, l); });
+      corpo.innerHTML = `<section class="sezione nera banco-partita"><div class="campo"><div>${conto(x, box, loro)}</div><div><h2 class="titolo">Migliori in campo</h2>${D.migliori(dati, box, x.seasonId, roster)}</div></div></section>
         <section class="racconto sezione" id="racconto" hidden></section>
-        <section class="sezione trasferta"><div class="campo"><div class="testata-sezione"><h2 class="titolo">Statistiche della partita</h2></div><div id="players-stats"></div><p class="nota" style="margin-top:1rem">R/T: realizzati e tentati. RO e RD: rimbalzi offensivi e difensivi. REC: recuperi. PER: palle perse. STO: stoppate. FAL: falli. Il trattino indica un dato non rilevato.</p></div></section>${precedenti(x, dati)}${vicine(x, dati)}`;
+        <section class="sezione trasferta"><div class="campo"><div class="testata-sezione"><h2 class="titolo">Statistiche della partita</h2></div><div id="players-stats"></div><p class="nota" style="margin-top:1rem">R/T: realizzati e tentati. RO e RD: rimbalzi offensivi e difensivi. REC: recuperi. PER: palle perse. STO: stoppate. FAL: falli. Il trattino in una percentuale indica che non ci sono stati tentativi${mancano ? '; altrove, un dato non rilevato' : ''}.</p></div></section>${precedenti(x, dati)}${vicine(x, dati)}`;
       id('players-stats').append(D.tabellaDettaglio(dati, box.players.filter(p => p.played), x.seasonId, {box: true}));
     } else {
       const prossima = dati.schedule(dati.current.currentSeasonId).slice().sort(K.ordine).find(g => K.stato(g) === 'programma')?.gameId === x.gameId;

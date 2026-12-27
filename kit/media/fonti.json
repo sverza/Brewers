@@ -1312,9 +1312,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 56,
+   "y": -50,
+   "w": 1048,
+   "h": 1572
+  },
   "v": {
-   "new-alessandro-camaiti-360-717ce57c-1767faf7a0.webp": "5f0b8b4c02fba992f5353602bcfaa1a7e102e6eb4e41318f7ef76e511c412e20",
-   "new-alessandro-camaiti-760-717ce57c-bcda750aa6.webp": "25bd92e870f5e39fc4cc402f2009f8cc120a4e381b1253f9a1a54893e5c9d75f"
+   "new-alessandro-camaiti-360-717ce57c-9c5d9273e4.webp": "ed1a186b7b369c46eb9481f0043b8620a31824be929f8ef824480d2923e0f1b1",
+   "new-alessandro-camaiti-760-717ce57c-f16cfb7a64.webp": "a9c41d88c9f6744ff898e6ca421a39b5930503ce5cbf678e5f1b056ae4b54073"
   }
  },
  "roster/images/new_andrea_baldin.jpg": {
@@ -1323,9 +1329,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 72,
+   "y": -44,
+   "w": 948,
+   "h": 1422
+  },
   "v": {
-   "new-andrea-baldin-360-52cc71a4-02f8a4167a.webp": "240d721df0b0ca8fd42186bf7f99a52433d78ac7d4a50673579d33a3159e20b2",
-   "new-andrea-baldin-760-52cc71a4-c03c999ac7.webp": "ada62b04df8f3456b75ed66ae70746a91890f7bf72d131ce97085f0b27808e4d"
+   "new-andrea-baldin-360-52cc71a4-bc9ec3e466.webp": "b0a32075494451b6753b10fc92e028f33194f3d83b73eac680eb47eedb759204",
+   "new-andrea-baldin-760-52cc71a4-fc83d61ccd.webp": "058a86a0eefa793928319cea899e35e5c52a71292955fcbaf02345fa36420f89"
   }
  },
  "roster/images/new_andrea_lampignani.jpg": {
@@ -1334,9 +1346,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 8,
+   "y": -146,
+   "w": 1108,
+   "h": 1662
+  },
   "v": {
-   "new-andrea-lampignani-360-7ff2bc94-815b0e9b6c.webp": "970da554b97b12c3ede87bd91d26d35c709a75a5b6b4e4a989654f202ba7ee38",
-   "new-andrea-lampignani-760-7ff2bc94-9d4b061fc1.webp": "ad691412ea9e23b137d44b8fbbd2c33ef4519aa1859f825f5eaa3d5c097e7915"
+   "new-andrea-lampignani-360-7ff2bc94-b670f37063.webp": "3bbb878a3f1af48f32c8758641ae5abab38b09c74747d1593a0f46df7bf94ef8",
+   "new-andrea-lampignani-760-7ff2bc94-071e982d92.webp": "adc906947720af3dddf78802ebc8e4c6ba5675d9b8f9d837a21a602a2824fe86"
   }
  },
  "roster/images/new_andrea_savoldi.jpg": {
@@ -1345,9 +1363,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 88,
+   "y": -14,
+   "w": 984,
+   "h": 1476
+  },
   "v": {
-   "new-andrea-savoldi-360-9aa487e6-1d8c6554db.webp": "03cba08b8df55161bfabb25ffd9b037c9af240ab4a4cce9ce9fdc665dc59262c",
-   "new-andrea-savoldi-760-9aa487e6-47223b7c3c.webp": "3a3ec7735f70a256f0cf0faeafd09e8260fa2a1de314967ad4a7b53f0246393c"
+   "new-andrea-savoldi-360-9aa487e6-38b564613d.webp": "7b47d6b62e3bbe2bcd329ec2d49e4e93686ca538bf8faee56e738ff3fec9ff24",
+   "new-andrea-savoldi-760-9aa487e6-c851aae44d.webp": "c3485258fc1dd6426978e29468fdc950563bcc839f99b8788fe580a5bc7deeff"
   }
  },
  "roster/images/new_damiano_panzani.jpg": {
@@ -1356,9 +1380,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 42,
+   "y": -20,
+   "w": 960,
+   "h": 1440
+  },
   "v": {
-   "new-damiano-panzani-360-667eb902-d741942638.webp": "c41153c38adfad157f187d9f568b9be8b00fef9a93a06ad6262c038eeaa89f6c",
-   "new-damiano-panzani-760-667eb902-58f4a263e6.webp": "8e4438975360720d225bb0c81b8541da464d38ca10ca908f4a3ae8f2a43f88d4"
+   "new-damiano-panzani-360-667eb902-c2e9ec9185.webp": "37ed61d24f89ee1ab46e714e5f893ff9accc20b2ec2a6729630c0b2547a4415e",
+   "new-damiano-panzani-760-667eb902-cd553b66d3.webp": "f07304ac29c5030587034f2c8bc3c5ec96dec7ed46ac539f016468e738447d11"
   }
  },
  "roster/images/new_diego_farinello.jpg": {
@@ -1367,20 +1397,32 @@
    760,
    1140
   ],
+  "c": {
+   "x": 46,
+   "y": -32,
+   "w": 1056,
+   "h": 1584
+  },
   "v": {
-   "new-diego-farinello-360-fe4a045e-d0bb41cbd3.webp": "2cdae0f26247f292784b217fcf35a447054fcad8b02e6b463c8e8b7449677540",
-   "new-diego-farinello-760-fe4a045e-ebdff6050c.webp": "27e518e42fa5185fb61b465640a72e0876f4792509229e1519e1f7f73358efca"
+   "new-diego-farinello-360-fe4a045e-5ab94f734e.webp": "b96ae14e564a8e597f0638cd3ef7101b60c2631340f655019bdf2221e6f652bf",
+   "new-diego-farinello-760-fe4a045e-974afd575b.webp": "fac66def9eff600c97f572386a4ef913055c205635ba4e6e3a2c052e04c323ba"
   }
  },
  "roster/images/new_edoardo_vanetti.jpeg": {
   "h": "0977f6404af72eeff64833f1b17f74fc7e9dc3b4238bc048bc4d6f4afc89fdfe",
   "d": [
    760,
-   1014
+   1140
   ],
+  "c": {
+   "x": 48,
+   "y": -110,
+   "w": 936,
+   "h": 1404
+  },
   "v": {
-   "new-edoardo-vanetti-360-c511af7d-c05617b134.webp": "90dd03dfe78f5c1c5b69750bf2d7d4442b91c02401eb641a0b4a96b53c8d48c9",
-   "new-edoardo-vanetti-760-c511af7d-6638ff8679.webp": "817f037f808ef4bcbd38b77e0f9e8688a617c8cf7f60912ce3e5dfe2a6697368"
+   "new-edoardo-vanetti-360-c511af7d-f14a537766.webp": "d07ce6797cfe44a3ed98748b4989640626fa998f3d00f5e398d1d525b98031c7",
+   "new-edoardo-vanetti-760-c511af7d-14acb74bbe.webp": "41c4de95c433b06b083758f87039046bc5ae028201775daa1029c28b1f4d7e2c"
   }
  },
  "roster/images/new_elia_bisinella.jpg": {
@@ -1389,9 +1431,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 4,
+   "y": -70,
+   "w": 1100,
+   "h": 1650
+  },
   "v": {
-   "new-elia-bisinella-360-5f177bce-5dbba042a9.webp": "d099ccb222afe470dc9b530922e5267a04b1bf6441519f7692989809d96135db",
-   "new-elia-bisinella-760-5f177bce-7d20cc3da2.webp": "b210e6a4df9b96b0557681f989bf73cce3817513aff3ff8bf7a5b673ddd2e5dd"
+   "new-elia-bisinella-360-5f177bce-c4558b9518.webp": "593bd67cbc40f76c611fc6ed80d3eae12dc020f0a72cca1b8e5e1903155baed9",
+   "new-elia-bisinella-760-5f177bce-660a52a16c.webp": "6e48645c69bd19e0f4bdad0000046c24513ba69d822bf2ef5812153d92663de9"
   }
  },
  "roster/images/new_fabio_pappalardo.jpg": {
@@ -1400,9 +1448,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": -4,
+   "y": 26,
+   "w": 1068,
+   "h": 1602
+  },
   "v": {
-   "new-fabio-pappalardo-360-233e1dd3-3773cee34e.webp": "22146e4f3a8f73319952dcace83025d9cfe77326676a5eb57d4e0751c0529275",
-   "new-fabio-pappalardo-760-233e1dd3-4258417507.webp": "d66655aea2c27eee56441edc203588a7b444374ed13765b20bee5494e2257bc9"
+   "new-fabio-pappalardo-360-233e1dd3-88b22d4dc7.webp": "b5c5d55ba04db30613ad51e5035b12f7f20a1f7158260a0ab43dcd4adc74d839",
+   "new-fabio-pappalardo-760-233e1dd3-80c2bd5850.webp": "0016da273266333318e295e727a60db4784a2a47dd2ace5206c3da0397ff6391"
   }
  },
  "roster/images/new_giovanni_cutugno.jpg": {
@@ -1411,9 +1465,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 102,
+   "y": -70,
+   "w": 996,
+   "h": 1494
+  },
   "v": {
-   "new-giovanni-cutugno-360-725f4493-662b3f124a.webp": "703fe78cd4680936adcd8a37bf787d9438dc117fba3a9a55e2ca97517d113e2a",
-   "new-giovanni-cutugno-760-725f4493-51326a40e6.webp": "497fc9d2f50bbc802c9834bf93b49d43b4831666aabd3213b26e2546155843f7"
+   "new-giovanni-cutugno-360-725f4493-be53b4caae.webp": "3ce8040456494a41ed79dec3691a22ae49d04a0ccaafc164963ad0b60ace6b4e",
+   "new-giovanni-cutugno-760-725f4493-0682c8f77c.webp": "c2c691c3a30106f6ae0539e0fd323ce83b24db084e41f63f41550ed654246086"
   }
  },
  "roster/images/new_giovanni_grasso.jpg": {
@@ -1422,9 +1482,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 52,
+   "y": -46,
+   "w": 1076,
+   "h": 1614
+  },
   "v": {
-   "new-giovanni-grasso-360-6c223a15-753a81a8e2.webp": "cce5b6cfedd453720976caf6fdd4af7f07ec06393f188081b71b281317d8589e",
-   "new-giovanni-grasso-760-6c223a15-be2f538f76.webp": "c2297e96631bff8fbcd9ced6df3e7fc358a6021e847962871d3589378d0472c7"
+   "new-giovanni-grasso-360-6c223a15-ae57b4a8db.webp": "89a6d3d679834ad62300fa68dfb4ccd0d8f11bc95c1b80ab91a157290c5aa2fb",
+   "new-giovanni-grasso-760-6c223a15-dcd90b75cd.webp": "6d11b5ab165d300c6de99978d15524559107d3ea3c61ad7609b1bf99468c6b8c"
   }
  },
  "roster/images/new_giovanni_jiang.jpg": {
@@ -1433,9 +1499,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 66,
+   "y": 88,
+   "w": 980,
+   "h": 1470
+  },
   "v": {
-   "new-giovanni-jiang-360-26ad8c54-b7f7019628.webp": "bbec0ca274751a1e83671133c2e1436b7d660e881eda58d8a3af526fe0ea8253",
-   "new-giovanni-jiang-760-26ad8c54-f74394e57f.webp": "19cdfc4d29c974572223f52360a57f25622986b91bca1dbf88a177f87b159f95"
+   "new-giovanni-jiang-360-26ad8c54-a9e7216932.webp": "df762bf9e29d22e0afbb2af2e3ac21093b75e2aee713d5b9a55d1d60fcf790c2",
+   "new-giovanni-jiang-760-26ad8c54-3fdf187103.webp": "d3ec1a8f77519eff3b7f2b3394ba4deca4cd8a732cbd0fcccb095b997377bda2"
   }
  },
  "roster/images/new_leonardo_ortoleva.jpg": {
@@ -1444,9 +1516,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 40,
+   "y": 0,
+   "w": 960,
+   "h": 1440
+  },
   "v": {
-   "new-leonardo-ortoleva-360-402d96d9-f867dae2a9.webp": "ff8cf4b562e6eb454d912fc6305cf98ced9fe4f59a582a6c2c021fc2fc4837d5",
-   "new-leonardo-ortoleva-760-402d96d9-392d100634.webp": "bbcb2ef8af8e593cef841ef850c36780c2ec5dab9414ee9c1e4efa0525b4b992"
+   "new-leonardo-ortoleva-360-402d96d9-31d920e838.webp": "cc8ef87f2081d043a8a588f4f4dcd787d54bd85ce289c02440bdd0e1491190d8",
+   "new-leonardo-ortoleva-760-402d96d9-44447dd1d7.webp": "1e2f8143d2616b137e02aa0b41ae7bc20727ddaaefa1abc64e4ef30f7e3345e8"
   }
  },
  "roster/images/new_lorenzo_de_marinis.jpg": {
@@ -1455,20 +1533,32 @@
    760,
    1140
   ],
+  "c": {
+   "x": 98,
+   "y": 14,
+   "w": 1004,
+   "h": 1506
+  },
   "v": {
-   "new-lorenzo-de-marinis-360-49a15b85-0e63a1661a.webp": "6c864b64f3402025e58674db8ee2fc9223fe93090097ede2cf03722e93e442ed",
-   "new-lorenzo-de-marinis-760-49a15b85-da54dcbc56.webp": "6be6646aaca5195475ac1c5b90228eb0c5faf7c8805344edee6a1489b631d337"
+   "new-lorenzo-de-marinis-360-49a15b85-be8860f572.webp": "78375383aae93b68a4b8014d11ac59083a075faeb9ab2f73b13c7c0e1ea90d41",
+   "new-lorenzo-de-marinis-760-49a15b85-f4689ca1f3.webp": "cd2bd07e8796ebb471affc9fee42040589dfd484bdf1b35bea54eca648cefa36"
   }
  },
  "roster/images/new_marco_belli.jpeg": {
   "h": "021d2ab44c4303c7f071d71a9ad884bcad8fccc5f9b1852e2219ffdcf35c6e75",
   "d": [
    760,
-   950
+   1140
   ],
+  "c": {
+   "x": 104,
+   "y": -138,
+   "w": 992,
+   "h": 1488
+  },
   "v": {
-   "new-marco-belli-360-72c1059b-59f09827f4.webp": "227301c5ba01d0b166c4c6833fcc10f557b212392f2b79bf0c0705a53a6bbe8e",
-   "new-marco-belli-760-72c1059b-4511c878c1.webp": "0cbb3eff75d569bb8eb2c6b50c40ba65329371d39de339fcd6dfed76adb3eab8"
+   "new-marco-belli-360-72c1059b-51fc8380be.webp": "6a5eaf384f636e95c167ef9b7641751d434eb3d0d630f6f2bfde091b584f4d98",
+   "new-marco-belli-760-72c1059b-d3688438e5.webp": "58028e7e8b42efe1f60004163748df40f519aa546637961fc93075bd36e73666"
   }
  },
  "roster/images/new_marco_iarussi.jpg": {
@@ -1477,9 +1567,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 176,
+   "y": 82,
+   "w": 976,
+   "h": 1464
+  },
   "v": {
-   "new-marco-iarussi-360-579ad5fe-0fc242e11e.webp": "8a270adac4c38bed4bce06ddd89cfa3860b42947388719be4fbe5ad8443d072c",
-   "new-marco-iarussi-760-579ad5fe-8112110f8e.webp": "bc4f8d00249667c35b105e5d7093e6b53fd7cda4eed7c9688767e79a7c988b6e"
+   "new-marco-iarussi-360-579ad5fe-0f5d5d3fa9.webp": "deb1e86edf076fd608a76fcc53debe7258f2b7d9c5357eb5918362fb9f939179",
+   "new-marco-iarussi-760-579ad5fe-d0a8ed43e9.webp": "34304d7feb156a682d4716456595cac9f1b0f3669ebdaf24b7ae9a5de24f6830"
   }
  },
  "roster/images/new_marzio_olivati.jpg": {
@@ -1488,9 +1584,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 108,
+   "y": -2,
+   "w": 960,
+   "h": 1440
+  },
   "v": {
-   "new-marzio-olivati-360-79867b28-f668a71d45.webp": "ece144c5c11526098efba51f3fd028b797f2fee485111a6a6789d87e85371fd2",
-   "new-marzio-olivati-760-79867b28-c127cf46b9.webp": "984a3eda16da2fc444e2d64d5cf5146ac7b8d62851b7d86182c919ada66619ac"
+   "new-marzio-olivati-360-79867b28-720df98c4c.webp": "1c93591a1f2cea8e6bce30bb87bcceb5b78e20f38c288661dce7d59f2d644815",
+   "new-marzio-olivati-760-79867b28-29ff76297f.webp": "27b545c79612319297c03144223fa5aa7ffa2b001df8c9c3778587157cec3d51"
   }
  },
  "roster/images/new_matteo_kushoro.jpg": {
@@ -1499,9 +1601,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 16,
+   "y": -34,
+   "w": 1048,
+   "h": 1572
+  },
   "v": {
-   "new-matteo-kushoro-360-f9ff4395-32c5d8fd1e.webp": "2cac63747adb70bd154faef1ca60a4c1fdf184296dddbc727d2b98e5920feb9a",
-   "new-matteo-kushoro-760-f9ff4395-b087dbc429.webp": "47ddb82c31e00410b262756060a2ee9b2d22f1aff8fdc674f5e9f9ee485eea9e"
+   "new-matteo-kushoro-360-f9ff4395-c0a197385f.webp": "188e110f5b5f02de30448680404407de3930f909a37c3b8909766581b0c6224a",
+   "new-matteo-kushoro-760-f9ff4395-d09fac8151.webp": "16f383d6da6b5c62273dff0f232cd36a65be34f2a049da5e27f1d87056b34eda"
   }
  },
  "roster/images/new_mauro_longo.jpg": {
@@ -1510,9 +1618,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 128,
+   "y": 128,
+   "w": 924,
+   "h": 1386
+  },
   "v": {
-   "new-mauro-longo-360-e6d23f73-bf686cf81b.webp": "26762449e0b65ae97a5eaf09a83b935fb8bc6bbb70731550641ee54365f0e58e",
-   "new-mauro-longo-760-e6d23f73-3e56d5d1fc.webp": "300c6e7022b9d8ebaccbea1ee90c2c291d2e4ca2d704fa51ac326c3d84062e63"
+   "new-mauro-longo-360-e6d23f73-6338b0892d.webp": "fac0932da7dc440a89ff849a52c3d7604ebab14705cf41674f641f5f130ede70",
+   "new-mauro-longo-760-e6d23f73-b740864184.webp": "baeda3d99fa595e491e0f344fc71047af810d6d24c5cfe064b707c214534567f"
   }
  },
  "roster/images/new_mauro_manca.jpg": {
@@ -1521,9 +1635,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 74,
+   "y": -32,
+   "w": 1020,
+   "h": 1530
+  },
   "v": {
-   "new-mauro-manca-360-43993041-08c7cdb832.webp": "0e75caa30bcd7b8730f27616de9219c66f6874386664da94fa8d8727c1d4f6a0",
-   "new-mauro-manca-760-43993041-b3f3a3bf9c.webp": "98c96a091c0141c94db77d1fcc7eaa38c94a6a4038ea067865335a2e9fe560aa"
+   "new-mauro-manca-360-43993041-4ede550454.webp": "e041fdde122eab9e1740d021b5855d85393a9826df5f7eedd3fe25ccbd0d5c9b",
+   "new-mauro-manca-760-43993041-62c0b17b4e.webp": "53780d39518c187530d812c0e8431ede26688d10a36d310e53a3d90b28861121"
   }
  },
  "roster/images/new_michele_monesi.jpg": {
@@ -1532,9 +1652,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 126,
+   "y": -60,
+   "w": 936,
+   "h": 1404
+  },
   "v": {
-   "new-michele-monesi-360-9c412fc1-b5fb453d55.webp": "bd785c0e33f03d91943507b2268d230b0abf45e12fd21e2943850f4cfa46fdd5",
-   "new-michele-monesi-760-9c412fc1-54c71a3648.webp": "c92572e99d7c133fcc8d4c05551cd946f032b31e99d149ccd0cd170cc3aedc64"
+   "new-michele-monesi-360-9c412fc1-f5dac15417.webp": "b5ce118f789f86896bc4bd275b1ac9407b0483e79645bc8aca5383f138c114d0",
+   "new-michele-monesi-760-9c412fc1-2f70384fce.webp": "fd86cac885edadca62539c2f9599ebf3540301a13ab9650c2e8ca082b15216ec"
   }
  },
  "roster/images/new_michele_vocaturo.jpg": {
@@ -1543,9 +1669,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 82,
+   "y": 96,
+   "w": 968,
+   "h": 1452
+  },
   "v": {
-   "new-michele-vocaturo-360-316a6333-4b8a5c5986.webp": "deef7845f3de45fe0f6360cb96465c48f01580dc1a6f070c6a04340bef961e96",
-   "new-michele-vocaturo-760-316a6333-c1c8c442f0.webp": "2555196b33efddbea90c00d4ec5a2f222752f1e173dbf0e15917a250d0a4c93c"
+   "new-michele-vocaturo-360-316a6333-43c671e9d1.webp": "1e76ed45867f5488602e20a995118c2293029db465de05cf2fd69f3dd981ea17",
+   "new-michele-vocaturo-760-316a6333-a275b8c5a3.webp": "6a70561a808828475d50d5b7b6d20544bdcbe593e786cdc57bea5f6f79825cc8"
   }
  },
  "roster/images/new_pietro_baldin.jpg": {
@@ -1554,9 +1686,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 52,
+   "y": -10,
+   "w": 940,
+   "h": 1410
+  },
   "v": {
-   "new-pietro-baldin-360-c981f2e3-9879e4a98a.webp": "ab84d22b96de5b21ef1939244f81b3b7c095c33e8a4260dc48702d7d0ac403d6",
-   "new-pietro-baldin-760-c981f2e3-bb61b89ed4.webp": "cb78f21c784475dbf4d93fa6b495c7fb36351f17f4addc3ea2c72bcf64370ff3"
+   "new-pietro-baldin-360-c981f2e3-4b6d905578.webp": "c222fe842276fd62b4f55f8275da3f180451035c6d1e77220439f2c9364e5632",
+   "new-pietro-baldin-760-c981f2e3-d5cd172982.webp": "31fe5de9eb2d546c34798f8f67bb7fa411df25a30fffb80476bc8ae1fd8dc8a0"
   }
  },
  "roster/images/new_riccardo_molina.jpg": {
@@ -1565,9 +1703,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 22,
+   "y": 84,
+   "w": 972,
+   "h": 1458
+  },
   "v": {
-   "new-riccardo-molina-360-d6ed51d3-7346b5d13c.webp": "9788d74f7f7b76df3ce5689d335b0a22a455fc69d7e23134d825867a40a79f39",
-   "new-riccardo-molina-760-d6ed51d3-b3b65c87b3.webp": "e5afdb16c60e4e53b6c873a6770a0a935e0cbd8eab8be96b34c6b6a750d58e1d"
+   "new-riccardo-molina-360-d6ed51d3-c5771502f7.webp": "ffe04bf2e659c8d641ff1f27faad987b2aecd12fbfc5817b1c8a23ff54784b8b",
+   "new-riccardo-molina-760-d6ed51d3-f8eaa9666d.webp": "9c8298c1fe5c05b700f354b9df2fb21095988fd7e9d0682e12aa6e549bb69977"
   }
  },
  "roster/images/new_simone_palamara.jpg": {
@@ -1576,20 +1720,32 @@
    760,
    1140
   ],
+  "c": {
+   "x": 16,
+   "y": -60,
+   "w": 1040,
+   "h": 1560
+  },
   "v": {
-   "new-simone-palamara-360-6b215424-5bb2371f24.webp": "dd4c7a4b030526283ca70270a11be47e3f942bcb35c4fedaa5de174d383712de",
-   "new-simone-palamara-760-6b215424-e80594b5d6.webp": "881c86d4e8f190a3c05a39678b70d296c691b14816d877ce51db6aa708423601"
+   "new-simone-palamara-360-6b215424-82d4695c24.webp": "5da1b699d6c64b50470e12165a8f2382064791b4031adea3a8fdbcd302cfeaf7",
+   "new-simone-palamara-760-6b215424-5b55fc31f6.webp": "170fcf4ae3e432ca8fb95a6e54a1bbacf713ea45d6833faa751f295503b6e5fd"
   }
  },
  "roster/images/new_stefano_marchetto.jpg": {
   "h": "c121d9129629f6f09339ea7273ff0fcf87bcb31c6246f8d3aa259f72c97b7f3b",
   "d": [
-   760,
-   1352
+   748,
+   1122
   ],
+  "c": {
+   "x": 80,
+   "y": 170,
+   "w": 748,
+   "h": 1122
+  },
   "v": {
-   "new-stefano-marchetto-360-528f3259-dd24e6d944.webp": "37ad514dc13b42f633be1e62706ce89e0531f2162148106253825ebdd8a59650",
-   "new-stefano-marchetto-760-528f3259-5e847cfedb.webp": "0957c1051c0efaf5efda7a92b9adfe3336c6f90d76d48721ac59714b3c8a9b60"
+   "new-stefano-marchetto-360-528f3259-27d6def5fe.webp": "39c933b9e0ffebbfd9531a4a877d834ad6ddb4e481de988039a49f2945c6afb3",
+   "new-stefano-marchetto-760-528f3259-39c80c6aea.webp": "4b7727000e15a530c9537bf0bc0b3e898995d71c19e71129d17b02851b01e2e9"
   }
  },
  "roster/images/new_valerio_dellarciprete.jpg": {
@@ -1598,9 +1754,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 88,
+   "y": 90,
+   "w": 932,
+   "h": 1398
+  },
   "v": {
-   "new-valerio-dellarciprete-360-ba1c9418-7c8cfec91b.webp": "abfb06f05ce2a3cd5885c36c5298a08a2005376d906cfc7f7c26cabcc5e7dba9",
-   "new-valerio-dellarciprete-760-ba1c9418-f3c0c8bdde.webp": "ff66512dbba15a4b901c167b6b5f4b6a4d77ff32393761f04561474fc59fc67b"
+   "new-valerio-dellarciprete-360-ba1c9418-9c30d13235.webp": "7511ab0ead73b75b7de7c1b0ce48888350c20a4f26116b138b6cbf5935e243a2",
+   "new-valerio-dellarciprete-760-ba1c9418-60a738b77b.webp": "388d1bc9b713816ce12a255ba625843402cf44ba38fde3075bae7e225106cadc"
   }
  },
  "roster/images/new_vasco_macchiarelli.jpg": {
@@ -1609,9 +1771,15 @@
    760,
    1140
   ],
+  "c": {
+   "x": 126,
+   "y": 2,
+   "w": 908,
+   "h": 1362
+  },
   "v": {
-   "new-vasco-macchiarelli-360-a32a21fc-f9398f5b23.webp": "b0ad78b12380e6f44433d4404c5b5cea172f7a7009a9cd67001449e0c270a818",
-   "new-vasco-macchiarelli-760-a32a21fc-d4a27f97df.webp": "132b11e04e2c22ccb80871149d7ffdac1a69a0c2bc1a434231588e489ddfcf5a"
+   "new-vasco-macchiarelli-360-a32a21fc-39b1ad9035.webp": "bfd60eaa6964f12db36e08d9a377f7d0141cb30f023e7efd1f778dd407a15e50",
+   "new-vasco-macchiarelli-760-a32a21fc-6b791d90b3.webp": "5d9589db8457bde99ef9b93131cbc5f6ddd874ddd7623e7ff26c75b1da5980b7"
   }
  },
  "roster/images/pietro_baldin.jpg": {

@@ -5,7 +5,7 @@
 .formazione { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.8rem, 3vw, 3rem) 2px; }
 .figura { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .8rem; align-items: center; text-decoration: none; }
 .figura .ritratto { grid-column: 1 / -1; aspect-ratio: 3 / 3.7; overflow: hidden; -webkit-mask: linear-gradient(#000 74%, transparent 98%); mask: linear-gradient(#000 74%, transparent 98%); }
-.figura .ritratto img { object-position: 50% 0; transition: transform .6s var(--scatto); }
+.figura .ritratto img { transition: transform .6s var(--scatto); }
 .figura .segnaposto { object-fit: contain !important; object-position: 50% 40% !important; padding: 18%; opacity: .55; }
 .figura-numero { grid-row: 2 / 4; min-width: 3rem; color: var(--cobalto); } .figura-numero .cifre { height: clamp(1.9rem, 3vw, 2.7rem); }
 .figura-nome { grid-column: 2; font-weight: 600; line-height: 1.1; } .figura-nome > span { color: var(--grigio); }

@@ -439,13 +439,6 @@
       "jerseyNumber": 22
     },
     {
-      "personId": "diego_farinello",
-      "seasonId": "2026-27",
-      "roleId": "player",
-      "categoryId": "player",
-      "jerseyNumber": 23
-    },
-    {
       "personId": "giovanni_jiang",
       "seasonId": "2026-27",
       "roleId": "player",
@@ -505,6 +498,10 @@
     },
     {
       "personId": "andrea_baldin",
+      "categoryId": "historical-member"
+    },
+    {
+      "personId": "diego_farinello",
       "categoryId": "historical-member"
     },
     {

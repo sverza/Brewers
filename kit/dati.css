@@ -1,17 +1,22 @@
 /* ---------- Calendario: apertura ---------- */
 .cappello-calendario .campo { --largo: calc(min(100vw, var(--max, 1400px)) - 2 * var(--margine) - 31rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 1.4rem 4rem; align-items: start; }
-.bilancio { min-height: 1.6em; margin-top: .9rem !important; font: 400 clamp(1.5rem, 2.4vw, 2.1rem)/1.1 var(--stretto); text-transform: uppercase; }
+.bilancio { display: grid; gap: .3rem; align-content: start; margin-top: .9rem !important; font: 400 clamp(1.5rem, 2.4vw, 2.1rem)/1.1 var(--stretto); text-transform: uppercase; }
+.bilancio > span:has(.tappo) { display: grid; grid-template-columns: .72em auto minmax(0, 1fr); gap: 0 .42em; } .bilancio .tappo { width: .72em; height: .72em; margin-top: .16em; } .bilancio:empty { min-height: 2.35em; } @media (max-width: 560px) { .bilancio:empty { min-height: 3.5em; } } .bilancio b { color: var(--grigio); font-weight: 400; } .bilancio .unito { white-space: nowrap; }
 .vassoio { display: flex; flex-wrap: wrap; gap: 6px; min-height: 172px; align-content: flex-start; }
 .vassoio a { display: block; width: 52px; height: 52px; transform: rotate(var(--r)); transition: transform .35s var(--scatto); }
 .vassoio a:hover { transform: rotate(calc(var(--r) + 40deg)) scale(1.12); }
+/* il rombo resta in piedi: inclinato sembrerebbe un quadrato, quindi oscilla poco e gira di un quarto esatto */
+.vassoio a:has(.rombo) { --r: 0deg !important; } .vassoio a:has(.rombo):hover { transform: rotate(90deg) scale(1.12); }
 .vassoio .tappo { display: block; } .vassoio:has(> :nth-child(36)) a { width: 36px; height: 36px; }
-/* il tappo: pieno d'ambra se vinta, orlato d'arancio se persa, vuoto se ancora da giocare */
-.tappo path { fill: #6d6664; } .tappo circle { fill: rgba(0, 0, 0, .16); }
-.tappo.v path { fill: var(--birra); } .tappo.v circle { fill: rgba(255, 255, 255, .28); }
-.tappo.p path { fill: #3a2320; stroke: var(--arancio); stroke-width: 5; } .tappo.p circle { fill: none; }
-.tappo.f path { fill: transparent; stroke: #8f8887; stroke-width: 5; } .tappo.f circle { fill: none; }
-.mese-legenda { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; min-height: 1.5em; margin-top: .9rem !important; color: var(--grigio); font-size: .92rem; }
-.mese-legenda span { display: inline-flex; align-items: center; gap: .45rem; } .mese-legenda .tappo { width: 18px; height: 18px; }
+/* il colore: giallo se vinta, arancione se persa, vuoto se ancora da giocare. Al centro il giallo è più chiaro e l'arancione più scuro, per chi i colori non li distingue */
+.tappo path { fill: #6d6664; } .tappo :is(circle, rect) { fill: rgba(0, 0, 0, .16); }
+.tappo.v path { fill: var(--birra); } .tappo.v :is(circle, rect) { fill: rgba(255, 255, 255, .28); }
+.tappo.p path { fill: var(--arancio); } .tappo.p :is(circle, rect) { fill: rgba(0, 0, 0, .36); }
+.tappo.f path { fill: transparent; stroke: #8f8887; stroke-width: 5; } .tappo.f :is(circle, rect) { fill: none; }
+.tappo.s path { fill: #c9c4c3; }   /* solo la forma: nella legenda e accanto ai nomi delle competizioni */
+.mese-legenda { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; min-height: 3.8em; margin-top: .9rem !important; color: var(--grigio); font-size: .92rem; }
+.mese-legenda span { display: inline-flex; align-items: center; gap: .45rem; } .mese-legenda .tappo { width: 18px; height: 18px; } .mese-legenda > i { flex-basis: 100%; }
+.partita-dove .tappo { width: .78em; height: .78em; margin-right: .4em; vertical-align: -.04em; }
 .comando-ics { border: 0; background: transparent; padding: 0; }
 
 /* ---------- Elenco ---------- */
@@ -38,7 +43,10 @@
 .cp { position: relative; flex: 1; height: 100%; --c: var(--cobalto); }
 .cp b { position: absolute; inset: auto 0 0; height: calc(var(--b) * 100%); clip-path: polygon(0 5px, 100% 0, 100% 100%, 0 100%); background: repeating-linear-gradient(var(--tratto), var(--c) 0 3px, transparent 3px 4.6px); }
 .cp u { position: absolute; left: 0; right: 0; bottom: calc(var(--o) * 100% - 7px); height: 7px; background: #fff; clip-path: polygon(0 5px, 100% 0, 100% 2px, 0 7px); }
+/* come in home: vinta, punta gialla che sale; persa, punta arancione che scende */
 .v .cp.fine b { background: linear-gradient(var(--birra), var(--birra)) 0 0 / 100% 11px no-repeat, repeating-linear-gradient(var(--tratto), var(--c) 0 3px, transparent 3px 4.6px); }
+.p .cp.fine b { background: linear-gradient(var(--arancio), var(--arancio)) 0 0 / 100% 11px no-repeat, repeating-linear-gradient(var(--tratto), var(--c) 0 3px, transparent 3px 4.6px); clip-path: polygon(0 0, 100% 5px, 100% 100%, 0 100%); }
+.p .cp.fine u { clip-path: polygon(0 0, 100% 5px, 100% 7px, 0 2px); }
 
 /* ---------- Mese ---------- */
 .lavagna { position: sticky; top: calc(var(--testata) + 88px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
@@ -54,10 +62,10 @@
 .giorno.oggi { box-shadow: inset 0 0 0 2px var(--ciano); color: #fff; }
 .giorno.ha { color: #fff; font: 400 1.35rem/1 var(--stretto); }
 .giorno.ha .tappo { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); transition: transform .35s var(--scatto); }
-.giorno.ha:hover .tappo { transform: rotate(28deg) scale(1.08); }
+.giorno.ha:hover .tappo { transform: rotate(28deg) scale(1.08); } .giorno.ha:hover .rombo { transform: rotate(90deg) scale(1.08); }
 .giorno.ha[aria-pressed='true'] .tappo { transform: scale(1.1); } .giorno.ha[aria-pressed='true'] { box-shadow: inset 0 -4px 0 var(--ciano); }
 .giorno.ha > span { position: relative; }
-.giorno.ha:has(.v) { color: var(--inchiostro); } .giorno.ha:has(.p) { color: #ffd9cd; }
+.giorno.ha:has(.v) { color: var(--inchiostro); } .giorno.ha:has(.p) { color: #fff; }
 .voci { border-top: 2px solid var(--cucitura); margin-top: .8rem !important; }
 .voci > div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--cucitura); }
 .voci dt { color: var(--grigio); } .voci dd { text-align: right; font-weight: 600; }
