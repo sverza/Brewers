@@ -58,12 +58,13 @@ var BrewersSports = (function () {
   }
   function pick(value,names) { const out={}; for(const k of names) if(value && own(value,k)) out[k]=clone(value[k]); return out; }
   function isRecorded(g) { return g.source==='recorder' && g.schemaVersion===1; }
+  function recordsOpponent(g) { return isRecorded(g) && season(g.season)>='2026-27'; }
   function selectedGame(g) {
     const out=pick(g,['eventId','season','historical','gameDate','matchLabel','teamName','opponent','homeAway','scoreFor','scoreAgainst','source','schemaVersion','dataQuality','easyStatsTeamId','quarterScores']);
     if(!Array.isArray(g.players)) fail('PLAYERS_TYPE');
     out.teamStats=pick(g.teamStats,RAW.concat(['secondsPlayed']));
     out.players=g.players.map(p=>pick(p,RAW.concat(['secondsPlayed','memberId','sourceName','played','easyStatsPlayerId'])));
-    if(EXPORT_OPPONENT_TEAM && isRecorded(g) && g.opponentStats) out.opponentStats=pick(g.opponentStats,RAW);
+    if(EXPORT_OPPONENT_TEAM && recordsOpponent(g) && g.opponentStats) out.opponentStats=pick(g.opponentStats,RAW);
     return out;
   }
   // Only an explicitly approved legacy key AND game scope can bypass the member lookup.
@@ -131,7 +132,10 @@ var BrewersSports = (function () {
   // The line has to agree with the final score and with its own shots. An unusual value is not a contradiction.
   function opponentAgrees(s,result) {
     const known=(...names)=>names.every(k=>s[k]!==null);
-    return !!result && s.pts!==null && s.pts===result.opponent
+    const derived=(k,a,b,subtract)=>s[k]===(known(a,b)?(subtract?s[a]-s[b]:s[a]+s[b]):null);
+    return !!result && s.pts!==null && s.pts===result.opponent && s.min===null
+      && METRICS.every(k=>s[k]===null || Number.isSafeInteger(s[k]) && s[k]>=0)
+      && derived('reb','oreb','dreb',false) && derived('twoMade','fgm','tpm',true) && derived('twoAttempted','fga','tpa',true)
       && (!known('twoMade','tpm','ftm') || 2*s.twoMade+3*s.tpm+s.ftm===s.pts)
       && SHOTS.concat([['twoMade','twoAttempted']]).every(([made,tried])=>!known(made,tried) || s[made]<=s[tried]);
   }
@@ -142,10 +146,12 @@ var BrewersSports = (function () {
   // counted total is partial at best; a whole game without one missed field goal = only makes were taken.
   // Whatever is wrong here withholds this line only: it never stops or alters the Brewers export.
   function opponentLine(g,result) {
-    if(!EXPORT_OPPONENT_TEAM || !isRecorded(g) || !g.opponentStats || g.dataQuality?.opponentScoreTracked===false) return null;
+    if(!EXPORT_OPPONENT_TEAM || !recordsOpponent(g) || !g.opponentStats || g.dataQuality?.opponentScoreTracked===false) return null;
     let line; try { line=statLine(g.opponentStats,true,{}); } catch(error) { if(errorCodes.has(error)) return null; throw error; }
     const s=line.stats,hide=names=>names.forEach(k=>{s[k]=null;line.coverage[k]='unknown';});
     hide(['min']); // Never measured for opponents.
+    // Reject contradictions before unknown attempt counts can conceal them.
+    if(!opponentAgrees(s,result)) return null;
     if(g.dataQuality?.opponentStatsComplete===false || !s.oreb && !s.dreb) hide(COUNTED.concat(['reb']));
     if(s.fgm===s.fga) hide(['fga','tpa','twoAttempted'].concat(s.ftm===s.fta?['fta']:[]));
     return METRICS.some(k=>k!=='pts' && s[k]!==null) && opponentAgrees(s,result)?line:null;
