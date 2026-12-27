@@ -5,10 +5,19 @@ var BrewersSports = (function () {
   const RAW=['pts','min','oreb','dreb','ast','stl','blk','foul','to','fgm','fga','tpm','tpa','ftm','fta'];
   const METRICS=RAW.concat(['reb','twoMade','twoAttempted']);
   const RECORDS=['pts','ast','reb','stl','ftm','tpm'];
+  // Opponent team totals. false only in the rollback build: the contract still accepts them, the export no longer writes them.
+  const EXPORT_OPPONENT_TEAM=true;
+  const COUNTED=['oreb','dreb','ast','stl','blk','foul','to'], SHOTS=[['fgm','fga'],['tpm','tpa'],['ftm','fta']];
   const errorCodes=new WeakMap();
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   function exception(code) { const error=new Error(code);errorCodes.set(error,code);return error; }
   function fail(code) { throw exception(code); }
+  const resultConflicts = new WeakMap();
+  function failResultConflict(eventId, check) {
+    const error = exception('BH_RESULT_CONFLICT');
+    resultConflicts.set(error, {eventId, check});
+    throw error;
+  }
   function canonical(value) {
     if(Array.isArray(value)) return '['+value.map(canonical).join(',')+']';
     if(value && typeof value==='object') return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
@@ -48,11 +57,13 @@ var BrewersSports = (function () {
     if(!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).some(k=>!allowed.includes(k))) fail('SCHEMA_KEYS');
   }
   function pick(value,names) { const out={}; for(const k of names) if(value && own(value,k)) out[k]=clone(value[k]); return out; }
+  function isRecorded(g) { return g.source==='recorder' && g.schemaVersion===1; }
   function selectedGame(g) {
     const out=pick(g,['eventId','season','historical','gameDate','matchLabel','teamName','opponent','homeAway','scoreFor','scoreAgainst','source','schemaVersion','dataQuality','easyStatsTeamId','quarterScores']);
     if(!Array.isArray(g.players)) fail('PLAYERS_TYPE');
     out.teamStats=pick(g.teamStats,RAW.concat(['secondsPlayed']));
     out.players=g.players.map(p=>pick(p,RAW.concat(['secondsPlayed','memberId','sourceName','played','easyStatsPlayerId'])));
+    if(EXPORT_OPPONENT_TEAM && isRecorded(g) && g.opponentStats) out.opponentStats=pick(g.opponentStats,RAW);
     return out;
   }
   // Only an explicitly approved legacy key AND game scope can bypass the member lookup.
@@ -116,6 +127,28 @@ var BrewersSports = (function () {
     }
     derive('reb','oreb','dreb',false); derive('twoMade','fgm','tpm',true); derive('twoAttempted','fga','tpa',true);
     return {stats,coverage};
+  }
+  // The line has to agree with the final score and with its own shots. An unusual value is not a contradiction.
+  function opponentAgrees(s,result) {
+    const known=(...names)=>names.every(k=>s[k]!==null);
+    return !!result && s.pts!==null && s.pts===result.opponent
+      && (!known('twoMade','tpm','ftm') || 2*s.twoMade+3*s.tpm+s.ftm===s.pts)
+      && SHOTS.concat([['twoMade','twoAttempted']]).every(([made,tried])=>!known(made,tried) || s[made]<=s[tried]);
+  }
+  // Opponent team totals of a Recorder game: one team line, never players (BH holds none and none are derived).
+  // Closed seasons came from CSV files and are left as they are. null = never recorded, 0 = a real zero.
+  // The Recorder also writes 0 for what nobody tapped, and adds linked events by itself (our steal counts their turnover, a foul
+  // we draw counts their foul). So a whole game without one opponent rebound = opponent events were not followed, and every
+  // counted total is partial at best; a whole game without one missed field goal = only makes were taken.
+  // Whatever is wrong here withholds this line only: it never stops or alters the Brewers export.
+  function opponentLine(g,result) {
+    if(!EXPORT_OPPONENT_TEAM || !isRecorded(g) || !g.opponentStats || g.dataQuality?.opponentScoreTracked===false) return null;
+    let line; try { line=statLine(g.opponentStats,true,{}); } catch(error) { if(errorCodes.has(error)) return null; throw error; }
+    const s=line.stats,hide=names=>names.forEach(k=>{s[k]=null;line.coverage[k]='unknown';});
+    hide(['min']); // Never measured for opponents.
+    if(g.dataQuality?.opponentStatsComplete===false || !s.oreb && !s.dreb) hide(COUNTED.concat(['reb']));
+    if(s.fgm===s.fga) hide(['fga','tpa','twoAttempted'].concat(s.ftm===s.fta?['fta']:[]));
+    return METRICS.some(k=>k!=='pts' && s[k]!==null) && opponentAgrees(s,result)?line:null;
   }
   function finalResult(value) {
     if(!value) return null;
@@ -206,13 +239,13 @@ var BrewersSports = (function () {
         const parsed=finalResult(e && e.finalResult);
         const result=g?{brewers:number(g.scoreFor),opponent:number(g.scoreAgainst)}:parsed;
         if(g && (result.brewers===null || result.opponent===null)) fail('SCORE_MISSING');
-        if(parsed && g && canonical(result)!==canonical(parsed)) fail('BH_RESULT_CONFLICT');
+        if(parsed && g && canonical(result)!==canonical(parsed)) failResultConflict(sourceId,'calendar-vs-box');
         const time=e?text(e.time,5):null;
         if(time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) fail('TIME_INVALID');
         const game={gameId,seasonId:sid,date:gameDate,time,timezone:'Europe/Rome',startsAt:time?config.toUtc(gameDate,time):null,opponent,homeAway:g && ['home','away'].includes(g.homeAway)?g.homeAway:null,venue:e && e.location?{name:text(e.location),mapsUrl:https(e.mapsLink)}:null,roundLabel:text(e && e.matchday || g && g.matchLabel),competitionGroup:text(e && e.competitionGroup),result,status:result?'finished':'scheduled',boxScoreAvailable:!!g};
         if(g) {
           if(g.source==='recorder' && g.schemaVersion!==1) fail('RECORDER_SCHEMA');
-          const native=g.source==='recorder' && g.schemaVersion===1;
+          const native=isRecorded(g);
           const rows=bucket.sources[g._id] || [];
           const players=[],seen=new Set();
           for(const p of g.players) {
@@ -240,7 +273,8 @@ var BrewersSports = (function () {
           players.sort((a,b)=>a.playerId.localeCompare(b.playerId));
           game.box={gameId,seasonId:sid,result,team:statLine(g.teamStats,native,availability(rows,g.teamName)),players};
           const periods=publicPeriods(g,result);if(periods)game.box.periodScores=periods;
-          if(game.box.team.stats.pts!==null && game.box.team.stats.pts!==result.brewers) fail('BH_RESULT_CONFLICT');
+          const opponentTeam=opponentLine(g,result);if(opponentTeam)game.box.opponentTeam=opponentTeam;
+          if(game.box.team.stats.pts!==null && game.box.team.stats.pts!==result.brewers) failResultConflict(sourceId,'team-points-vs-score');
         }
         allGames.push(game);
       }
@@ -321,19 +355,21 @@ var BrewersSports = (function () {
       }
     }
     for(const path of Object.keys(docs).filter(p=>p.startsWith('games/'))) {
-      const g=docs[path]; keys(g,['gameId','seasonId','result','team','players','periodScores']);
+      const g=docs[path]; keys(g,['gameId','seasonId','result','team','players','periodScores','opponentTeam']);
       if(own(g,'periodScores'))checkPeriods(g.periodScores,g.result);
       const schedule=publicGames.find(r=>r.gameId===g.gameId);
       if(!schedule || !schedule.boxScoreAvailable || schedule.seasonId!==g.seasonId || canonical(schedule.result)!==canonical(g.result)) fail('GAME_REFERENCE');
-      const seen=new Set();
-      for(const row of [g.team,...g.players]) {
-        keys(row,row===g.team?['stats','coverage']:['playerId','played','stats','coverage','jerseyNumber']);
-        if(row!==g.team&&own(row,'jerseyNumber')&&(!Number.isInteger(row.jerseyNumber)||row.jerseyNumber<0||row.jerseyNumber>99))fail('NUMBER_INVALID');
-        if(row!==g.team) { if(!playerIds.has(row.playerId) || seen.has(row.playerId) || typeof row.played!=='boolean') fail('PLAYER_REFERENCE'); seen.add(row.playerId); }
+      const seen=new Set(),teams=own(g,'opponentTeam')?[g.team,g.opponentTeam]:[g.team];
+      for(const row of [...teams,...g.players]) {
+        const isTeam=teams.includes(row);
+        keys(row,isTeam?['stats','coverage']:['playerId','played','stats','coverage','jerseyNumber']);
+        if(!isTeam&&own(row,'jerseyNumber')&&(!Number.isInteger(row.jerseyNumber)||row.jerseyNumber<0||row.jerseyNumber>99))fail('NUMBER_INVALID');
+        if(!isTeam) { if(!playerIds.has(row.playerId) || seen.has(row.playerId) || typeof row.played!=='boolean') fail('PLAYER_REFERENCE'); seen.add(row.playerId); }
         keys(row.stats,METRICS); keys(row.coverage,METRICS);
         if(Object.keys(row.stats).length!==METRICS.length || Object.keys(row.coverage).length!==METRICS.length) fail('METRIC_SCHEMA');
         for(const k of METRICS) if(number(row.stats[k])===null ? row.coverage[k]!=='unknown' : row.coverage[k]!=='known') fail('COVERAGE_SCHEMA');
       }
+      if(teams.length>1 && !opponentAgrees(g.opponentTeam.stats,g.result)) fail('OPPONENT_CONFLICT');
     }
     // Recompute aggregates and rankings from the validated public boxscores: rejects unknown fields,
     // altered denominators and mismatched summaries without relying on a blacklist.
@@ -347,5 +383,5 @@ var BrewersSports = (function () {
     for(const [slug,playerId] of Object.entries(aliases.profiles)) { id(slug); if(!playerIds.has(playerId)) fail('ALIAS_MISSING'); }
     return true;
   }
-  return Object.freeze({VERSION,RAW,METRICS,exception,errorCode:error=>errorCodes.get(error)||null,canonical,clone,season,selectedGame,selectedEvent,selectAvailability,historicalIdentity,build,packageArtifact,validateArtifact});
+  return Object.freeze({VERSION,RAW,METRICS,exception,errorCode:error=>errorCodes.get(error)||null,resultConflict:error=>resultConflicts.get(error)||null,canonical,clone,season,selectedGame,selectedEvent,selectAvailability,historicalIdentity,build,packageArtifact,validateArtifact});
 })();
